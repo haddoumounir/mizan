@@ -1,0 +1,48 @@
+# Local development only: the database password is not a secret.
+name: mizan
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: mizan
+      POSTGRES_PASSWORD: mizan
+      POSTGRES_DB: mizan
+    ports: ["127.0.0.1:${MIZAN_PG_PORT:-5433}:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:
+      # -h makes it wait for the real server, not the one used during setup.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mizan"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  api:
+    build: { context: ., dockerfile: deploy/api.Dockerfile }
+    init: true
+    environment:
+      DATABASE_URL: postgres://mizan:mizan@postgres:5432/mizan
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/health"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: { context: ., dockerfile: deploy/web.Dockerfile }
+    init: true
+    environment:
+      API_URL: http://api:4100
+    ports: ["127.0.0.1:${MIZAN_WEB_PORT:-3100}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres:
