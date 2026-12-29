@@ -1,0 +1,26 @@
+{
+  "name": "mizan",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "docker compose up --detach --wait postgres && turbo dev",
+    "build": "turbo build",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "turbo typecheck",
+    "test": "docker compose up --detach --wait postgres && turbo test",
+    "up": "docker compose up --build --detach --wait",
+    "down": "docker compose down",
+    "smoke": "./scripts/smoke.sh"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@workspace/typescript-config": "workspace:*",
+    "turbo": "^2.11.17",
+    "typescript": "^5"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24"
+  }
+}

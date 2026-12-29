@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  msw: false
+
+# Slow connections: wait longer and retry before giving up on a download.
+fetchRetries: 5
+fetchTimeout: 120000
