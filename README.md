@@ -89,7 +89,8 @@ same ports.
 
 Add a component with `pnpm dlx shadcn@latest add card -c apps/web`. The sidebar is shadcn's
 `sidebar-07`, and the KPI, chart, waterfall, table, history and upload blocks come from
-[Dashboard Blocks](https://www.dashboardblocks.com) (MIT) in the shadcn directory.
+[Dashboard Blocks](https://www.dashboardblocks.com) (MIT) in the shadcn directory. The charts on
+Overview and Profit change come from [Bklit UI](https://bklit.com) (MIT).
 
 After changing `apps/api/src/auth.ts` in a way that needs new tables, run
 `pnpm --filter api auth:schema`. Then, or after changing `company-schema.ts`, run

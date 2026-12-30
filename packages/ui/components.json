@@ -21,6 +21,7 @@
   "menuColor": "default",
   "menuAccent": "subtle",
   "registries": {
-    "@dashboardblocks": "https://www.dashboardblocks.com/r/{style}/{name}.json"
+    "@dashboardblocks": "https://www.dashboardblocks.com/r/{style}/{name}.json",
+    "@bklit": "https://ui.bklit.com/r/{name}.json"
   }
 }
