@@ -28,6 +28,7 @@ import {
   Text,
   Tooltip,
   type TooltipContentProps,
+  type TooltipValueType as ValueType,
   useActiveTooltipDataPoints,
   useActiveTooltipLabel,
   usePlotArea,
@@ -35,10 +36,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent'
 
 import { cn } from '@workspace/ui/lib/utils'
 
+type NameType = number | string
 type AreaProps = ComponentProps<typeof Area>
 
 type ChartValueFormatter = (value: number) => string

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createAccount, password } from "./people";
+import { createAccount } from "./people";
 
 const lines = [
   "Order ID;Line;Order date;SKU;Product;Category;Store;Country;Qty;Net price;Unit cost",
@@ -8,7 +8,9 @@ const lines = [
   "A2;1;31/02/2026;P2;Lamp;Home;PAR;France;1;100,00;60",
 ];
 
-test("a company imports its sales and sees its profit", async ({ page }) => {
+test("a company imports its sales, sees its profit, and cannot open site admin", async ({
+  page,
+}) => {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
@@ -56,19 +58,9 @@ test("a company imports its sales and sees its profit", async ({ page }) => {
   await page.getByRole("button", { name: /Date range/ }).click();
   await page.getByRole("menuitemradio", { name: /Last 30 days/ }).click();
   await expect(page).toHaveURL(/range=30d/);
-  expect(problems).toEqual([]);
-});
 
-test("the admin app is closed to everyone but site admins", async ({ page }) => {
-  const email = `visitor-${crypto.randomUUID().slice(0, 8)}@example.com`;
-  await page.goto("/sign-up");
-  await createAccount(page, "Vic Visitor", email);
-  await expect(page.getByLabel("Company name")).toBeVisible();
-  await page.context().clearCookies();
-
+  // Both apps share their cookies here, because they only differ in port.
   await page.goto(`http://localhost:${process.env.MIZAN_ADMIN_PORT ?? 3200}/accounts`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("This account is not a site admin")).toBeVisible();
+  expect(problems).toEqual([]);
 });
