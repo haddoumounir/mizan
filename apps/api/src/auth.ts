@@ -64,9 +64,12 @@ export function authOptions({ db, sendEmail, webUrl, secret }: Options) {
     emailVerification: { sendOnSignIn: true, autoSignInAfterVerification: true },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Vercel compiles without strict types, where the body would be unknown.
+        const body = ctx.body as Record<string, unknown> | undefined;
         const field = newPasswordFields[ctx.path];
         if (field) {
-          const broken = passwordRules.find((rule) => !rule.pattern.test(ctx.body?.[field]));
+          const value = String(body?.[field] ?? "");
+          const broken = passwordRules.find((rule) => !rule.pattern.test(value));
           if (broken) {
             throw new APIError("BAD_REQUEST", { message: `Your password needs: ${broken.text}` });
           }
@@ -75,11 +78,11 @@ export function authOptions({ db, sendEmail, webUrl, secret }: Options) {
         // it, and nobody can take another company's name.
         if (
           ctx.path === "/sso/register" &&
-          (!ctx.body?.organizationId || ctx.body.providerId !== ctx.body.organizationId)
+          (!body?.organizationId || body.providerId !== body.organizationId)
         ) {
           throw new APIError("BAD_REQUEST", { message: "providerId must be your company's id" });
         }
-        if (["/sso/register", "/sso/update-provider"].includes(ctx.path) && ctx.body?.samlConfig) {
+        if (["/sso/register", "/sso/update-provider"].includes(ctx.path) && body?.samlConfig) {
           throw new APIError("BAD_REQUEST", { message: "Only OpenID Connect is supported" });
         }
       }),
