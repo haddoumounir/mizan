@@ -8,5 +8,6 @@ export const auth = createAuth({
   db: new Database(env.DATABASE_URL).db,
   sendEmail,
   webUrl: env.WEB_URL,
+  adminUrl: env.ADMIN_URL,
   secret: env.BETTER_AUTH_SECRET,
 });
