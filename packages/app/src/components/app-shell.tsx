@@ -1,3 +1,4 @@
+import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import {
   Sidebar,
   SidebarContent,
@@ -13,6 +14,7 @@ import { cookies } from "next/headers";
 import type { ComponentProps, ReactNode } from "react";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
+import { PageScroll } from "./page-scroll";
 
 /** The sidebar around every signed-in page. It stays open or closed between visits. */
 export async function AppShell({
@@ -34,22 +36,24 @@ export async function AppShell({
       <SidebarProvider defaultOpen={open}>
         <Sidebar collapsible="icon">
           <SidebarHeader>{header}</SidebarHeader>
-          <SidebarContent>
-            <NavMain items={items} />
+          <SidebarContent className="overflow-hidden">
+            <ScrollArea fitWidth className="min-h-0 flex-1">
+              <NavMain items={items} />
+            </ScrollArea>
           </SidebarContent>
           <SidebarFooter>
             <NavUser {...user} />
           </SidebarFooter>
           <SidebarRail />
         </Sidebar>
-        <SidebarInset className="min-w-0">
+        <SidebarInset className="min-w-0 md:h-svh print:h-auto">
           {notice}
-          <header className="flex h-14 shrink-0 items-center px-4">
-            <SidebarTrigger className="-ms-1" />
-          </header>
-          <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-8 px-4 pt-2 pb-12 md:px-8">
-            {children}
-          </div>
+          <PageScroll className="min-h-0 flex-1">
+            <header className="flex h-14 items-center px-4">
+              <SidebarTrigger className="-ms-1" />
+            </header>
+            <div className="flex min-w-0 flex-col gap-8 px-4 pt-2 pb-12 md:px-6">{children}</div>
+          </PageScroll>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

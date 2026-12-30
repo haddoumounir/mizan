@@ -20,6 +20,7 @@ import {
 } from 'react'
 
 import { Button } from '@workspace/ui/components/button'
+import { ScrollArea } from '@workspace/ui/components/scroll-area'
 
 import { cn } from '@workspace/ui/lib/utils'
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -93,17 +94,16 @@ function DataTable({
   if (!scroll) return table
 
   return (
-    <div
-      ref={containerRef}
-      data-slot='data-table-container'
-      role={overflows && caption ? 'region' : undefined}
-      aria-labelledby={overflows && caption ? captionId : undefined}
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than its box scrolls, and keyboard users need to reach the columns that don't fit
-      tabIndex={overflows ? 0 : undefined}
-      className='focus-visible:ring-ring/50 relative isolate w-full overflow-x-auto outline-none [scrollbar-width:thin] focus-visible:ring-3 focus-visible:ring-inset'
+    <ScrollArea
+      className='w-full'
+      viewport={{
+        ref: containerRef,
+        role: overflows && caption ? 'region' : undefined,
+        'aria-labelledby': overflows && caption ? captionId : undefined,
+      }}
     >
       {table}
-    </div>
+    </ScrollArea>
   )
 }
 

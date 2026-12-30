@@ -1,4 +1,5 @@
 import { Brand } from "@workspace/app/components/brand";
+import { PageScroll } from "@workspace/app/components/page-scroll";
 import { cn } from "@workspace/ui/lib/utils";
 
 /** An example of what Mizan explains: how last month's profit became this month's. */
@@ -13,33 +14,35 @@ const steps = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
-      <main className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="self-center md:self-start">
-          <Brand />
-        </div>
-        <div className="flex flex-1 items-center justify-center">
-          <div className="w-full max-w-xs">{children}</div>
-        </div>
-      </main>
-      <aside className="hidden flex-col justify-center gap-12 bg-muted p-16 lg:flex">
-        <div className="flex h-72 gap-3" aria-hidden>
-          {steps.map(({ label, from, to, color }) => (
-            <div key={label} className="flex flex-1 flex-col gap-3">
-              <div className="relative flex-1">
-                <div
-                  className={cn("absolute inset-x-0 rounded-md", color)}
-                  style={{ bottom: `${from}%`, height: `${to - from}%` }}
-                />
+    <PageScroll className="md:h-svh print:h-auto">
+      <div className="grid min-h-svh lg:grid-cols-2">
+        <main className="flex flex-col gap-4 p-6 md:p-10">
+          <div className="self-center md:self-start">
+            <Brand />
+          </div>
+          <div className="flex flex-1 items-center justify-center">
+            <div className="w-full max-w-xs">{children}</div>
+          </div>
+        </main>
+        <aside className="hidden flex-col justify-center gap-12 bg-muted p-16 lg:flex">
+          <div className="flex h-72 gap-3" aria-hidden>
+            {steps.map(({ label, from, to, color }) => (
+              <div key={label} className="flex flex-1 flex-col gap-3">
+                <div className="relative flex-1">
+                  <div
+                    className={cn("absolute inset-x-0 rounded-md", color)}
+                    style={{ bottom: `${from}%`, height: `${to - from}%` }}
+                  />
+                </div>
+                <span className="text-center text-xs text-muted-foreground">{label}</span>
               </div>
-              <span className="text-center text-xs text-muted-foreground">{label}</span>
-            </div>
-          ))}
-        </div>
-        <p className="max-w-md text-2xl font-medium text-balance">
-          See why profit changed, and which decision is worth the most.
-        </p>
-      </aside>
-    </div>
+            ))}
+          </div>
+          <p className="max-w-md text-2xl font-medium text-balance">
+            See why profit changed, and which decision is worth the most.
+          </p>
+        </aside>
+      </div>
+    </PageScroll>
   );
 }
