@@ -26,7 +26,7 @@ const signed = (value: number) => formatSigned(Math.round(value), formatCount);
 const colorOf = (value: number) => (value < 0 ? "var(--chart-negative)" : "var(--chart-positive)");
 
 export const LiveOverview = () => (
-  <div className="grid gap-3 xl:grid-cols-3">
+  <div className="grid gap-3 *:fill-mode-both *:duration-700 *:last:delay-300 motion-safe:*:animate-in motion-safe:*:fade-in motion-safe:*:slide-in-from-bottom-10 xl:grid-cols-3">
     <ProfitOverTime {...overview} />
     {/* Left out on phones, where it would be one more screen to scroll past. */}
     <div className="grid min-w-0 max-sm:hidden">
