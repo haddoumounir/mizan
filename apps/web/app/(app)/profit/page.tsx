@@ -8,7 +8,7 @@ import { NextStep } from "@/components/next-step";
 import { NoSales } from "@/components/no-sales";
 import { SalesFilters } from "@/components/sales-filters";
 import { toSearch } from "@/lib/sales-query";
-import { getFilterChoices, getProfitChange, requireCompany } from "@/lib/session";
+import { getFilterChoices, getOverview, getProfitChange, requireCompany } from "@/lib/session";
 import { ProfitReport } from "./profit-report";
 
 export const metadata: Metadata = { title: "Profit change" };
@@ -17,7 +17,11 @@ export default async function ProfitPage({ searchParams }: PageProps<"/profit">)
   const { can } = await requireCompany();
   const query = ProfitChangeQuery.safeParse(await searchParams).data ?? ProfitChangeQuery.parse({});
   const { by, ...filters } = query;
-  const [change, choices] = await Promise.all([getProfitChange(query), getFilterChoices()]);
+  const [change, overview, choices] = await Promise.all([
+    getProfitChange(query),
+    getOverview(filters),
+    getFilterChoices(),
+  ]);
   const comparable = change && (change.previous.units !== 0 || change.previous.revenue !== 0);
   return (
     <>
@@ -38,7 +42,7 @@ export default async function ProfitPage({ searchParams }: PageProps<"/profit">)
           </div>
           {comparable ? (
             <>
-              <ProfitReport change={change} query={query} />
+              <ProfitReport change={change} overTime={overview?.overTime ?? []} query={query} />
               <NextStep
                 title="Found the cause?"
                 description="Try a new price, cost or discount on these sales, before you change anything."

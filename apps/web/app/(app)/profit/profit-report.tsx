@@ -1,9 +1,12 @@
 "use client";
 
-import type { ProfitChange, ProfitChangeQuery, ProfitParts, SplitBy } from "@workspace/contracts";
-import { Card, CardContent } from "@workspace/ui/components/card";
-import { ChartPanelTable } from "@workspace/ui/components/dashboardblocks/chart-panel";
-import { Insights3 } from "@workspace/ui/components/dashboardblocks/insights/insights-03";
+import type {
+  Overview,
+  ProfitChange,
+  ProfitChangeQuery,
+  ProfitParts,
+  SplitBy,
+} from "@workspace/contracts";
 import { KPIChange, KPIValue } from "@workspace/ui/components/dashboardblocks/kpi";
 import { type LinkComponent, LinkProvider } from "@workspace/ui/components/dashboardblocks/link";
 import {
@@ -16,7 +19,7 @@ import {
   DataTableRowHead,
   DataTableRowLink,
 } from "@workspace/ui/components/dashboardblocks/table";
-import { getWaterfallSteps, Waterfall } from "@workspace/ui/components/dashboardblocks/waterfall";
+import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-group";
 import {
   formatCompact,
@@ -26,7 +29,17 @@ import {
 } from "@workspace/ui/lib/dashboardblocks/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { QuestionCard } from "@/components/question-card";
+import { causes } from "@/lib/causes";
 import { toSearch } from "@/lib/sales-query";
+import {
+  ChangeByGroup,
+  groupColors,
+  ProfitDifference,
+  ProfitFlow,
+  SellingAndEarning,
+} from "./profit-charts";
 
 const splits: Record<SplitBy, string> = {
   category: "Category",
@@ -36,17 +49,6 @@ const splits: Record<SplitBy, string> = {
   store: "Store",
 };
 
-const causes: Record<keyof ProfitParts, { label: string; meaning: string }> = {
-  price: { label: "Price", meaning: "Customers paid more or less per unit, discounts included." },
-  cost: { label: "Unit cost", meaning: "Each unit cost you more or less to buy." },
-  volume: { label: "Volume", meaning: "You sold more or fewer units in total." },
-  mix: {
-    label: "Mix",
-    meaning: "Sales moved towards things that earn more, or less, per unit.",
-  },
-  new: { label: "New", meaning: "Sold now, but not in the days before." },
-  dropped: { label: "Dropped", meaning: "Sold in the days before, but not now." },
-};
 const parts = Object.keys(causes) as (keyof ProfitParts)[];
 
 /** What a row opens: the same page for that row only, split one level deeper. */
@@ -65,17 +67,28 @@ function lookInside(query: ProfitChangeQuery, key: string | null) {
 /** Keeps the page where it is, so that only the numbers change. */
 const InPlaceLink: LinkComponent = (props) => <Link scroll={false} {...props} />;
 
+/** Rows like those of the list beside the donut. The cells carry the colour, to have round ends. */
+const listRow =
+  "border-0 data-highlighted:bg-transparent data-highlighted:*:bg-muted *:first:rounded-s-md *:last:rounded-e-md";
+
+/** A row lit up from its chart looks like one under the pointer. */
+const lit = "data-highlighted:bg-muted/50";
+
 const day = 24 * 60 * 60 * 1000;
 const signed = (value: number) => formatSigned(Math.round(value), formatCount);
 
 export function ProfitReport({
   change,
+  overTime,
   query,
 }: {
   change: ProfitChange;
+  overTime: Overview["overTime"];
   query: ProfitChangeQuery;
 }) {
   const router = useRouter();
+  const [causeHovered, setCauseHovered] = useState<string | null>(null);
+  const [groupsHovered, setGroupsHovered] = useState<(string | null)[]>([]);
   const { current, previous, groups } = change;
   const split = splits[query.by].toLowerCase();
   const now = formatDateRange({ start: new Date(change.from), end: new Date(change.to) });
@@ -83,69 +96,78 @@ export function ProfitReport({
     start: new Date(change.previousFrom),
     end: new Date(Date.parse(change.from) - day),
   });
-  const steps = getWaterfallSteps(
-    { label: "Before", value: previous.profit },
-    // Nothing new and nothing dropped is the usual case, and would only be two empty rows.
-    parts
-      .filter((part) => change.parts[part] !== 0)
-      .map((part) => ({ label: causes[part].label, value: change.parts[part] })),
-    "Now",
-  );
-  const rows = groups.map((group) => ({ ...group, href: lookInside(query, group.key) }));
-  const largest = rows.slice(0, 8);
-  const others = rows.slice(8).reduce((sum, row) => sum + row.current - row.previous, 0);
+  const rows = groups.map((group) => ({
+    ...group,
+    change: group.current - group.previous,
+    href: lookInside(query, group.key),
+  }));
+
+  const colors = groupColors(rows, current.profit - previous.profit);
+
+  // Nothing new and nothing dropped is the usual case, and would only be two empty columns.
+  const moved = parts.filter((part) => rows.some((row) => row.parts[part] !== 0));
 
   return (
     <LinkProvider component={InPlaceLink}>
       <div className="flex flex-col gap-4">
-        <Card>
-          <CardContent className="@container flex flex-col gap-4">
-            <header className="flex flex-col gap-0.5">
-              <h2 className="font-semibold tracking-tight">From profit before to profit now</h2>
-              <p className="text-muted-foreground text-sm">
-                {now}, compared with {before}.
-              </p>
-            </header>
-            <div className="flex flex-col gap-1 border-t pt-4">
-              <KPIValue value={current.profit} format={formatCompact} />
-              <KPIChange
-                value={current.profit}
-                previous={previous.profit}
-                comparison="the period before"
-              />
+        <QuestionCard
+          title="What changed your profit"
+          question={`${now}, compared with ${before}.`}
+        >
+          <div className="grid gap-4 @3xl:grid-cols-5 @3xl:gap-8">
+            <div className="flex min-w-0 flex-col gap-4 @3xl:col-span-3">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <KPIValue className="text-5xl" value={current.profit} format={formatCompact} />
+                <KPIChange
+                  value={current.profit}
+                  previous={previous.profit}
+                  comparison="the period before"
+                />
+              </div>
+              <ProfitFlow change={change} hovered={causeHovered} onHoverChange={setCauseHovered} />
             </div>
-            <Waterfall
-              className="h-80"
-              animated={false}
-              label={`Gross profit, ${now}, compared with ${before}`}
-              totalLabel="Gross profit"
-              steps={steps}
-              formatter={formatCompact}
-              tooltipFormatter={formatCount}
-            />
-            <ChartPanelTable
-              caption="What changed gross profit"
-              columns={[
-                { key: "label", label: "Cause" },
-                { key: "change", label: "Change" },
-                { key: "total", label: "Gross profit" },
-              ]}
-              rows={steps.map(({ kind, label, value, to }) => ({
-                label,
-                change: kind === "total" ? "—" : signed(value),
-                total: formatCount(to),
-              }))}
-            />
-            <dl className="grid gap-x-6 gap-y-3 border-t pt-4 text-sm @lg:grid-cols-2 @3xl:grid-cols-3">
-              {parts.map((part) => (
-                <div key={part}>
-                  <dt className="font-medium">{causes[part].label}</dt>
-                  <dd className="text-muted-foreground">{causes[part].meaning}</dd>
-                </div>
-              ))}
-            </dl>
-          </CardContent>
-        </Card>
+            <div className="min-w-0 @3xl:col-span-2">
+              <DataTable
+                caption="What changed gross profit"
+                className="md:[--data-table-cell-py:0.375rem]"
+                density="compact"
+              >
+                <DataTableHeader>
+                  <DataTableRow>
+                    <DataTableHead>Cause</DataTableHead>
+                    <DataTableHead align="end">Change</DataTableHead>
+                    <DataTableHead>What it means</DataTableHead>
+                  </DataTableRow>
+                </DataTableHeader>
+                <DataTableBody>
+                  {parts.map((part) => (
+                    <DataTableRow
+                      key={part}
+                      className={lit}
+                      highlighted={causes[part].label === causeHovered}
+                      onMouseEnter={() => setCauseHovered(causes[part].label)}
+                      onMouseLeave={() => setCauseHovered(null)}
+                    >
+                      <DataTableRowHead className="whitespace-nowrap" primary>
+                        {causes[part].label}
+                      </DataTableRowHead>
+                      <DataTableCell align="end">
+                        {Math.round(change.parts[part]) === 0 ? "—" : signed(change.parts[part])}
+                      </DataTableCell>
+                      <DataTableCell className="w-full whitespace-normal text-muted-foreground">
+                        {causes[part].meaning}
+                      </DataTableCell>
+                    </DataTableRow>
+                  ))}
+                </DataTableBody>
+              </DataTable>
+            </div>
+          </div>
+        </QuestionCard>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[5fr_3fr]">
+          <SellingAndEarning current={current} previous={previous} />
+          <ProfitDifference overTime={overTime} />
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
@@ -154,54 +176,55 @@ export function ProfitReport({
               The split decides what counts as mix, new and dropped. The total stays the same.
             </p>
           </div>
-          <ToggleGroup
-            aria-label="Split by"
-            variant="outline"
-            size="sm"
-            spacing={0}
-            className="max-w-full overflow-x-auto"
-            value={[query.by]}
-            onValueChange={([by]) => {
-              if (by) {
-                router.push(`/profit?${toSearch({ ...query, by: by as SplitBy })}`, {
-                  scroll: false,
-                });
-              }
-            }}
-          >
-            {Object.entries(splits).map(([value, label]) => (
-              <ToggleGroupItem key={value} value={value}>
-                {label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          <ScrollArea className="max-w-full">
+            <ToggleGroup
+              aria-label="Split by"
+              variant="outline"
+              size="sm"
+              spacing={0}
+              value={[query.by]}
+              onValueChange={([by]) => {
+                if (by) {
+                  router.push(`/profit?${toSearch({ ...query, by: by as SplitBy })}`, {
+                    scroll: false,
+                  });
+                }
+              }}
+            >
+              {Object.entries(splits).map(([value, label]) => (
+                <ToggleGroupItem key={value} value={value}>
+                  {label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </ScrollArea>
         </div>
-        <Insights3
-          title={`What drove the change, by ${split}`}
-          description={
-            query.by === "product"
-              ? "The products that moved profit most."
-              : "Choose a name to look inside it."
-          }
-          metric="Gross profit"
-          previous={previous.profit}
-          formatter={formatCompact}
-          contributions={[
-            ...largest.map(({ name, href, ...row }) => ({
-              label: name,
-              href,
-              value: row.current - row.previous,
-            })),
-            ...(rows.length > 8 ? [{ label: "All others", value: others, rest: true }] : []),
-          ]}
-        />
-        <Card className="[--data-table-surface:var(--color-card)]">
-          <CardContent>
-            <DataTable caption={`Every cause by ${split}`} density="compact">
-              <DataTableHeader>
-                <DataTableRow>
+        <div className="grid items-start gap-4 xl:grid-cols-3">
+          <ChangeByGroup
+            groups={rows}
+            hovered={groupsHovered}
+            onHoverChange={setGroupsHovered}
+            split={split}
+            total={current.profit - previous.profit}
+          />
+          <QuestionCard
+            className="[--data-table-surface:var(--color-card)] xl:col-span-2"
+            title="The full picture"
+            question={
+              query.by === "product"
+                ? "What each cause did to every product."
+                : "Choose a name to look inside it."
+            }
+          >
+            <DataTable
+              caption={`Every cause by ${split}`}
+              className="[--data-table-cell-py:0.375rem]"
+              density="compact"
+            >
+              <DataTableHeader className="border-0">
+                <DataTableRow className="border-0">
                   <DataTableHead sticky>{splits[query.by]}</DataTableHead>
-                  {["Before", "Now", "Change", ...parts.map((part) => causes[part].label)].map(
+                  {["Before", "Now", "Change", ...moved.map((part) => causes[part].label)].map(
                     (label) => (
                       <DataTableHead key={label} align="end">
                         {label}
@@ -212,21 +235,44 @@ export function ProfitReport({
               </DataTableHeader>
               <DataTableBody>
                 {rows.map((row) => (
-                  <DataTableRow key={row.key ?? "others"}>
-                    <DataTableRowHead primary sticky>
-                      {row.href ? (
-                        <DataTableRowLink href={row.href}>{row.name}</DataTableRowLink>
-                      ) : (
-                        row.name
-                      )}
+                  <DataTableRow
+                    key={row.key ?? "others"}
+                    className={listRow}
+                    highlighted={groupsHovered.includes(row.key)}
+                    onMouseEnter={() => setGroupsHovered([row.key])}
+                    onMouseLeave={() => setGroupsHovered([])}
+                  >
+                    <DataTableRowHead
+                      // Over the fainter colour that a fixed cell has under the pointer.
+                      className="group-data-highlighted/data-table-row:bg-muted!"
+                      sticky
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ background: colors.get(row.key) }}
+                        />
+                        {row.href ? (
+                          <DataTableRowLink className="font-normal" href={row.href}>
+                            {row.name}
+                          </DataTableRowLink>
+                        ) : (
+                          row.name
+                        )}
+                      </span>
                     </DataTableRowHead>
-                    <DataTableCell align="end">{formatCount(row.previous)}</DataTableCell>
-                    <DataTableCell align="end">{formatCount(row.current)}</DataTableCell>
-                    <DataTableCell align="end" className="font-medium">
-                      {signed(row.current - row.previous)}
+                    <DataTableCell align="end" className="text-muted-foreground">
+                      {formatCount(row.previous)}
                     </DataTableCell>
-                    {parts.map((part) => (
-                      <DataTableCell key={part} align="end">
+                    <DataTableCell align="end" className="text-muted-foreground">
+                      {formatCount(row.current)}
+                    </DataTableCell>
+                    <DataTableCell align="end" className="font-medium">
+                      {signed(row.change)}
+                    </DataTableCell>
+                    {moved.map((part) => (
+                      <DataTableCell key={part} align="end" className="text-muted-foreground">
                         {row.parts[part] === 0 ? "—" : signed(row.parts[part])}
                       </DataTableCell>
                     ))}
@@ -234,8 +280,8 @@ export function ProfitReport({
                 ))}
               </DataTableBody>
             </DataTable>
-          </CardContent>
-        </Card>
+          </QuestionCard>
+        </div>
       </div>
     </LinkProvider>
   );
