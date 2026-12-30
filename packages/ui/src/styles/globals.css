@@ -11,6 +11,11 @@
 @theme inline {
   /* How tall a chart is on anything larger than a phone: a part of the screen, for less scrolling. */
   --spacing-chart: clamp(12rem, 23svh, 17rem);
+  /* The home page, whose parts are light or dark by design and ignore the theme. */
+  --color-ink: rgb(26 28 30);
+  --color-ink-deep: rgb(14 16 18);
+  --color-paper: rgb(252 249 247);
+  --radius-5xl: 2.5rem;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -243,5 +248,23 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* The light behind the title of the home page. */
+@keyframes landing-stream {
+  from {
+    transform: scale(1.12) translateY(-3%);
+  }
+  to {
+    transform: scale(1.12) translateY(3%);
+  }
+}
+.landing-stream {
+  animation: landing-stream 12s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-stream {
+    animation: none;
   }
 }

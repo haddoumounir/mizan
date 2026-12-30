@@ -19,6 +19,7 @@
     "@workspace/contracts": "workspace:*",
     "@workspace/ui": "workspace:*",
     "better-auth": "^1.7.32",
+    "motion": "^15.0.3",
     "next": "16.5.3",
     "papaparse": "^5.7.2",
     "qrcode.react": "^4.2.0",
