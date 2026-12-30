@@ -1,8 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { member, organization, user } from "./schema.js";
 import { type App, createCompany, startApp } from "./testing/app.js";
+
+// Each demo saves two years of sales, which takes seconds on a busy CI machine.
+vi.setConfig({ testTimeout: 30_000 });
 
 const companyTables = [
   "audit_log",
