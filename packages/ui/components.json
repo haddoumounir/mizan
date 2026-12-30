@@ -19,5 +19,8 @@
   },
   "rtl": true,
   "menuColor": "default",
-  "menuAccent": "subtle"
+  "menuAccent": "subtle",
+  "registries": {
+    "@dashboardblocks": "https://www.dashboardblocks.com/r/{style}/{name}.json"
+  }
 }
