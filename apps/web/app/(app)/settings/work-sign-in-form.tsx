@@ -1,0 +1,129 @@
+"use client";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@workspace/ui/components/field";
+import { Input } from "@workspace/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
+import { useState } from "react";
+import { SubmitButton } from "@/components/submit-button";
+import { authClient } from "@/lib/auth-client";
+import { type LoginServerKind, loginServers } from "@/lib/login-servers";
+import { onSubmit } from "@/lib/on-submit";
+import { useSubmit } from "@/lib/use-submit";
+import { RedirectAddress } from "./redirect-address";
+
+export function WorkSignInForm({ companyId }: { companyId: string }) {
+  const [kind, setKind] = useState<LoginServerKind>("microsoft");
+  const { pending, error, submit } = useSubmit();
+  const server = loginServers[kind];
+
+  function connect(form: FormData) {
+    const read = (name: string) => String(form.get(name)).trim();
+    const { issuer, ...endpoints } = server.addresses(read("address").toLowerCase());
+    submit(() =>
+      authClient.sso.register({
+        providerId: companyId,
+        organizationId: companyId,
+        domain: read("domain").toLowerCase(),
+        issuer,
+        oidcConfig: {
+          clientId: read("clientId"),
+          clientSecret: read("clientSecret"),
+          scopes: ["openid", "email", "profile"],
+          skipDiscovery: true,
+          ...endpoints,
+        },
+      }),
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Work sign-in</CardTitle>
+        <CardDescription>
+          Let your staff sign in with their work account. New people join as Viewer.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form className="max-w-lg" onSubmit={onSubmit(connect)}>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="kind">Your login system</FieldLabel>
+              <NativeSelect
+                id="kind"
+                value={kind}
+                onChange={(event) => setKind(event.target.value as LoginServerKind)}
+              >
+                {Object.entries(loginServers).map(([value, { name }]) => (
+                  <NativeSelectOption key={value} value={value}>
+                    {name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <RedirectAddress companyId={companyId} />
+            <Field>
+              <FieldLabel htmlFor="address">{server.field}</FieldLabel>
+              <Input
+                key={kind}
+                id="address"
+                name="address"
+                placeholder={server.placeholder}
+                pattern={server.pattern}
+                title={`Looks like ${server.placeholder}`}
+                autoComplete="off"
+                required
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="clientId">Client ID</FieldLabel>
+              <Input id="clientId" name="clientId" autoComplete="off" required />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="clientSecret">Client secret</FieldLabel>
+              <Input
+                id="clientSecret"
+                name="clientSecret"
+                type="password"
+                autoComplete="off"
+                required
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="domain">Email domain</FieldLabel>
+              <Input
+                id="domain"
+                name="domain"
+                placeholder="acme.com"
+                pattern="[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+                title="Looks like acme.com"
+                autoComplete="off"
+                required
+              />
+              <FieldDescription>
+                You will prove that your company owns it in the next step.
+              </FieldDescription>
+            </Field>
+            <FieldError>{error}</FieldError>
+            <SubmitButton pending={pending} className="self-start">
+              Connect
+            </SubmitButton>
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

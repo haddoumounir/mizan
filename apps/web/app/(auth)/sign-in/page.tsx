@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { destination } from "@/lib/destination";
+import { getSession } from "@/lib/session";
+import { SignInForm } from "./sign-in-form";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+/** Reasons the API gives when a work account is refused. */
+const workErrors: Record<string, string> = {
+  email_not_allowed: "Your work account uses an email outside your company's domain.",
+  two_factor_required: "This account uses two-factor. Sign in with your password.",
+  not_in_directory: "Your company has not given you access to Mizan. Ask your IT team.",
+  "account not linked": "Sign in with your password once to confirm your email, then try again.",
+};
+
+export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
+  const { next, error } = await searchParams;
+  const goTo = destination(next);
+  if (await getSession()) redirect(goTo);
+  const problem =
+    typeof error === "string"
+      ? (workErrors[error] ?? "Your work account could not sign in. Try again.")
+      : undefined;
+  return <SignInForm goTo={goTo} problem={problem} />;
+}

@@ -1,0 +1,86 @@
+import { createHmac } from "node:crypto";
+import { expect, type Page, test } from "@playwright/test";
+
+const inbox = `http://localhost:${process.env.MIZAN_INBOX_PORT ?? 8025}/api/v1`;
+const password = `Mizan-${crypto.randomUUID()}`;
+
+/** Waits for the newest email with this subject, and returns its text. */
+async function readEmail(to: string, subject: string) {
+  let text = "";
+  await expect(async () => {
+    const query = encodeURIComponent(`to:"${to}" subject:"${subject}"`);
+    const { messages } = await (await fetch(`${inbox}/search?query=${query}`)).json();
+    const message = await (await fetch(`${inbox}/message/${messages[0].ID}`)).json();
+    text = message.Text;
+  }).toPass({ timeout: 10_000 });
+  return text;
+}
+
+/** What an authenticator app shows for this key. */
+function authenticatorCode(key: string) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...key].map((c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const secret = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hash = createHmac("sha1", secret).update(counter).digest();
+  const offset = (hash.at(-1) ?? 0) & 15;
+  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+async function createAccount(page: Page, name: string, email: string) {
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Work email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByLabel("Code")).toBeVisible();
+  const text = await readEmail(email, "Confirm your email for Mizan");
+  await page.getByLabel("Code").fill(/\d{6}/.exec(text)?.[0] ?? "");
+  await page.getByRole("button", { name: "Confirm email" }).click();
+}
+
+test("a team gets started, and its owner turns on two-factor", async ({ page, browser }) => {
+  const id = crypto.randomUUID().slice(0, 8);
+  const owner = `owner-${id}@example.com`;
+  const guest = `guest-${id}@example.com`;
+
+  await page.goto("/sign-up");
+  await createAccount(page, "Olivia Owner", owner);
+  await page.getByLabel("Company name").fill("Acme Shops");
+  await page.getByRole("button", { name: "Create company" }).click();
+  await expect(page.getByRole("heading", { name: "Acme Shops" })).toBeVisible();
+  await expect(page.getByText("You are signed in as Owner.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Team" }).click();
+  await page.getByLabel("Email").fill(guest);
+  await page.getByLabel("Role", { exact: true }).selectOption("Analyst");
+  await page.getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByText("Invited", { exact: true })).toBeVisible();
+
+  const link = /\S+\/invite\/\S+/.exec(await readEmail(guest, "Join Acme Shops on Mizan"))?.[0];
+  const guestPage = await (await browser.newContext()).newPage();
+  await guestPage.goto(link ?? "");
+  await guestPage.getByRole("link", { name: "Create an account" }).click();
+  await createAccount(guestPage, "Gus Guest", guest);
+  await guestPage.getByRole("button", { name: "Accept invitation" }).click();
+  await expect(guestPage.getByText("You are signed in as Analyst.")).toBeVisible();
+  await guestPage.getByRole("link", { name: "Team" }).click();
+  await expect(guestPage.getByText("Olivia Owner")).toBeVisible();
+  await expect(guestPage.getByRole("button", { name: "Send invitation" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Olivia Owner" }).click();
+  await page.getByLabel("Your password").fill(password);
+  await page.getByRole("button", { name: "Set up two-factor" }).click();
+  const key = await page.getByLabel("Or type this key", { exact: true }).inputValue();
+  await page.getByLabel("Code from the app").fill(authenticatorCode(key));
+  await page.getByRole("button", { name: "Turn on" }).click();
+  await expect(page.getByText("Save these codes somewhere safe.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByLabel("Email").fill(owner);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("Code").fill(authenticatorCode(key));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Acme Shops" })).toBeVisible();
+});

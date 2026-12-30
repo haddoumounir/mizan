@@ -1,0 +1,41 @@
+"use client";
+
+import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field";
+import { Input } from "@workspace/ui/components/input";
+import { useRouter } from "next/navigation";
+import { SubmitButton } from "@/components/submit-button";
+import { authClient } from "@/lib/auth-client";
+import { onSubmit } from "@/lib/on-submit";
+import { useSubmit } from "@/lib/use-submit";
+
+export function CreateCompanyForm() {
+  const router = useRouter();
+  const { pending, error, submit } = useSubmit();
+  return (
+    <form
+      className="max-w-sm"
+      onSubmit={onSubmit((form) =>
+        submit(
+          () =>
+            authClient.organization.create({
+              name: String(form.get("name")).trim(),
+              // Must be unique, but is not shown anywhere.
+              slug: crypto.randomUUID(),
+            }),
+          () => router.push("/overview"),
+        ),
+      )}
+    >
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="name">Company name</FieldLabel>
+          <Input id="name" name="name" autoComplete="organization" required pattern=".*\S.*" />
+        </Field>
+        <FieldError>{error}</FieldError>
+        <SubmitButton pending={pending} className="self-start">
+          Create company
+        </SubmitButton>
+      </FieldGroup>
+    </form>
+  );
+}
