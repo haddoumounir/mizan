@@ -1,9 +1,7 @@
 "use client";
 
 import { ConfirmButton } from "@workspace/app/components/confirm-button";
-import { SubmitButton } from "@workspace/app/components/submit-button";
 import { api } from "@workspace/app/lib/api";
-import { useSubmit } from "@workspace/app/lib/use-submit";
 import { caseLabels, caseNames, type Scenario, scenarioScope } from "@workspace/contracts";
 import {
   Card,
@@ -20,15 +18,13 @@ import {
   DataTableHeader,
   DataTableRow,
 } from "@workspace/ui/components/dashboardblocks/table";
-import { FieldError } from "@workspace/ui/components/field";
 import {
   formatCount,
   formatDateRange,
   formatPercent,
   formatSigned,
 } from "@workspace/ui/lib/dashboardblocks/format";
-import { useRouter } from "next/navigation";
-import { z } from "zod";
+import { WriteDecisionButton } from "./write-decision-button";
 
 const gain = (value: number) => formatSigned(Math.round(value), formatCount);
 
@@ -95,7 +91,16 @@ export function SavedScenarios({
                   ))}
                   {canWrite && (
                     <DataTableCell align="end">
-                      <Actions id={id} name={name} />
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <WriteDecisionButton scenarioId={id} variant="outline" />
+                        <ConfirmButton
+                          label="Delete"
+                          size="sm"
+                          title={`Delete “${name}”?`}
+                          description="The scenario and its numbers are gone for good. Sales are not touched."
+                          request={() => api("DELETE", `/scenarios/${id}`)}
+                        />
+                      </div>
                     </DataTableCell>
                   )}
                 </DataTableRow>
@@ -105,42 +110,5 @@ export function SavedScenarios({
         </DataTable>
       </CardContent>
     </Card>
-  );
-}
-
-function Actions({ id, name }: { id: string; name: string }) {
-  const router = useRouter();
-  const { pending, error, submit } = useSubmit();
-  return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex justify-end gap-2">
-        <SubmitButton
-          type="button"
-          size="sm"
-          variant="outline"
-          pending={pending}
-          onClick={() =>
-            submit(
-              () =>
-                api("POST", "/decisions", {
-                  body: { scenarioId: id },
-                  answer: z.object({ id: z.uuid() }),
-                }),
-              ({ data }) => data && router.push(`/decisions/${data.id}`),
-            )
-          }
-        >
-          Write decision
-        </SubmitButton>
-        <ConfirmButton
-          label="Delete"
-          size="sm"
-          title={`Delete “${name}”?`}
-          description="The scenario and its numbers are gone for good. Sales are not touched."
-          request={() => api("DELETE", `/scenarios/${id}`)}
-        />
-      </div>
-      <FieldError>{error}</FieldError>
-    </div>
   );
 }

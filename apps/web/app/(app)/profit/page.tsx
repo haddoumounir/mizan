@@ -4,6 +4,7 @@ import { buttonVariants } from "@workspace/ui/components/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NextStep } from "@/components/next-step";
 import { NoSales } from "@/components/no-sales";
 import { SalesFilters } from "@/components/sales-filters";
 import { toSearch } from "@/lib/sales-query";
@@ -36,7 +37,15 @@ export default async function ProfitPage({ searchParams }: PageProps<"/profit">)
             </Link>
           </div>
           {comparable ? (
-            <ProfitReport change={change} query={query} />
+            <>
+              <ProfitReport change={change} query={query} />
+              <NextStep
+                title="Found the cause?"
+                description="Try a new price, cost or discount on these sales, before you change anything."
+                href={`/scenarios?${toSearch(filters)}`}
+                action="Try it out"
+              />
+            </>
           ) : (
             <Empty className="border">
               <EmptyHeader>

@@ -120,12 +120,16 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
           )}
           <FieldError>{saving.error ?? proposing.error}</FieldError>
           <div className="flex flex-wrap gap-2">
-            <SubmitButton pending={saving.pending} disabled={pending || !unsaved}>
+            <SubmitButton
+              variant={ready ? "outline" : "default"}
+              pending={saving.pending}
+              disabled={pending || !unsaved}
+            >
               Save
             </SubmitButton>
             <SubmitButton
               type="button"
-              variant="outline"
+              variant={ready ? "default" : "outline"}
               pending={proposing.pending}
               disabled={pending || !ready}
               onClick={() =>

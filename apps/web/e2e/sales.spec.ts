@@ -59,6 +59,7 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible({
     timeout: 15_000,
   });
+  await expect(page.getByText("1 of 4 steps done.")).toBeVisible();
   await page.getByRole("button", { name: /Date range/ }).click();
   await page.getByRole("menuitemradio", { name: /Last 30 days/ }).click();
   await expect(page).toHaveURL(/range=30d/);
@@ -83,6 +84,7 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await expect(page.getByLabel("Name")).toHaveValue("Price +3.5%: All sales in France");
   expect(await breakEven.textContent()).not.toBe(before);
   await page.getByRole("button", { name: "Save scenario" }).click();
+  await expect(page.getByRole("status").getByText("Scenario saved")).toBeVisible();
   await page
     .getByRole("table", { name: "Saved scenarios" })
     .getByRole("row", { name: /Price \+3\.5%: All sales in France/ })
@@ -92,14 +94,24 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await page.getByLabel("Recommendation").fill("Raise prices in France, and look again in March.");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: "Send for approval" }).click();
+  const stage = page
+    .getByRole("list", { name: "Stages of this decision" })
+    .locator("[aria-current]");
+  await expect(stage).toContainText("Waiting for approval");
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Sana Sales approved it")).toBeVisible();
   await expect(page.getByLabel("Recommendation")).toBeHidden();
+  await expect(stage).toHaveCount(0);
 
   const printed = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PDF" }).click();
   const pdf = await readFile(await (await printed).path());
   expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+
+  // The first decision is made, so the overview no longer explains how to get there.
+  await page.getByRole("link", { name: "Overview" }).click();
+  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
+  await expect(page.getByText("Make your first decision")).toBeHidden();
 
   // Both apps share their cookies here, because they only differ in port.
   await page.goto(`http://localhost:${process.env.MIZAN_ADMIN_PORT ?? 3200}/accounts`);

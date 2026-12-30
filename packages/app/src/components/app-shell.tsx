@@ -36,7 +36,7 @@ export async function AppShell({
           </SidebarFooter>
           <SidebarRail />
         </Sidebar>
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <header className="flex h-14 shrink-0 items-center px-4">
             <SidebarTrigger className="-ms-1" />
           </header>

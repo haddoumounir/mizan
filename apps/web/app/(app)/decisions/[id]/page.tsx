@@ -2,6 +2,14 @@ import { Download04Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PageHeader } from "@workspace/app/components/page-header";
 import { decisionFacts, scenarioScope } from "@workspace/contracts";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@workspace/ui/components/breadcrumb";
 import { buttonVariants } from "@workspace/ui/components/button";
 import {
   Property,
@@ -11,12 +19,13 @@ import {
 } from "@workspace/ui/components/dashboardblocks/record-detail";
 import { formatDateRange } from "@workspace/ui/lib/dashboardblocks/format";
 import type { Metadata } from "next";
-import { DecisionStatusLabel } from "@/components/decision-status-label";
+import Link from "next/link";
 import { ScenarioOutcome } from "@/components/scenario-outcome";
 import { getDecision, requireCompany } from "@/lib/session";
 import { DecisionAnswerForm } from "./decision-answer-form";
 import { DecisionEditor } from "./decision-editor";
 import { DecisionHistory } from "./decision-history";
+import { DecisionStages } from "./decision-stages";
 
 export const metadata: Metadata = { title: "Decision" };
 
@@ -34,12 +43,22 @@ export default async function DecisionPage({ params }: PageProps<"/decisions/[id
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-3">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/decisions" />}>Decisions</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{title}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           <PageHeader
             title={title}
             description={`${scenarioScope(scenario)}, ${formatDateRange(period, { year: true })}`}
           />
-          <DecisionStatusLabel status={status} />
         </div>
         <a
           href={`/decisions/${id}/pdf`}
@@ -50,6 +69,7 @@ export default async function DecisionPage({ params }: PageProps<"/decisions/[id
           Download PDF
         </a>
       </div>
+      <DecisionStages status={status} />
       <RecordLayout
         aside={
           <>
