@@ -14,7 +14,13 @@ export const AUTH = Symbol("AUTH");
       provide: AUTH,
       inject: [Database],
       useFactory: ({ db }: Database) =>
-        createAuth({ db, sendEmail, webUrl: env.WEB_URL, secret: env.BETTER_AUTH_SECRET }),
+        createAuth({
+          db,
+          sendEmail,
+          webUrl: env.WEB_URL,
+          adminUrl: env.ADMIN_URL,
+          secret: env.BETTER_AUTH_SECRET,
+        }),
     },
   ],
   exports: [Database, AUTH],

@@ -82,7 +82,7 @@ export class SalesImports {
       const rows = demoSales(new Date()).map((data, index) => ({
         organizationId,
         importId,
-        row: index + 1,
+        row: index + 2,
         data,
       }));
       for (let from = 0; from < rows.length; from += maxRowsPerRequest) {

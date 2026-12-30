@@ -1,3 +1,4 @@
+import { guessColumns, guessFormat } from "@workspace/contracts";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { type App, createCompany, startApp } from "./testing/app.js";
 
@@ -30,7 +31,7 @@ async function company(name: string) {
 
 async function importFile(person: Person, rows: object[], file = "sales.csv") {
   const { body } = await person.post("/imports", { fileName: file, format });
-  const sent = await person.post(`/imports/${body.id}/rows`, { firstRow: 1, rows });
+  const sent = await person.post(`/imports/${body.id}/rows`, { firstRow: 2, rows });
   expect(sent.status).toBe(204);
   const published = await person.post(`/imports/${body.id}/publish`);
   expect(published.status).toBe(201);
@@ -67,17 +68,17 @@ test("bad rows are listed with their reasons, and the rest is imported", async (
   expect(result).toMatchObject({ added: 1, rejected: 4 });
   const { body } = await owner.get(`/imports/${result.id}/rejected`);
   expect(body.map(({ row, problem }: { row: number; problem: string }) => [row, problem])).toEqual([
-    [2, "Date is not DD/MM/YYYY: 31/02/2026"],
-    [3, "Product code is missing. Price paid per unit is not a number: 12.50"],
-    [4, "Same order and line as row 1"],
-    [5, "Quantity is not a number: x"],
+    [3, "Date is not DD/MM/YYYY: 31/02/2026"],
+    [4, "Product code is missing. Price paid per unit is not a number: 12.50"],
+    [5, "Same order and line as row 2"],
+    [6, "Quantity is not a number: x"],
   ]);
 });
 
 test("a file only counts once all of it is published", async () => {
   const { owner } = await company("Half");
   const { body } = await owner.post("/imports", { fileName: "half.csv", format });
-  const part = { firstRow: 1, rows: [line] };
+  const part = { firstRow: 2, rows: [line] };
   await owner.post(`/imports/${body.id}/rows`, part);
   // A part that is sent again, because the connection dropped.
   expect((await owner.post(`/imports/${body.id}/rows`, part)).status).toBe(204);
@@ -160,4 +161,23 @@ test("each role can do only its own part", async () => {
     organizationId: id,
   });
   expect((await viewer.get("/overview")).status).toBe(403);
+});
+
+test("columns and formats of a file are recognised", () => {
+  expect(guessColumns(["Order_ID", "SKU", "Price", "Net Price", "Unit Cost", "QTY", ""])).toEqual({
+    order: "Order_ID",
+    sku: "SKU",
+    price: "Net Price",
+    cost: "Unit Cost",
+    quantity: "QTY",
+  });
+  expect(guessFormat([{ date: "2026-01-02", price: "1,250" }])).toEqual({
+    date: "YYYY-MM-DD",
+    decimal: ".",
+  });
+  expect(guessFormat([{ date: "01/02/2026" }, { date: "01/13/2026" }]).date).toBe("MM/DD/YYYY");
+  expect(guessFormat([{ date: "01/02/2026", cost: "12,5" }])).toEqual({
+    date: "DD/MM/YYYY",
+    decimal: ",",
+  });
 });

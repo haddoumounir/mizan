@@ -156,8 +156,12 @@ export const NewImport = z.object({
 export type NewImport = z.infer<typeof NewImport>;
 
 export const ImportRows = z.object({
-  /** The number in the file of the first of these rows. */
-  firstRow: z.number().int().min(1).max(maxRowsPerFile),
+  /** Where the first of these rows is in the file, counted like a spreadsheet: headings are row 1. */
+  firstRow: z
+    .number()
+    .int()
+    .min(2)
+    .max(maxRowsPerFile + 1),
   rows: z.array(RawSalesRow).min(1).max(maxRowsPerRequest),
 });
 export type ImportRows = z.infer<typeof ImportRows>;
@@ -175,3 +179,40 @@ export type SalesImport = z.infer<typeof SalesImport>;
 
 export const RejectedRow = z.object({ row: z.number(), problem: z.string(), data: RawSalesRow });
 export type RejectedRow = z.infer<typeof RejectedRow>;
+
+/** The heading in a file that most likely holds each of our columns. */
+export function guessColumns(headings: string[]): Partial<Record<SalesColumn, string>> {
+  const simple = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const free = new Set(headings.filter((heading) => heading.trim()));
+  const guesses: Partial<Record<SalesColumn, string>> = {};
+  // Exact labels first, so that "Price" is not taken before a better match is seen.
+  for (const depth of [0, 1, 2, 3, 4]) {
+    for (const { key, label, names } of salesColumns) {
+      const name = [label, ...names][depth];
+      const match = name && [...free].find((heading) => simple(heading) === simple(name));
+      if (!match || guesses[key]) continue;
+      guesses[key] = match;
+      free.delete(match);
+    }
+  }
+  return guesses;
+}
+
+/** How a file most likely writes dates and decimals. Day first when both orders are possible. */
+export function guessFormat(rows: RawSalesRow[]): SalesFormat {
+  const dates = rows.map(({ date = "" }) => date.trim());
+  const amounts = rows.flatMap(({ price = "", cost = "", listPrice = "" }) => [
+    price,
+    cost,
+    listPrice,
+  ]);
+  return {
+    date: dates.some((date) => /^\d{4}/.test(date))
+      ? "YYYY-MM-DD"
+      : dates.some((date) => Number(date.split(/[-/.]/)[1]) > 12)
+        ? "MM/DD/YYYY"
+        : "DD/MM/YYYY",
+    // Three digits after a comma are thousands, any other number of digits are decimals.
+    decimal: amounts.some((amount) => /,(\d{1,2}|\d{4,})$/.test(amount.trim())) ? "," : ".",
+  };
+}

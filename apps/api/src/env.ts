@@ -5,6 +5,8 @@ const Env = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4100),
   /** Where people open the app. Used in links, cookies and origin checks. */
   WEB_URL: z.url({ protocol: /^https?$/ }),
+  /** Where site admins open the admin app. */
+  ADMIN_URL: z.url({ protocol: /^https?$/ }),
   BETTER_AUTH_SECRET: z.string().min(32),
   /** Shared with the web app, which uses it to vouch for the visitor's IP address. */
   PROXY_SECRET: z.string().min(32),

@@ -25,6 +25,7 @@ type Options = {
   db: NodePgDatabase;
   sendEmail: SendEmail;
   webUrl: string;
+  adminUrl: string;
   secret: string;
 };
 
@@ -35,10 +36,11 @@ const subjects = {
   "change-email": "Confirm your new email for Mizan",
 };
 
-export function authOptions({ db, sendEmail, webUrl, secret }: Options) {
+export function authOptions({ db, sendEmail, webUrl, adminUrl, secret }: Options) {
   return {
     appName: "Mizan",
     baseURL: webUrl,
+    trustedOrigins: [adminUrl],
     secret,
     database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
     // In Postgres, because every serverless instance has its own memory.

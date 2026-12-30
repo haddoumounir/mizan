@@ -10,6 +10,7 @@ import { HealthController } from "./health.controller.js";
 import { Overviews } from "./overview.js";
 import { SalesController } from "./sales.controller.js";
 import { SalesImports } from "./sales-imports.js";
+import { SiteController } from "./site.controller.js";
 
 /**
  * Sign-in attempts are limited per visitor. This API is reachable without the web app, so anyone
@@ -28,12 +29,14 @@ function trustVisitorIp(request: IncomingMessage, _response: unknown, next: () =
       useFactory: (auth: Auth) => ({
         auth,
         middleware: trustVisitorIp,
+        // Browsers only reach this API through the web and admin apps, never from another site.
+        disableTrustedOriginsCors: true,
         // Enough for one part of a sales file. Vercel itself stops at 4.5 MB.
         bodyParser: { json: { limit: "4mb" } },
       }),
     }),
   ],
-  controllers: [HealthController, DirectoryController, SalesController],
+  controllers: [HealthController, DirectoryController, SalesController, SiteController],
   providers: [CompanyData, SalesImports, Overviews],
 })
 export class AppModule {}

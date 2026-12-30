@@ -59,7 +59,7 @@ export class Overviews {
           coalesce(sum(${revenue}) ${now}, 0)::float8 as current,
           coalesce(sum(${revenue}) ${before}, 0)::float8 as previous
         from ${sales} join store t on t.organization_id = s.organization_id and t.code = s.store_code
-        group by 1 order by 2 desc limit 8`);
+        group by 1 order by 2 desc`);
 
       const total = (period: number) => {
         const found = totals.rows.find((row) => row.period === period);
@@ -71,8 +71,19 @@ export class Overviews {
         previous: total(0),
         profitOverTime: profitOverTime.rows,
         products: products.rows,
-        countries: countries.rows,
+        countries: withOther(countries.rows, 5),
       };
     });
   }
+}
+
+/** The largest ones, and the rest added up, so that the parts still make the whole. */
+function withOther(countries: Overview["countries"], largest: number) {
+  if (countries.length <= largest) return countries;
+  const rest = countries.slice(largest - 1);
+  const sum = (key: "current" | "previous") => rest.reduce((total, row) => total + row[key], 0);
+  return [
+    ...countries.slice(0, largest - 1),
+    { name: "Other", current: sum("current"), previous: sum("previous") },
+  ];
 }

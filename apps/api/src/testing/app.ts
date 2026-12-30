@@ -26,14 +26,16 @@ export async function startApp({
     db: database.db,
     sendEmail: async (email) => void emails.push(email),
     webUrl: env.WEB_URL,
+    adminUrl: env.ADMIN_URL,
     secret: env.BETTER_AUTH_SECRET,
   });
   const auth = betterAuth({
     ...options,
-    // Wait for emails, so that tests can read them right after the request.
-    advanced: { ...options.advanced, backgroundTasks: undefined },
+    // Wait for emails, so that tests can read them right after the request. The origin check is
+    // normally off in tests.
+    advanced: { ...options.advanced, backgroundTasks: undefined, disableOriginCheck: false },
     rateLimit: { ...options.rateLimit, enabled: limitAttempts },
-    trustedOrigins: loginServer ? [loginServer] : [],
+    trustedOrigins: loginServer ? [loginServer] : options.trustedOrigins,
     plugins: [...options.plugins, testUtils()],
   });
   const module = await Test.createTestingModule({ imports: [AppModule] })

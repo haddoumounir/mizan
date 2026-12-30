@@ -33,7 +33,7 @@ beforeAll(async () => {
   const { id } = await createCompany(owner, "Victim");
   const start = async (rows: object[]) => {
     const { body } = await owner.post("/imports", { fileName: "secret.csv", format });
-    await owner.post(`/imports/${body.id}/rows`, { firstRow: 1, rows });
+    await owner.post(`/imports/${body.id}/rows`, { firstRow: 2, rows });
     return body.id as string;
   };
   const importId = await start([row, { ...row, order: "2", quantity: "?" }]);
@@ -160,7 +160,7 @@ test("the API refuses another company's import", async () => {
   expect((await attacker.get(`/imports/${importId}/rejected`)).body).toEqual([]);
   expect((await attacker.get("/imports")).body).toEqual([]);
   expect((await attacker.post(`/imports/${openImport}/publish`)).status).toBe(404);
-  const part = { firstRow: 1, rows: [row] };
+  const part = { firstRow: 2, rows: [row] };
   expect((await attacker.post(`/imports/${openImport}/rows`, part)).status).toBe(404);
 
   // Opening the company by its id does not work either.
