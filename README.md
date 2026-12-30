@@ -6,6 +6,8 @@ and which decision is worth the most.
 > **Status: phase 0.** The web app, API and database start and talk to each other.
 > Accounts and data import come next.
 
+Live: <https://mizan-web-one.vercel.app>
+
 ## Quickstart
 
 You need Docker with Compose, Node 24 and pnpm.
@@ -36,6 +38,15 @@ Stop the full Docker stack first, because it uses the same web port.
 | `pnpm run smoke` | Checks a running Docker stack from outside |
 
 Add a component with `pnpm dlx shadcn@latest add card -c apps/web`.
+
+## Deployment
+
+Every push to `main` deploys `apps/web` and `apps/api` to two Vercel projects in Frankfurt, next to
+a Neon Postgres database. Check the live site with:
+
+```bash
+./scripts/smoke.sh https://mizan-web-one.vercel.app
+```
 
 ## Layout
 
