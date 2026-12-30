@@ -3,9 +3,8 @@
 A profit decision platform for retailers: see why profit changed, what is likely to happen next,
 and which decision is worth the most.
 
-> **Status: phase 1.** Companies invite their team, connect their own login and staff directory,
-> import their sales and see profit, margin and best sellers. Explaining why profit changed comes
-> next.
+> **Status: phase 2.** Companies invite their team, connect their own login and staff directory,
+> import their sales, and see how profit is doing and why it changed. Comparing decisions comes next.
 
 Live: <https://mizan-web-one.vercel.app>, with site admin at <https://mizan-admin-six.vercel.app>
 
@@ -42,7 +41,7 @@ same ports.
 | `pnpm e2e`       | Uses the running Docker stack in a browser |
 
 Add a component with `pnpm dlx shadcn@latest add card -c apps/web`. The sidebar is shadcn's
-`sidebar-07`, and the KPI, chart, table and upload blocks come from
+`sidebar-07`, and the KPI, chart, waterfall, table and upload blocks come from
 [Dashboard Blocks](https://www.dashboardblocks.com) (MIT) in the shadcn directory.
 
 After changing `apps/api/src/auth.ts` in a way that needs new tables, run
@@ -84,6 +83,33 @@ Sales come from CSV files of up to 100,000 rows, one row per order line. The bro
 columns, dates and decimals and shows what it will leave out. Rows are published together at the end,
 and importing the same file twice changes nothing. Rejected rows can be downloaded with their reasons.
 A company without data can load two years of made-up sales.
+
+## Why profit changed
+
+Revenue, gross profit and units are defined once, in `apps/api/src/metrics.ts`, and every page uses
+those definitions. Gross profit is what customers paid, minus what the goods cost, with returns taken
+off.
+
+The profit page compares a period with the same number of days before it, and splits the change into
+causes that always add up to it:
+
+| Cause     | What changed                                             | For each group                  |
+| --------- | -------------------------------------------------------- | ------------------------------- |
+| Price     | What customers paid per unit                             | q1 × (p1 − p0)                  |
+| Unit cost | What a unit cost to buy                                  | −q1 × (c1 − c0)                 |
+| Volume    | Units in total, as if every group grew at the same speed | (Q1 ÷ Q0 − 1) × q0 × (p0 − c0)  |
+| Mix       | Groups that grew faster or slower than that              | (q1 − q0 × Q1 ÷ Q0) × (p0 − c0) |
+| New       | Groups sold only now                                     | All their profit                |
+| Dropped   | Groups sold only before                                  | All the profit they made, lost  |
+
+q is units, p and c the average price and cost per unit, Q all units, and 0 and 1 the period before and
+the current one. **The split changes the answer, not the total.** By category, a move from cheap to
+expensive boots looks like a higher price. By product, it is mix. Price and cost use the new number of
+units, so the effect of both changing at once is counted there.
+
+`explain-profit.test.ts` checks this with an example worked out by hand and on 5,000 random companies.
+On a million sales, twice what one company can import, the slowest page query took 0.7 seconds on a
+laptop.
 
 ## Deployment
 
