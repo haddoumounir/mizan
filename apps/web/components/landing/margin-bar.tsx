@@ -5,9 +5,9 @@ import { ease } from "./motion";
 
 export function MarginBar({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex h-[50px] items-center justify-between overflow-hidden rounded-3xl bg-black/35 pe-4 text-base font-medium text-white shadow-2xl shadow-black/20 backdrop-blur-[20px]">
+    <div className="flex h-[50px] items-center justify-between overflow-hidden rounded-card bg-black/35 pe-4 text-base font-medium text-white shadow-2xl shadow-black/20 backdrop-blur-[20px]">
       <m.div
-        className="flex h-full items-center justify-between rounded-e-3xl bg-white/25 ps-4 pe-2"
+        className="flex h-full items-center justify-between rounded-e-card bg-white/25 ps-4 pe-2"
         initial={{ width: "0%" }}
         whileInView={{ width: `${value}%` }}
         viewport={{ once: true }}

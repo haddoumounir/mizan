@@ -39,10 +39,10 @@ export function Decisions() {
     <section
       id="decisions"
       data-section-theme="dark"
-      className="relative z-[2] -mt-6 flex flex-col items-center gap-10 overflow-hidden rounded-4xl bg-ink-deep px-4 py-[100px] text-white sm:gap-[60px] lg:-mt-10 lg:rounded-5xl lg:px-[60px] lg:py-[130px]"
+      className="relative z-[2] -mt-6 flex flex-col items-center gap-10 overflow-hidden rounded-card bg-ink-deep px-4 py-[100px] text-white sm:gap-[60px] lg:-mt-10 lg:px-[60px] lg:py-[130px]"
     >
       <div className="flex w-full max-w-[720px] flex-col items-start gap-6 lg:flex-row lg:gap-[60px]">
-        <Reveal className="inline-flex h-9 shrink-0 items-center rounded-xl bg-white/10 px-3 text-sm font-medium">
+        <Reveal className="inline-flex h-9 shrink-0 items-center rounded-2xl bg-white/10 px-3 text-sm font-medium">
           Decisions
         </Reveal>
         <Reveal>
@@ -53,24 +53,24 @@ export function Decisions() {
         </Reveal>
       </div>
 
-      <Reveal className="grid w-full max-w-[1320px] items-center gap-8 rounded-3xl bg-ink p-4 sm:p-10 lg:grid-cols-[360px_1fr] lg:gap-[80px] lg:p-[60px]">
+      <Reveal className="grid w-full max-w-[1320px] items-center gap-8 rounded-card bg-ink p-4 sm:p-10 lg:grid-cols-[360px_1fr] lg:gap-[80px] lg:p-[60px]">
         <div className="flex flex-col gap-2">
           {steps.map(({ title, text }, index) => {
             const isOpen = index === open;
             return (
-              <div key={title} className="rounded-xl bg-white/5">
+              <div key={title} className="rounded-2xl bg-white/5">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={`${id}-${index}`}
                   onClick={() => setOpen(index)}
-                  className="flex w-full items-center justify-between gap-5 rounded-xl px-6 py-5 text-start text-[20px] leading-[1.15] font-medium tracking-[-0.03em] outline-none focus-visible:ring-3 focus-visible:ring-white/50"
+                  className="flex w-full items-center justify-between gap-5 rounded-2xl px-6 py-5 text-start text-[20px] leading-[1.15] font-medium tracking-[-0.03em] outline-none focus-visible:ring-3 focus-visible:ring-white/50"
                 >
                   {title}
                   <span
                     aria-hidden
                     className={cn(
-                      "flex h-[22px] w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 transition-transform duration-300",
+                      "flex h-[22px] w-8 shrink-0 items-center justify-center rounded-2xl bg-white/10 transition-transform duration-300",
                       isOpen && "rotate-180",
                     )}
                   >

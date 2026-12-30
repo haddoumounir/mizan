@@ -40,13 +40,13 @@ function isOverDark() {
 export function LandingHeader({ signedIn }: { signedIn: boolean }) {
   const dark = useSyncExternalStore(onScroll, isOverDark, () => true);
   const glass = cn(
-    "flex h-[50px] items-center gap-1 rounded-full p-1 backdrop-blur-md transition-colors duration-300",
+    "flex h-[50px] items-center gap-1 rounded-card p-1 backdrop-blur-md transition-colors duration-300",
     dark
       ? "bg-white/15 shadow-[inset_1px_1px_1px_0_rgba(255,255,255,0.4),inset_-1px_-1px_1px_0_rgba(255,255,255,0.2)]"
       : "bg-white/70 shadow-[inset_1px_1px_1px_0_rgba(255,255,255,0.7),inset_0_0_0_1px_rgba(0,0,0,0.05)]",
   );
   const link = cn(
-    "inline-flex h-[42px] items-center rounded-full px-4 text-[15px] font-medium whitespace-nowrap transition-colors duration-300 lg:px-5",
+    "inline-flex h-[42px] items-center rounded-2xl px-4 text-[15px] font-medium whitespace-nowrap transition-colors duration-300 lg:px-5",
     dark ? "hover:bg-white/10" : "hover:bg-black/5",
   );
   return (

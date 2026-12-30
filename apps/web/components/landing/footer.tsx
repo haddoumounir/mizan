@@ -16,7 +16,7 @@ const account = [
 export function Footer({ signedIn }: { signedIn: boolean }) {
   return (
     <footer className="w-full max-w-[1320px]">
-      <Reveal className="flex flex-col gap-[60px] rounded-3xl bg-ink p-6 text-white sm:p-10 lg:gap-[90px]">
+      <Reveal className="flex flex-col gap-[60px] rounded-card bg-ink p-6 text-white sm:p-10 lg:gap-[90px]">
         <div className="flex flex-col gap-[60px] lg:flex-row lg:justify-between">
           <div className="flex max-w-[340px] flex-col items-start gap-6">
             <p className="text-[24px] leading-none font-medium tracking-[-0.04em]">Mizan.</p>

@@ -90,7 +90,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
           </m.p>
         </div>
         <m.div
-          className="flex w-full max-w-[623px] flex-col items-stretch gap-2 rounded-3xl bg-black/25 p-1 shadow-2xl shadow-black/30 backdrop-blur-[10px] sm:h-[50px] sm:flex-row sm:items-center sm:justify-between"
+          className="flex w-full max-w-[623px] flex-col items-stretch gap-2 rounded-card bg-black/25 p-1 shadow-2xl shadow-black/30 backdrop-blur-[10px] sm:h-[50px] sm:flex-row sm:items-center sm:justify-between"
           initial={{ y: 22 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.75, delay: 0.28, ease }}

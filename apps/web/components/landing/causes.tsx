@@ -79,7 +79,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
                 <span
                   key={title}
                   className={cn(
-                    "flex items-center rounded-xl px-3 text-[18px] font-medium tracking-[-0.02em] transition-all duration-300",
+                    "flex items-center rounded-2xl px-3 text-[18px] font-medium tracking-[-0.02em] transition-all duration-300",
                     index === nearest ? "h-[42px] bg-black/45" : "h-9 bg-black/20 text-white/50",
                   )}
                 >
@@ -106,7 +106,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
                 cards.current[index] = card;
               }}
             >
-              <Reveal className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-black/20 p-6 lg:p-10">
+              <Reveal className="flex flex-col gap-6 rounded-card border border-white/10 bg-black/20 p-6 lg:p-10">
                 <h3 className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em]">
                   {title}
                 </h3>

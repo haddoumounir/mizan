@@ -40,14 +40,14 @@ function Question({ question, answer }: (typeof questions)[number]) {
   const [open, setOpen] = useState(question === questions[0]?.question);
   const id = useId();
   return (
-    <div className="overflow-hidden rounded-3xl bg-black/5">
+    <div className="overflow-hidden rounded-card bg-black/5">
       <h3>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen(!open)}
-          className="flex w-full items-center justify-between gap-4 rounded-3xl px-7 py-6 text-start text-[18px] leading-[1.2] font-medium tracking-[-0.02em] outline-none focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:ring-inset"
+          className="flex w-full items-center justify-between gap-4 rounded-card px-7 py-6 text-start text-[18px] leading-[1.2] font-medium tracking-[-0.02em] outline-none focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:ring-inset"
         >
           {question}
           <span
@@ -92,11 +92,11 @@ export function Questions({ signedIn }: { signedIn: boolean }) {
     <section
       id="questions"
       data-section-theme="light"
-      className="relative z-[4] -mt-6 flex flex-col items-center gap-[100px] overflow-hidden rounded-t-4xl bg-paper px-3 pt-[100px] pb-3 text-black lg:-mt-10 lg:gap-[140px] lg:rounded-t-5xl lg:pt-[140px]"
+      className="relative z-[4] -mt-6 flex flex-col items-center gap-[100px] overflow-hidden rounded-t-card bg-paper px-3 pt-[100px] pb-3 text-black lg:-mt-10 lg:gap-[140px] lg:pt-[140px]"
     >
       <div className="flex w-full max-w-[720px] flex-col gap-[60px] px-2">
         <div className="flex flex-col items-start gap-6 lg:flex-row lg:gap-[60px]">
-          <Reveal className="inline-flex h-9 shrink-0 items-center rounded-xl bg-black/5 px-3 text-sm font-medium">
+          <Reveal className="inline-flex h-9 shrink-0 items-center rounded-2xl bg-black/5 px-3 text-sm font-medium">
             Questions
           </Reveal>
           <Reveal>

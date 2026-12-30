@@ -21,7 +21,7 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
             {!signedIn && (
               <Link
                 href="/sign-up"
-                className="inline-flex h-[42px] items-center rounded-full bg-black/25 px-5 font-medium tracking-[-0.02em] transition-colors hover:bg-black/40"
+                className="inline-flex h-[42px] items-center rounded-2xl bg-black/25 px-5 font-medium tracking-[-0.02em] transition-colors hover:bg-black/40"
               >
                 Create an account
               </Link>
@@ -38,7 +38,7 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
               <li key={tag}>
                 <Reveal
                   delay={0.1 + index * 0.06}
-                  className="flex h-[42px] items-center rounded-xl bg-black/25 px-3 text-sm font-medium"
+                  className="flex h-[42px] items-center rounded-2xl bg-black/25 px-3 text-sm font-medium"
                 >
                   {tag}
                 </Reveal>
