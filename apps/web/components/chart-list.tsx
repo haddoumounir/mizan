@@ -50,8 +50,17 @@ export function ChartList({
           ) : (
             <span className={cn("truncate", !color && "col-span-2")}>{name}</span>
           )}
-          <span className="text-end font-medium tabular-nums">{value}</span>
-          <span className="min-w-10 text-end text-muted-foreground tabular-nums">{detail}</span>
+          <span
+            className={cn(
+              "text-end font-medium tabular-nums",
+              detail === undefined && "col-span-2",
+            )}
+          >
+            {value}
+          </span>
+          {detail !== undefined && (
+            <span className="min-w-10 text-end text-muted-foreground tabular-nums">{detail}</span>
+          )}
         </li>
       ))}
     </ul>
