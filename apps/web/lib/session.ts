@@ -2,6 +2,8 @@ import "server-only";
 import { ask, client, read, requireSession } from "@workspace/app/lib/session";
 import {
   type CompanyRole,
+  Decision,
+  DecisionSummary,
   Directory,
   FilterChoices,
   Overview,
@@ -10,8 +12,9 @@ import {
   type ProfitChangeQuery,
   roles,
   SalesImport,
+  Scenario,
 } from "@workspace/contracts";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { toSearch } from "./sales-query";
@@ -65,6 +68,14 @@ export const getProfitChange = async (query: ProfitChangeQuery) =>
 export const getFilterChoices = () => read("/filter-choices", FilterChoices);
 
 export const listImports = () => read("/imports", z.array(SalesImport));
+
+/** The last 20, newest first. */
+export const listScenarios = () => read("/scenarios", z.array(Scenario));
+
+export const listDecisions = () => read("/decisions", z.array(DecisionSummary));
+
+export const getDecision = (id: string) =>
+  z.uuid().safeParse(id).success ? read(`/decisions/${id}`, Decision) : notFound();
 
 /** Whether this account has a password. People added by their company may not. */
 export async function hasPassword() {

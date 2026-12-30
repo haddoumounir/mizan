@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { createAccount } from "./people";
 
@@ -72,6 +73,33 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await expect(page).toHaveURL(/country=France&by=category|by=category&country=France/);
   await expect(page.getByRole("button", { name: "Country: France" })).toBeVisible();
   await expect(page.getByRole("table", { name: "Every cause by category" })).toBeVisible();
+
+  // From "profit fell" to an approved decision, for the same part of the sales.
+  await page.getByRole("link", { name: "Test a change" }).click();
+  await expect(page.getByRole("button", { name: "Country: France" })).toBeVisible();
+  const breakEven = page.getByText(/^Profit grows unless units fall by more than \d/);
+  const before = await breakEven.textContent();
+  await page.getByRole("slider", { name: "Price" }).press("ArrowRight");
+  await expect(page.getByLabel("Name")).toHaveValue("Price +3.5%: All sales in France");
+  expect(await breakEven.textContent()).not.toBe(before);
+  await page.getByRole("button", { name: "Save scenario" }).click();
+  await page
+    .getByRole("table", { name: "Saved scenarios" })
+    .getByRole("row", { name: /Price \+3\.5%: All sales in France/ })
+    .getByRole("button", { name: "Write decision" })
+    .click();
+  await expect(page.getByRole("button", { name: "Send for approval" })).toBeDisabled();
+  await page.getByLabel("Recommendation").fill("Raise prices in France, and look again in March.");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Send for approval" }).click();
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Sana Sales approved it")).toBeVisible();
+  await expect(page.getByLabel("Recommendation")).toBeHidden();
+
+  const printed = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download PDF" }).click();
+  const pdf = await readFile(await (await printed).path());
+  expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
 
   // Both apps share their cookies here, because they only differ in port.
   await page.goto(`http://localhost:${process.env.MIZAN_ADMIN_PORT ?? 3200}/accounts`);

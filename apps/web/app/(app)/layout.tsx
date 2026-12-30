@@ -2,7 +2,9 @@ import {
   ChartBarIncreasingIcon,
   DashboardSquare01Icon,
   DatabaseImportIcon,
+  FileValidationIcon,
   Settings01Icon,
+  SlidersHorizontalIcon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -14,6 +16,8 @@ import { listCompanies } from "@/lib/session";
 const items = [
   { title: "Overview", href: "/overview", icon: DashboardSquare01Icon },
   { title: "Profit change", href: "/profit", icon: ChartBarIncreasingIcon },
+  { title: "Scenarios", href: "/scenarios", icon: SlidersHorizontalIcon },
+  { title: "Decisions", href: "/decisions", icon: FileValidationIcon },
   { title: "Data", href: "/data", icon: DatabaseImportIcon },
   { title: "Team", href: "/team", icon: UserGroupIcon },
   { title: "Settings", href: "/settings", icon: Settings01Icon },

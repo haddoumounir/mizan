@@ -1,9 +1,12 @@
 import { PageHeader } from "@workspace/app/components/page-header";
 import { ProfitChangeQuery } from "@workspace/contracts";
+import { buttonVariants } from "@workspace/ui/components/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { NoSales } from "@/components/no-sales";
 import { SalesFilters } from "@/components/sales-filters";
+import { toSearch } from "@/lib/sales-query";
 import { getFilterChoices, getProfitChange, requireCompany } from "@/lib/session";
 import { ProfitReport } from "./profit-report";
 
@@ -12,6 +15,7 @@ export const metadata: Metadata = { title: "Profit change" };
 export default async function ProfitPage({ searchParams }: PageProps<"/profit">) {
   const { can } = await requireCompany();
   const query = ProfitChangeQuery.safeParse(await searchParams).data ?? ProfitChangeQuery.parse({});
+  const { by, ...filters } = query;
   const [change, choices] = await Promise.all([getProfitChange(query), getFilterChoices()]);
   const comparable = change && (change.previous.units !== 0 || change.previous.revenue !== 0);
   return (
@@ -22,7 +26,15 @@ export default async function ProfitPage({ searchParams }: PageProps<"/profit">)
       />
       {change ? (
         <>
-          <SalesFilters query={query} choices={choices} lastDay={change.to} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <SalesFilters query={query} choices={choices} lastDay={change.to} />
+            <Link
+              href={`/scenarios?${toSearch(filters)}`}
+              className={buttonVariants({ size: "sm" })}
+            >
+              Test a change
+            </Link>
+          </div>
           {comparable ? (
             <ProfitReport change={change} query={query} />
           ) : (
