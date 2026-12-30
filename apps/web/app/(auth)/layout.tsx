@@ -1,7 +1,5 @@
-import { BalanceScaleIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { Brand } from "@workspace/app/components/brand";
 import { cn } from "@workspace/ui/lib/utils";
-import Link from "next/link";
 
 /** An example of what Mizan explains: how last month's profit became this month's. */
 const steps = [
@@ -17,12 +15,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <main className="flex flex-col gap-4 p-6 md:p-10">
-        <Link href="/" className="flex items-center gap-2 self-center font-medium md:self-start">
-          <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <HugeiconsIcon icon={BalanceScaleIcon} size={16} aria-hidden />
-          </span>
-          Mizan
-        </Link>
+        <div className="self-center md:self-start">
+          <Brand />
+        </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">{children}</div>
         </div>

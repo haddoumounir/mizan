@@ -12,13 +12,13 @@ import { toast } from "@workspace/ui/components/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AuthHeader } from "@/components/auth-header";
-import { CodeField } from "@/components/code-field";
-import { PasswordField } from "@/components/password-field";
-import { SubmitButton } from "@/components/submit-button";
-import { authClient } from "@/lib/auth-client";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
+import { authClient } from "../lib/auth-client";
+import { onSubmit } from "../lib/on-submit";
+import { useSubmit } from "../lib/use-submit";
+import { AuthHeader } from "./auth-header";
+import { CodeField } from "./code-field";
+import { PasswordField } from "./password-field";
+import { SubmitButton } from "./submit-button";
 
 export function ResetPasswordForm() {
   const router = useRouter();

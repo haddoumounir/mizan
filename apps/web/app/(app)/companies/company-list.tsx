@@ -1,12 +1,12 @@
 "use client";
 
+import { authClient } from "@workspace/app/lib/auth-client";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
 import { Table, TableBody, TableCell, TableRow } from "@workspace/ui/components/table";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
-import { useSubmit } from "@/lib/use-submit";
 
 export function CompanyList({
   companies,

@@ -1,6 +1,5 @@
+import { PageHeader } from "@workspace/app/components/page-header";
 import { Badge } from "@workspace/ui/components/badge";
-import { Button, buttonVariants } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
 import {
   Table,
   TableBody,
@@ -10,37 +9,23 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import type { Metadata } from "next";
-import Form from "next/form";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/page-header";
-import { listUsers, requireSession } from "@/lib/session";
+import { Pages } from "@/components/pages";
+import { Search } from "@/components/search";
+import { listAccounts, readSearch, requireSiteAdmin } from "@/lib/session";
 import { UserActions } from "./user-actions";
 
-export const metadata: Metadata = { title: "Site admin" };
+export const metadata: Metadata = { title: "Accounts" };
 
-const pageSize = 25;
-
-export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
-  const { user: me } = await requireSession();
-  if (me.role !== "admin") notFound();
-  const params = await searchParams;
-  const search = typeof params.q === "string" ? params.q.trim() : "";
-  const page = Math.max(1, Number.parseInt(String(params.page), 10) || 1);
-  const result = await listUsers(search, page, pageSize);
+export default async function AccountsPage({ searchParams }: PageProps<"/accounts">) {
+  const me = await requireSiteAdmin();
+  const { search, page } = readSearch(await searchParams);
+  const result = await listAccounts(search, page);
   const users = result?.users ?? [];
-  const total = result?.total ?? 0;
-  const link = (to: number) => `/admin?${new URLSearchParams({ q: search, page: String(to) })}`;
 
   return (
     <>
-      <PageHeader title="Site admin" description="Everyone with a Mizan account." />
-      <Form action="/admin" className="flex max-w-sm gap-2">
-        <Input name="q" type="search" aria-label="Search by email" defaultValue={search} />
-        <Button type="submit" variant="outline">
-          Search
-        </Button>
-      </Form>
+      <PageHeader title="Accounts" description="Everyone with a Mizan account." />
+      <Search action="/accounts" label="Search by email" value={search} />
       <Table>
         <TableHeader>
           <TableRow>
@@ -80,18 +65,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         </TableBody>
       </Table>
       {users.length === 0 && <p className="text-muted-foreground">Nobody matches.</p>}
-      <div className="flex gap-2">
-        {page > 1 && (
-          <Link className={buttonVariants({ variant: "outline" })} href={link(page - 1)}>
-            Newer
-          </Link>
-        )}
-        {page * pageSize < total && (
-          <Link className={buttonVariants({ variant: "outline" })} href={link(page + 1)}>
-            Older
-          </Link>
-        )}
-      </div>
+      <Pages path="/accounts" search={search} page={page} total={result?.total ?? 0} />
     </>
   );
 }

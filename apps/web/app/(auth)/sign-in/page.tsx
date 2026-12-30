@@ -1,8 +1,8 @@
+import { SignInForm } from "@workspace/app/components/sign-in-form";
+import { getSession } from "@workspace/app/lib/session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { destination } from "@/lib/destination";
-import { getSession } from "@/lib/session";
-import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -22,5 +22,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
     typeof error === "string"
       ? (workErrors[error] ?? "Your work account could not sign in. Try again.")
       : undefined;
-  return <SignInForm goTo={goTo} problem={problem} />;
+  return (
+    <SignInForm
+      goTo={goTo}
+      problem={problem}
+      signUpHref={goTo === "/overview" ? "/sign-up" : `/sign-up?next=${goTo}`}
+    />
+  );
 }

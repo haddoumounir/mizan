@@ -1,10 +1,10 @@
 "use client";
 
+import { SubmitButton } from "@workspace/app/components/submit-button";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { onSubmit } from "@workspace/app/lib/on-submit";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import { FieldError } from "@workspace/ui/components/field";
-import { SubmitButton } from "@/components/submit-button";
-import { authClient } from "@/lib/auth-client";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
 
 export function AcceptInvitation({ invitationId }: { invitationId: string }) {
   const { pending, error, submit } = useSubmit();

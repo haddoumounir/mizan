@@ -9,8 +9,9 @@ import {
   type SalesImport,
 } from "@workspace/contracts";
 import { asc, desc, eq, isNotNull, sql } from "drizzle-orm";
-import { CompanyData, type CompanyTransaction } from "./company-data.js";
+import { CompanyData } from "./company-data.js";
 import { importError, importRow, sale, salesImport } from "./company-schema.js";
+import type { Transaction } from "./database.js";
 import { demoSales } from "./demo-sales.js";
 
 const maxSalesPerCompany = 500_000;
@@ -127,13 +128,13 @@ export class SalesImports {
   }
 
   /** One publication or deletion at a time per company, so that they cannot block each other. */
-  private lock(tx: CompanyTransaction) {
+  private lock(tx: Transaction) {
     return tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended(current_setting('app.organization_id'), 0))`,
     );
   }
 
-  private async unfinished(tx: CompanyTransaction, importId: string) {
+  private async unfinished(tx: Transaction, importId: string) {
     const [found] = await tx
       .select()
       .from(salesImport)
@@ -144,7 +145,7 @@ export class SalesImports {
     return found;
   }
 
-  private async publishWith(tx: CompanyTransaction, importId: string): Promise<SalesImport> {
+  private async publishWith(tx: Transaction, importId: string): Promise<SalesImport> {
     await this.lock(tx);
     await this.unfinished(tx, importId);
     // Postgres knows nothing yet about rows that just arrived, and would compare each with each.

@@ -1,0 +1,12 @@
+{
+  "extends": "@workspace/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "paths": {
+      "@workspace/ui/*": ["../ui/src/*"]
+    },
+    "types": ["node", "next"],
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src"]
+}

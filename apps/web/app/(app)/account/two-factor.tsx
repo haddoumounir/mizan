@@ -1,5 +1,11 @@
 "use client";
 
+import { CodeField } from "@workspace/app/components/code-field";
+import { PasswordField } from "@workspace/app/components/password-field";
+import { SubmitButton } from "@workspace/app/components/submit-button";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { onSubmit } from "@workspace/app/lib/on-submit";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import {
   Card,
   CardContent,
@@ -11,13 +17,7 @@ import { FieldDescription, FieldError, FieldGroup } from "@workspace/ui/componen
 import { toast } from "@workspace/ui/components/toast";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
-import { CodeField } from "@/components/code-field";
 import { CopyValue } from "@/components/copy-value";
-import { PasswordField } from "@/components/password-field";
-import { SubmitButton } from "@/components/submit-button";
-import { authClient } from "@/lib/auth-client";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
 
 function BackupCodes({ codes }: { codes: string[] }) {
   return (

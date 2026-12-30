@@ -1,5 +1,5 @@
+import { ResetPasswordForm } from "@workspace/app/components/reset-password-form";
 import type { Metadata } from "next";
-import { ResetPasswordForm } from "./reset-password-form";
 
 export const metadata: Metadata = { title: "Reset your password" };
 

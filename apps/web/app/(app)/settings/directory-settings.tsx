@@ -1,5 +1,9 @@
 "use client";
 
+import { ConfirmButton } from "@workspace/app/components/confirm-button";
+import { SubmitButton } from "@workspace/app/components/submit-button";
+import { api } from "@workspace/app/lib/api";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import { type Directory, DirectoryToken } from "@workspace/contracts";
 import { Badge } from "@workspace/ui/components/badge";
 import {
@@ -12,18 +16,7 @@ import {
 } from "@workspace/ui/components/card";
 import { FieldDescription, FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { useState } from "react";
-import { ConfirmButton } from "@/components/confirm-button";
 import { CopyValue } from "@/components/copy-value";
-import { SubmitButton } from "@/components/submit-button";
-import { useSubmit } from "@/lib/use-submit";
-
-async function askApi(method: "POST" | "DELETE", path = "") {
-  const response = await fetch(`/api/directory${path}`, { method });
-  const body = response.status === 204 ? undefined : await response.json();
-  return response.ok
-    ? { token: method === "POST" ? DirectoryToken.parse(body) : undefined }
-    : { error: { status: response.status, message: body?.message as string | undefined } };
-}
 
 const day = (date: string) => new Date(date).toISOString().slice(0, 10);
 
@@ -31,7 +24,7 @@ export function DirectorySettings({ directory }: { directory: Directory }) {
   const [token, setToken] = useState<DirectoryToken>();
   const { pending, error, submit } = useSubmit();
   const { connection, verifiedDomains } = directory;
-  const showToken = (result: { token?: DirectoryToken }) => setToken(result.token);
+  const showToken = (result: { data?: DirectoryToken }) => setToken(result.data);
 
   return (
     <Card>
@@ -77,7 +70,9 @@ export function DirectorySettings({ directory }: { directory: Directory }) {
               type="button"
               className="self-start"
               pending={pending}
-              onClick={() => submit(() => askApi("POST"), showToken)}
+              onClick={() =>
+                submit(() => api("POST", "/directory", { answer: DirectoryToken }), showToken)
+              }
             >
               Connect a directory
             </SubmitButton>
@@ -90,14 +85,14 @@ export function DirectorySettings({ directory }: { directory: Directory }) {
             label="Replace token"
             title="Replace the token?"
             description="The current token stops working at once, so your directory cannot update people until you give it the new one."
-            request={() => askApi("POST", "/token")}
+            request={() => api("POST", "/directory/token", { answer: DirectoryToken })}
             onDone={showToken}
           />
           <ConfirmButton
             label="Disconnect"
             title="Disconnect the directory?"
             description="Everyone it manages loses access to this company at once, except owners. You would have to invite them again."
-            request={() => askApi("DELETE")}
+            request={() => api("DELETE", "/directory")}
             onDone={() => setToken(undefined)}
           />
         </CardFooter>

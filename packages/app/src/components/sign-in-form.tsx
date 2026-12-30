@@ -13,14 +13,14 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { AuthHeader } from "@/components/auth-header";
-import { CodeField } from "@/components/code-field";
-import { PasswordField } from "@/components/password-field";
-import { SubmitButton } from "@/components/submit-button";
-import { VerifyEmailForm } from "@/components/verify-email-form";
-import { authClient } from "@/lib/auth-client";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
+import { authClient } from "../lib/auth-client";
+import { onSubmit } from "../lib/on-submit";
+import { useSubmit } from "../lib/use-submit";
+import { AuthHeader } from "./auth-header";
+import { CodeField } from "./code-field";
+import { PasswordField } from "./password-field";
+import { SubmitButton } from "./submit-button";
+import { VerifyEmailForm } from "./verify-email-form";
 
 type Step = "start" | "email-code" | "verify-email" | "two-factor" | "backup-code";
 
@@ -32,7 +32,16 @@ const titles: Record<Step, string> = {
   "backup-code": "Backup code",
 };
 
-export function SignInForm({ goTo, problem }: { goTo: string; problem?: string }) {
+export function SignInForm({
+  goTo,
+  problem,
+  signUpHref,
+}: {
+  goTo: string;
+  problem?: string;
+  /** Where people can register. Without it, there is no work sign-in either. */
+  signUpHref?: string;
+}) {
   const [step, setStep] = useState<Step>("start");
   const [email, setEmail] = useState("");
   const emailInput = useRef<HTMLInputElement>(null);
@@ -126,30 +135,31 @@ export function SignInForm({ goTo, problem }: { goTo: string; problem?: string }
               >
                 Email me a code
               </Button>
-              <Button
-                variant="outline"
-                disabled={pending}
-                onClick={withEmail(() =>
-                  submit(async () => {
-                    const result = await authClient.signIn.sso({
-                      email,
-                      callbackURL: goTo,
-                      errorCallbackURL: "/sign-in",
-                    });
-                    return result.error?.status === 404
-                      ? { error: { message: "Your company has not set up work sign-in." } }
-                      : result;
-                  }),
-                )}
-              >
-                Use my work account
-              </Button>
-              <FieldDescription className="text-center">
-                Don&apos;t have an account?{" "}
-                <Link href={goTo === "/overview" ? "/sign-up" : `/sign-up?next=${goTo}`}>
-                  Sign up
-                </Link>
-              </FieldDescription>
+              {signUpHref && (
+                <>
+                  <Button
+                    variant="outline"
+                    disabled={pending}
+                    onClick={withEmail(() =>
+                      submit(async () => {
+                        const result = await authClient.signIn.sso({
+                          email,
+                          callbackURL: goTo,
+                          errorCallbackURL: "/sign-in",
+                        });
+                        return result.error?.status === 404
+                          ? { error: { message: "Your company has not set up work sign-in." } }
+                          : result;
+                      }),
+                    )}
+                  >
+                    Use my work account
+                  </Button>
+                  <FieldDescription className="text-center">
+                    Don&apos;t have an account? <Link href={signUpHref}>Sign up</Link>
+                  </FieldDescription>
+                </>
+              )}
             </Field>
           </FieldGroup>
         </form>

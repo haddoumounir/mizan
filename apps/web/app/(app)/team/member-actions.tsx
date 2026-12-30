@@ -1,14 +1,14 @@
 "use client";
 
+import { ConfirmButton } from "@workspace/app/components/confirm-button";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import type { CompanyRole } from "@workspace/contracts";
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
-import { ConfirmButton } from "@/components/confirm-button";
 import { type GivenRole, RoleSelect } from "@/components/role-select";
-import { authClient } from "@/lib/auth-client";
 import { roleNames } from "@/lib/roles";
-import { useSubmit } from "@/lib/use-submit";
 
 export function MemberActions({
   memberId,

@@ -1,0 +1,74 @@
+import { expect, test } from "@playwright/test";
+import { createAccount, password } from "./people";
+
+const lines = [
+  "Order ID;Line;Order date;SKU;Product;Category;Store;Country;Qty;Net price;Unit cost",
+  "A1;1;31/01/2026;P1;Théière;Maison;CAS;Maroc;2;1.250,50;1000",
+  "A1;2;31/01/2026;P2;Lamp;Home;PAR;France;1;100,00;60",
+  "A2;1;31/02/2026;P2;Lamp;Home;PAR;France;1;100,00;60",
+];
+
+test("a company imports its sales and sees its profit", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+
+  await page.goto("/sign-up");
+  await createAccount(page, "Sana Sales", `sales-${crypto.randomUUID().slice(0, 8)}@example.com`);
+  await page.getByLabel("Company name").fill("Souk Shops");
+  await page.getByRole("button", { name: "Create company" }).click();
+  await page.getByRole("link", { name: "Import sales" }).click();
+
+  // In the encoding Excel uses, twice: the second time must change nothing.
+  const file = {
+    name: "sales.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(lines.join("\r\n"), "latin1"),
+  };
+  for (const outcome of [/2 rows new, 0 changed, 0 already/, /0 rows new, 0 changed, 2 already/]) {
+    await page.locator('input[type="file"]').setInputFiles(file);
+    await expect(page.getByLabel("Price paid per unit")).toHaveValue("Net price");
+    await expect(page.getByLabel("Dates are written as")).toHaveValue("DD/MM/YYYY");
+    await expect(page.getByText("Row 4: Date is not DD/MM/YYYY: 31/02/2026")).toBeVisible();
+    await page.getByRole("button", { name: "Import 2 rows" }).click();
+    await expect(page.getByRole("status").getByText(outcome)).toBeVisible();
+  }
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download 1 rejected rows" }).first().click();
+  expect((await download).suggestedFilename()).toBe("rejected-rows.csv");
+
+  await page.getByRole("link", { name: "Overview" }).click();
+  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
+  await expect(page.getByText("Théière")).toBeVisible();
+  await expect(page.locator("[data-slot=kpi-value]").first()).toContainText("2.6K");
+
+  await page.getByRole("link", { name: "Data" }).click();
+  await page.getByRole("button", { name: "Delete all sales" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete all sales" }).click();
+  await expect(page.getByText("Nothing has been imported yet.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Overview" }).click();
+  await page.getByRole("button", { name: "Add demo data" }).click();
+  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
+  await page.getByRole("button", { name: /Date range/ }).click();
+  await page.getByRole("menuitemradio", { name: /Last 30 days/ }).click();
+  await expect(page).toHaveURL(/range=30d/);
+  expect(problems).toEqual([]);
+});
+
+test("the admin app is closed to everyone but site admins", async ({ page }) => {
+  const email = `visitor-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  await page.goto("/sign-up");
+  await createAccount(page, "Vic Visitor", email);
+  await expect(page.getByLabel("Company name")).toBeVisible();
+  await page.context().clearCookies();
+
+  await page.goto(`http://localhost:${process.env.MIZAN_ADMIN_PORT ?? 3200}/accounts`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("This account is not a site admin")).toBeVisible();
+});

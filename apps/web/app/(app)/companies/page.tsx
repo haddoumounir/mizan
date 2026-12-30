@@ -1,3 +1,5 @@
+import { PageHeader } from "@workspace/app/components/page-header";
+import { requireSession } from "@workspace/app/lib/session";
 import {
   Card,
   CardContent,
@@ -6,8 +8,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/page-header";
-import { listCompanies, requireSession } from "@/lib/session";
+import { listCompanies } from "@/lib/session";
 import { CompanyList } from "./company-list";
 import { CreateCompanyForm } from "./create-company-form";
 

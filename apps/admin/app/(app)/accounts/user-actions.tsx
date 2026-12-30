@@ -1,10 +1,10 @@
 "use client";
 
+import { ConfirmButton } from "@workspace/app/components/confirm-button";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
-import { ConfirmButton } from "@/components/confirm-button";
-import { authClient } from "@/lib/auth-client";
-import { useSubmit } from "@/lib/use-submit";
 
 export function UserActions({
   userId,

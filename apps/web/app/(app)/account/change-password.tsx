@@ -1,14 +1,14 @@
 "use client";
 
+import { PasswordField } from "@workspace/app/components/password-field";
+import { SubmitButton } from "@workspace/app/components/submit-button";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { onSubmit } from "@workspace/app/lib/on-submit";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
 import { useState } from "react";
-import { PasswordField } from "@/components/password-field";
-import { SubmitButton } from "@/components/submit-button";
-import { authClient } from "@/lib/auth-client";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
 
 export function ChangePassword() {
   const [changes, setChanges] = useState(0);

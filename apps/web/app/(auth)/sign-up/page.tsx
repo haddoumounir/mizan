@@ -1,7 +1,7 @@
+import { getSession } from "@workspace/app/lib/session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { destination } from "@/lib/destination";
-import { getSession } from "@/lib/session";
 import { SignUpForm } from "./sign-up-form";
 
 export const metadata: Metadata = { title: "Create an account" };

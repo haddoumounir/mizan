@@ -1,8 +1,9 @@
+import { AuthHeader } from "@workspace/app/components/auth-header";
+import { SignOutButton } from "@workspace/app/components/sign-out-button";
+import { getSession } from "@workspace/app/lib/session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AuthHeader } from "@/components/auth-header";
-import { SignOutButton } from "@/components/sign-out-button";
-import { getInvitation, getSession } from "@/lib/session";
+import { getInvitation } from "@/lib/session";
 import { AcceptInvitation } from "./accept-invitation";
 
 export const metadata: Metadata = { title: "Invitation" };

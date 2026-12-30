@@ -2,7 +2,7 @@ import { Controller, Get, Query } from "@nestjs/common";
 import { Roles } from "@thallesp/nestjs-better-auth";
 import { type SiteCompanies, type SiteOverview, sitePageSize } from "@workspace/contracts";
 import { count, desc, eq, ilike, sql } from "drizzle-orm";
-import { Database } from "./database.js";
+import { Database, type Transaction } from "./database.js";
 import { member, organization } from "./schema.js";
 
 type Change = SiteOverview["accounts"];
@@ -15,36 +15,28 @@ export class SiteController {
 
   @Get("overview")
   async overview(): Promise<SiteOverview> {
-    const { db } = this.database;
-    const counts = async (table: "user" | "organization") => {
-      const { rows } = await db.execute<Record<"now" | "before" | "earlier", number>>(sql`
-        select count(*)::int as now,
-          count(*) filter (where created_at::date <= current_date - 30)::int as before,
-          count(*) filter (where created_at::date <= current_date - 60)::int as earlier
-        from ${sql.identifier(table)}`);
-      const { now = 0, before = 0, earlier = 0 } = rows[0] ?? {};
-      const total: Change = { current: now, previous: before };
-      const added: Change = { current: now - before, previous: before - earlier };
-      return { total, added };
-    };
-    const [accounts, companies, perDay] = await Promise.all([
-      counts("user"),
-      counts("organization"),
-      db.execute<SiteOverview["newAccountsPerDay"][number]>(sql`
-        select day::date::text as "from",
-          count(u.id) filter (where u.created_at::date = day::date)::int as current,
-          count(u.id) filter (where u.created_at::date = day::date - 30)::int as previous
-        from generate_series(current_date - 29, current_date, interval '1 day') day
-        left join "user" u on u.created_at::date in (day::date, day::date - 30)
-        group by day order by day`),
-    ]);
-    return {
-      accounts: accounts.total,
-      companies: companies.total,
-      newAccounts: accounts.added,
-      newCompanies: companies.added,
-      newAccountsPerDay: perDay.rows,
-    };
+    // One snapshot, so that the numbers agree while people sign up.
+    return this.database.db.transaction(
+      async (tx) => {
+        const accounts = await counts(tx, "user");
+        const companies = await counts(tx, "organization");
+        const { rows } = await tx.execute<SiteOverview["newAccountsPerDay"][number]>(sql`
+          select day::date::text as "from",
+            count(u.id) filter (where u.created_at::date = day::date)::int as current,
+            count(u.id) filter (where u.created_at::date = day::date - 30)::int as previous
+          from generate_series(current_date - 29, current_date, interval '1 day') day
+          left join "user" u on u.created_at::date in (day::date, day::date - 30)
+          group by day order by day`);
+        return {
+          accounts: accounts.total,
+          companies: companies.total,
+          newAccounts: accounts.added,
+          newCompanies: companies.added,
+          newAccountsPerDay: rows,
+        };
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
   }
 
   @Get("companies")
@@ -72,4 +64,16 @@ export class SiteController {
     ]);
     return { total, companies };
   }
+}
+
+async function counts(tx: Transaction, table: "user" | "organization") {
+  const { rows } = await tx.execute<Record<"now" | "before" | "earlier", number>>(sql`
+    select count(*)::int as now,
+      count(*) filter (where created_at::date <= current_date - 30)::int as before,
+      count(*) filter (where created_at::date <= current_date - 60)::int as earlier
+    from ${sql.identifier(table)}`);
+  const { now = 0, before = 0, earlier = 0 } = rows[0] ?? {};
+  const total: Change = { current: now, previous: before };
+  const added: Change = { current: now - before, previous: before - earlier };
+  return { total, added };
 }

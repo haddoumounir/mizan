@@ -1,5 +1,5 @@
+import { PageHeader } from "@workspace/app/components/page-header";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/page-header";
 import { getDirectory, getLoginServer, requireCompany } from "@/lib/session";
 import { DirectorySettings } from "./directory-settings";
 import { WorkSignIn } from "./work-sign-in";

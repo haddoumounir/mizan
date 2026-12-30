@@ -3,6 +3,8 @@ import { attachDatabasePool } from "@vercel/functions";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
+export type Transaction = Parameters<Parameters<NodePgDatabase["transaction"]>[0]>[0];
+
 export class Database implements OnApplicationShutdown {
   private readonly logger = new Logger(Database.name);
   private readonly pool: Pool;

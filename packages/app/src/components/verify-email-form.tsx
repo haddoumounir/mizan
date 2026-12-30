@@ -3,9 +3,9 @@
 import { Button } from "@workspace/ui/components/button";
 import { FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
-import { authClient } from "@/lib/auth-client";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
+import { authClient } from "../lib/auth-client";
+import { onSubmit } from "../lib/on-submit";
+import { useSubmit } from "../lib/use-submit";
 import { CodeField } from "./code-field";
 import { SubmitButton } from "./submit-button";
 

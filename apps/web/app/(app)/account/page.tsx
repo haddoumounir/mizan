@@ -1,6 +1,7 @@
+import { PageHeader } from "@workspace/app/components/page-header";
+import { requireSession } from "@workspace/app/lib/session";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/page-header";
-import { hasPassword, requireSession } from "@/lib/session";
+import { hasPassword } from "@/lib/session";
 import { ChangePassword } from "./change-password";
 import { TwoFactor } from "./two-factor";
 

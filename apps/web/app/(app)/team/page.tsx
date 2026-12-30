@@ -1,3 +1,4 @@
+import { PageHeader } from "@workspace/app/components/page-header";
 import type { CompanyRole } from "@workspace/contracts";
 import { Badge } from "@workspace/ui/components/badge";
 import {
@@ -16,7 +17,6 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/page-header";
 import { roleNames } from "@/lib/roles";
 import { requireCompany } from "@/lib/session";
 import { InviteForm } from "./invite-form";

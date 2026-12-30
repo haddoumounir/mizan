@@ -1,5 +1,12 @@
 "use client";
 
+import { AuthHeader } from "@workspace/app/components/auth-header";
+import { PasswordField } from "@workspace/app/components/password-field";
+import { SubmitButton } from "@workspace/app/components/submit-button";
+import { VerifyEmailForm } from "@workspace/app/components/verify-email-form";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { onSubmit } from "@workspace/app/lib/on-submit";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import {
   Field,
   FieldDescription,
@@ -10,13 +17,6 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import Link from "next/link";
 import { useState } from "react";
-import { AuthHeader } from "@/components/auth-header";
-import { PasswordField } from "@/components/password-field";
-import { SubmitButton } from "@/components/submit-button";
-import { VerifyEmailForm } from "@/components/verify-email-form";
-import { authClient } from "@/lib/auth-client";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
 
 export function SignUpForm({ goTo }: { goTo: string }) {
   const [name, setName] = useState("");

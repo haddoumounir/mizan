@@ -13,7 +13,7 @@ import {
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
 import { useState } from "react";
-import { useSubmit } from "@/lib/use-submit";
+import { useSubmit } from "../lib/use-submit";
 import { SubmitButton } from "./submit-button";
 
 /** A button for something hard to undo: explains it, then asks again. */

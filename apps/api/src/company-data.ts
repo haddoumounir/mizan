@@ -1,9 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { sql } from "drizzle-orm";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { Database } from "./database.js";
-
-export type CompanyTransaction = Parameters<Parameters<NodePgDatabase["transaction"]>[0]>[0];
+import { Database, type Transaction } from "./database.js";
 
 /**
  * The only way to a company's own data. The database user of this API may read everything, so each
@@ -14,7 +11,7 @@ export type CompanyTransaction = Parameters<Parameters<NodePgDatabase["transacti
 export class CompanyData {
   constructor(private readonly database: Database) {}
 
-  run<T>(organizationId: string, work: (tx: CompanyTransaction) => Promise<T>): Promise<T> {
+  run<T>(organizationId: string, work: (tx: Transaction) => Promise<T>): Promise<T> {
     return this.database.db.transaction(async (tx) => {
       // `true` keeps both until the end of the transaction only, as connections are shared.
       await tx.execute(

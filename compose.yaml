@@ -38,6 +38,7 @@ services:
     environment:
       DATABASE_URL: postgres://mizan:mizan@postgres:5432/mizan
       WEB_URL: http://localhost:${MIZAN_WEB_PORT:-3100}
+      ADMIN_URL: http://localhost:${MIZAN_ADMIN_PORT:-3200}
       BETTER_AUTH_SECRET: local-development-only-not-a-secret
       PROXY_SECRET: local-development-only-not-a-secret
       SMTP_URL: smtp://mail:1025
@@ -51,7 +52,7 @@ services:
       retries: 30
 
   web:
-    build: { context: ., dockerfile: deploy/web.Dockerfile }
+    build: { context: ., dockerfile: deploy/next.Dockerfile, args: { APP: web } }
     init: true
     environment:
       API_URL: http://api:4100
@@ -61,6 +62,21 @@ services:
       api: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  admin:
+    build: { context: ., dockerfile: deploy/next.Dockerfile, args: { APP: admin } }
+    init: true
+    environment:
+      API_URL: http://api:4100
+      PROXY_SECRET: local-development-only-not-a-secret
+    ports: ["127.0.0.1:${MIZAN_ADMIN_PORT:-3200}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/sign-in"]
       interval: 1s
       timeout: 5s
       retries: 30

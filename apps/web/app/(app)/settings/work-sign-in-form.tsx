@@ -1,5 +1,9 @@
 "use client";
 
+import { SubmitButton } from "@workspace/app/components/submit-button";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { onSubmit } from "@workspace/app/lib/on-submit";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import {
   Card,
   CardContent,
@@ -17,11 +21,7 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
 import { useState } from "react";
-import { SubmitButton } from "@/components/submit-button";
-import { authClient } from "@/lib/auth-client";
 import { type LoginServerKind, loginServers } from "@/lib/login-servers";
-import { onSubmit } from "@/lib/on-submit";
-import { useSubmit } from "@/lib/use-submit";
 import { RedirectAddress } from "./redirect-address";
 
 export function WorkSignInForm({ companyId }: { companyId: string }) {

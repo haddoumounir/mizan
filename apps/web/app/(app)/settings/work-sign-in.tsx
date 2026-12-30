@@ -1,5 +1,9 @@
 "use client";
 
+import { ConfirmButton } from "@workspace/app/components/confirm-button";
+import { SubmitButton } from "@workspace/app/components/submit-button";
+import { authClient } from "@workspace/app/lib/auth-client";
+import { useSubmit } from "@workspace/app/lib/use-submit";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -12,11 +16,7 @@ import {
 } from "@workspace/ui/components/card";
 import { FieldDescription, FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { useState } from "react";
-import { ConfirmButton } from "@/components/confirm-button";
 import { CopyValue } from "@/components/copy-value";
-import { SubmitButton } from "@/components/submit-button";
-import { authClient } from "@/lib/auth-client";
-import { useSubmit } from "@/lib/use-submit";
 import { RedirectAddress } from "./redirect-address";
 
 export function WorkSignIn({

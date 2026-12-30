@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // A small, self-contained server for the Docker image.
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
-  transpilePackages: ["@workspace/ui"],
+  transpilePackages: ["@workspace/app", "@workspace/ui"],
 };
 
 export default nextConfig;
