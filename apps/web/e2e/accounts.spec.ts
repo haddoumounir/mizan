@@ -31,7 +31,7 @@ function authenticatorCode(key: string) {
 async function createAccount(page: Page, name: string, email: string) {
   await page.getByLabel("Name").fill(name);
   await page.getByLabel("Work email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByLabel("Code")).toBeVisible();
   const text = await readEmail(email, "Confirm your email for Mizan");
@@ -60,7 +60,7 @@ test("a team gets started, and its owner turns on two-factor", async ({ page, br
   const link = /\S+\/invite\/\S+/.exec(await readEmail(guest, "Join Acme Shops on Mizan"))?.[0];
   const guestPage = await (await browser.newContext()).newPage();
   await guestPage.goto(link ?? "");
-  await guestPage.getByRole("link", { name: "Create an account" }).click();
+  await guestPage.getByRole("link", { name: "Sign up" }).click();
   await createAccount(guestPage, "Gus Guest", guest);
   await guestPage.getByRole("button", { name: "Accept invitation" }).click();
   await expect(guestPage.getByText("You are signed in as Analyst.")).toBeVisible();
@@ -78,7 +78,7 @@ test("a team gets started, and its owner turns on two-factor", async ({ page, br
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByLabel("Email").fill(owner);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByLabel("Code").fill(authenticatorCode(key));
   await page.getByRole("button", { name: "Continue" }).click();

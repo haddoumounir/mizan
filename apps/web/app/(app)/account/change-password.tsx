@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
+import { useState } from "react";
 import { PasswordField } from "@/components/password-field";
 import { SubmitButton } from "@/components/submit-button";
 import { authClient } from "@/lib/auth-client";
@@ -10,6 +11,7 @@ import { onSubmit } from "@/lib/on-submit";
 import { useSubmit } from "@/lib/use-submit";
 
 export function ChangePassword() {
+  const [changes, setChanges] = useState(0);
   const { pending, error, submit } = useSubmit();
   return (
     <Card>
@@ -19,7 +21,7 @@ export function ChangePassword() {
       <CardContent>
         <form
           className="max-w-sm"
-          onSubmit={onSubmit((form, element) =>
+          onSubmit={onSubmit((form) =>
             submit(
               () =>
                 authClient.changePassword({
@@ -28,7 +30,7 @@ export function ChangePassword() {
                   revokeOtherSessions: true,
                 }),
               () => {
-                element.reset();
+                setChanges(changes + 1);
                 toast.add({
                   title: "Password changed. Your other devices were signed out.",
                   type: "success",
@@ -37,7 +39,7 @@ export function ChangePassword() {
             ),
           )}
         >
-          <FieldGroup>
+          <FieldGroup key={changes}>
             <PasswordField id="current" label="Current password" />
             <PasswordField id="new" label="New password" isNew />
             <FieldError>{error}</FieldError>

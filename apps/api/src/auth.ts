@@ -1,7 +1,7 @@
 import { scim } from "@better-auth/scim";
 import { sso } from "@better-auth/sso";
 import { waitUntil } from "@vercel/functions";
-import { roles } from "@workspace/contracts";
+import { passwordRules, roles } from "@workspace/contracts";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -12,6 +12,14 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { directoryIdentity, directoryProjection, resolveSsoUser } from "./directory.js";
 import type { SendEmail } from "./email.js";
 import * as schema from "./schema.js";
+
+/** Each field that sets a password. Signing in is left out: it must not explain a refusal. */
+const newPasswordFields: Record<string, string> = {
+  "/sign-up/email": "password",
+  "/email-otp/reset-password": "password",
+  "/reset-password": "newPassword",
+  "/change-password": "newPassword",
+};
 
 type Options = {
   db: NodePgDatabase;
@@ -45,7 +53,6 @@ export function authOptions({ db, sendEmail, webUrl, secret }: Options) {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
-      minPasswordLength: 10,
       revokeSessionsOnPasswordReset: true,
       onExistingUserSignUp: ({ user }) =>
         sendEmail({
@@ -57,6 +64,13 @@ export function authOptions({ db, sendEmail, webUrl, secret }: Options) {
     emailVerification: { sendOnSignIn: true, autoSignInAfterVerification: true },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        const field = newPasswordFields[ctx.path];
+        if (field) {
+          const broken = passwordRules.find((rule) => !rule.pattern.test(ctx.body?.[field]));
+          if (broken) {
+            throw new APIError("BAD_REQUEST", { message: `Your password needs: ${broken.text}` });
+          }
+        }
         // One login server per company, named after it. Its admins are then the only ones to manage
         // it, and nobody can take another company's name.
         if (

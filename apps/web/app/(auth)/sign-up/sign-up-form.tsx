@@ -1,6 +1,5 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import {
   Field,
   FieldDescription,
@@ -11,6 +10,8 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import Link from "next/link";
 import { useState } from "react";
+import { AuthHeader } from "@/components/auth-header";
+import { PasswordField } from "@/components/password-field";
 import { SubmitButton } from "@/components/submit-button";
 import { VerifyEmailForm } from "@/components/verify-email-form";
 import { authClient } from "@/lib/auth-client";
@@ -24,71 +25,59 @@ export function SignUpForm({ goTo }: { goTo: string }) {
   const { pending, error, submit } = useSubmit();
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{created ? "Confirm your email" : "Create an account"}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {created ? (
-          <VerifyEmailForm email={email} goTo={goTo} />
-        ) : (
-          <form
-            onSubmit={onSubmit((form) =>
-              submit(
-                () =>
-                  authClient.signUp.email({ name, email, password: String(form.get("password")) }),
-                () => setCreated(true),
-              ),
-            )}
-          >
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="name">Name</FieldLabel>
-                <Input
-                  id="name"
-                  autoComplete="name"
-                  required
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="email">Work email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="username"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={10}
-                  required
-                />
-                <FieldDescription>
-                  At least 10 characters. Passwords known to have leaked are refused.
-                </FieldDescription>
-              </Field>
-              <FieldError>{error}</FieldError>
-              <SubmitButton pending={pending}>Create account</SubmitButton>
-              <FieldDescription>
-                Already have an account?{" "}
-                <Link href={goTo === "/overview" ? "/sign-in" : `/sign-in?next=${goTo}`}>
-                  Sign in
-                </Link>
-              </FieldDescription>
-            </FieldGroup>
-          </form>
-        )}
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-6">
+      <AuthHeader title={created ? "Confirm your email" : "Create your account"}>
+        {created
+          ? `We sent a 6-digit code to ${email}.`
+          : "Enter your details below to get started"}
+      </AuthHeader>
+      {created ? (
+        <VerifyEmailForm email={email} goTo={goTo} />
+      ) : (
+        <form
+          onSubmit={onSubmit((form) =>
+            submit(
+              () =>
+                authClient.signUp.email({ name, email, password: String(form.get("password")) }),
+              () => setCreated(true),
+            ),
+          )}
+        >
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="name">Name</FieldLabel>
+              <Input
+                id="name"
+                autoComplete="name"
+                required
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="email">Work email</FieldLabel>
+              <Input
+                id="email"
+                type="email"
+                placeholder="name@company.com"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </Field>
+            <PasswordField id="password" label="Password" isNew />
+            <FieldError>{error}</FieldError>
+            <SubmitButton pending={pending}>Create account</SubmitButton>
+            <FieldDescription className="text-center">
+              Already have an account?{" "}
+              <Link href={goTo === "/overview" ? "/sign-in" : `/sign-in?next=${goTo}`}>
+                Sign in
+              </Link>
+            </FieldDescription>
+          </FieldGroup>
+        </form>
+      )}
+    </div>
   );
 }

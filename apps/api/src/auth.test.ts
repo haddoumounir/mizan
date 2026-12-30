@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import * as schema from "./schema.js";
 import { type App, createCompany, startApp } from "./testing/app.js";
 
-const password = "correct horse battery";
+const password = "Correct horse battery 1";
 const realFetch = globalThis.fetch;
 let app: App;
 
@@ -45,14 +45,30 @@ test("signing up needs the code sent by email", async () => {
 });
 
 test("rejects a password that has leaked", async () => {
-  leakedPasswords("password123456");
+  leakedPasswords("Password123456");
   const { status, body } = await app.browser().post("/auth/sign-up/email", {
     name: "Sam",
     email: "a@example.com",
-    password: "password123456",
+    password: "Password123456",
   });
   expect(status).toBe(400);
   expect(body.code).toBe("PASSWORD_COMPROMISED");
+});
+
+test("a new password must meet every rule shown while typing it", async () => {
+  const email = "rules@example.com";
+  for (const weak of ["Short1", "No numbers here", "NO LOWERCASE 1", "no uppercase 1"]) {
+    const { status } = await app
+      .browser()
+      .post("/auth/sign-up/email", { name: "Sam", email, password: weak });
+    expect(status).toBe(400);
+  }
+  const { browser } = await signUp(email);
+  await browser.post("/auth/email-otp/verify-email", { email, otp: app.codeFor(email) });
+  const change = (newPassword: string) =>
+    browser.post("/auth/change-password", { currentPassword: password, newPassword });
+  expect((await change("no uppercase 1")).status).toBe(400);
+  expect((await change("Another horse 2")).status).toBe(200);
 });
 
 test("signing up again does not reveal that the account exists", async () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@workspace/ui/components/button";
-import { FieldDescription, FieldError, FieldGroup } from "@workspace/ui/components/field";
+import { FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
 import { authClient } from "@/lib/auth-client";
 import { onSubmit } from "@/lib/on-submit";
@@ -22,7 +22,6 @@ export function VerifyEmailForm({ email, goTo }: { email: string; goTo: string }
       )}
     >
       <FieldGroup>
-        <FieldDescription>We sent a 6-digit code to {email}.</FieldDescription>
         <CodeField label="Code" />
         <FieldError>{error}</FieldError>
         <SubmitButton pending={pending}>Confirm email</SubmitButton>
