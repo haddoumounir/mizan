@@ -54,7 +54,7 @@ export function CausesChart({
       <Grid horizontal={false} vertical />
       <Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" lineCap={4} />
       <BarYAxis />
-      <BarXAxis formatValue={formatCompact} />
+      <BarXAxis numTicks={3} formatValue={formatCompact} />
       <ChartTooltip
         dotColor={(row) => String(row.waterfallColor)}
         rows={(row) => [
@@ -121,7 +121,7 @@ export const MoversChart = ({ movers }: Pick<Overview, "movers">) => (
     <Grid horizontal={false} vertical />
     <Bar colorKey="color" dataKey="change" lineCap={4} />
     <BarYAxis />
-    <BarXAxis formatValue={(value) => formatSigned(value, formatCompact)} />
+    <BarXAxis numTicks={3} formatValue={(value) => formatSigned(value, formatCompact)} />
     <ChartTooltip
       rows={(row) => [
         { color: colors.total, label: "Before", value: formatCount(Number(row.previous)) },
