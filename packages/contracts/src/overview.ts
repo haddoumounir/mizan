@@ -10,7 +10,7 @@ export const overviewRanges = {
 export const OverviewRange = z.enum(["30d", "90d", "12m"]);
 export type OverviewRange = z.infer<typeof OverviewRange>;
 
-const Totals = z.object({ revenue: z.number(), profit: z.number(), units: z.number() });
+export const Totals = z.object({ revenue: z.number(), profit: z.number(), units: z.number() });
 export type Totals = z.infer<typeof Totals>;
 
 export const Overview = z.object({

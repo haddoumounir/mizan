@@ -3,6 +3,7 @@ import { z } from "zod";
 export * from "./access.js";
 export * from "./overview.js";
 export * from "./password.js";
+export * from "./profit-change.js";
 export * from "./sales.js";
 export * from "./site.js";
 

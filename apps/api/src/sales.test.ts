@@ -131,6 +131,79 @@ test("demo data adds up in every period, and can be removed", async () => {
   expect(await overview(owner)).toBeNull();
 });
 
+const parameters = (query: Record<string, string>) => new URLSearchParams(query).toString();
+const profitChange = async (person: Person, query: Record<string, string> = {}) =>
+  (await person.get(`/profit-change?${parameters(query)}`)).body.profitChange;
+const sumOf = (values: Record<string, number>) =>
+  Object.values(values).reduce((total, value) => total + value, 0);
+
+test("the breakdown explains the change that the overview shows, however it is split", async () => {
+  const { owner } = await company("Explain");
+  expect(await profitChange(owner)).toBeNull();
+  await owner.post("/demo-sales");
+
+  const views: Record<string, string>[] = [
+    {},
+    { country: "France" },
+    { category: "Shoes", store: "CAS" },
+  ];
+  for (const filters of views) {
+    for (const range of ["30d", "12m"]) {
+      const shown = (await owner.get(`/overview?${parameters({ ...filters, range })}`)).body
+        .overview;
+      for (const by of ["category", "subcategory", "product", "country", "store"]) {
+        const { current, previous, parts, groups } = await profitChange(owner, {
+          ...filters,
+          range,
+          by,
+        });
+        expect(current.profit).toBeCloseTo(shown.current.profit, 4);
+        expect(previous.profit).toBeCloseTo(shown.previous.profit, 4);
+        expect(sumOf(parts)).toBeCloseTo(current.profit - previous.profit, 4);
+        const changes = groups.map((row: { parts: Record<string, number> }) => sumOf(row.parts));
+        expect(sumOf(changes)).toBeCloseTo(current.profit - previous.profit, 4);
+      }
+    }
+  }
+
+  // The story the demo tells: costs rose everywhere, and prices fell because of France.
+  const { parts, groups, to, from } = await profitChange(owner, { by: "country" });
+  expect(from < to).toBe(true);
+  expect(parts.cost).toBeLessThan(0);
+  expect(parts.volume).toBeGreaterThan(0);
+  const france = groups.find(({ key }: { key: string }) => key === "France");
+  expect(france.parts.price).toBeLessThan(0.8 * parts.price);
+});
+
+test("filters list what the company sells, and narrow every number", async () => {
+  const { owner } = await company("Filters");
+  await importFile(owner, [
+    { ...line, category: "Clothing", subcategory: "Jackets" },
+    { ...line, line: "2", sku: "P2", store: "PAR", storeName: "Paris", country: "France" },
+  ]);
+  expect((await owner.get("/filter-choices")).body).toEqual({
+    countries: ["France", "Morocco"],
+    stores: [
+      { code: "CAS", name: "CAS" },
+      { code: "PAR", name: "Paris" },
+    ],
+    categories: [
+      { name: "Clothing", subcategories: ["Jackets"] },
+      { name: "No category", subcategories: ["No subcategory"] },
+    ],
+  });
+  const unitsFor = async (query: Record<string, string>) =>
+    (await owner.get(`/overview?${parameters(query)}`)).body.overview.current.units;
+  expect(await unitsFor({})).toBe(4);
+  expect(await unitsFor({ country: "France" })).toBe(2);
+  expect(await unitsFor({ category: "No category" })).toBe(2);
+  expect(await unitsFor({ country: "France", category: "Clothing" })).toBe(0);
+  expect(await unitsFor({ country: "' or 1=1 --" })).toBe(0);
+  for (const bad of ["range=5y", "by=customer", "country=", "country=a&country=b"]) {
+    expect((await owner.get(`/profit-change?${bad}`)).status).toBe(400);
+  }
+});
+
 test("each role can do only its own part", async () => {
   const { owner, id } = await company("Roles");
   const join = async (role: string) => {
@@ -148,11 +221,14 @@ test("each role can do only its own part", async () => {
   await importFile(analyst, [line]);
 
   expect((await overview(viewer)).current.units).toBe(2);
+  expect((await profitChange(viewer)).current.units).toBe(2);
   expect((await viewer.post("/imports", { fileName: "a.csv", format })).status).toBe(403);
   expect((await viewer.post("/demo-sales")).status).toBe(403);
   expect((await viewer.delete("/sales")).status).toBe(403);
   expect((await analyst.delete("/sales")).status).toBe(403);
-  expect((await app.browser().get("/overview")).status).toBe(401);
+  for (const path of ["/overview", "/profit-change", "/filter-choices"]) {
+    expect((await app.browser().get(path)).status).toBe(401);
+  }
   expect((await (await app.signedIn()).get("/overview")).status).toBe(403);
 
   // Someone who was removed loses access at once, although their session is still open.

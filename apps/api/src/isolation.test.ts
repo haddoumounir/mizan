@@ -163,6 +163,10 @@ test("the API refuses another company's import", async () => {
   const part = { firstRow: 2, rows: [row] };
   expect((await attacker.post(`/imports/${openImport}/rows`, part)).status).toBe(404);
 
+  const choices = (await attacker.get("/filter-choices")).body;
+  expect(choices).toEqual({ countries: [], stores: [], categories: [] });
+  expect((await attacker.get("/profit-change")).body.profitChange).toBeNull();
+
   // Opening the company by its id does not work either.
   await attacker.post("/auth/organization/set-active", { organizationId: victim.company });
   expect((await attacker.get("/overview")).body.overview?.current.units).not.toBe(1);

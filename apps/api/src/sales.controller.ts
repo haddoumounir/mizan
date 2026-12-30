@@ -11,7 +11,7 @@ import {
   Query,
 } from "@nestjs/common";
 import { MemberHasPermission, Session } from "@thallesp/nestjs-better-auth";
-import { ImportRows, NewImport, OverviewRange } from "@workspace/contracts";
+import { ImportRows, NewImport, OverviewQuery, ProfitChangeQuery } from "@workspace/contracts";
 import type { z } from "zod";
 import { Overviews } from "./overview.js";
 import { SalesImports } from "./sales-imports.js";
@@ -34,14 +34,31 @@ export class SalesController {
 
   @Get("overview")
   @MemberHasPermission({ permissions: { data: ["read"] } })
-  async overview(@Session() { session }: Caller, @Query("range") range = "12m") {
+  async overview(@Session() { session }: Caller, @Query() query: unknown) {
     // Wrapped, because an empty answer would not be valid JSON.
     return {
       overview: await this.overviews.show(
         session.activeOrganizationId,
-        check(OverviewRange, range),
+        check(OverviewQuery, query),
       ),
     };
+  }
+
+  @Get("profit-change")
+  @MemberHasPermission({ permissions: { data: ["read"] } })
+  async profitChange(@Session() { session }: Caller, @Query() query: unknown) {
+    return {
+      profitChange: await this.overviews.explain(
+        session.activeOrganizationId,
+        check(ProfitChangeQuery, query),
+      ),
+    };
+  }
+
+  @Get("filter-choices")
+  @MemberHasPermission({ permissions: { data: ["read"] } })
+  choices(@Session() { session }: Caller) {
+    return this.overviews.choices(session.activeOrganizationId);
   }
 
   @Get("imports")

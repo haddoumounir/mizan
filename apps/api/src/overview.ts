@@ -1,39 +1,31 @@
 import { Injectable } from "@nestjs/common";
 import {
+  type FilterChoices,
   type Overview,
-  type OverviewRange,
+  type OverviewQuery,
   overviewRanges,
+  type ProfitChange,
+  type ProfitChangeQuery,
   type Totals,
 } from "@workspace/contracts";
 import { sql } from "drizzle-orm";
 import { CompanyData } from "./company-data.js";
+import { explainProfit, type Group } from "./explain-profit.js";
+import { profit, revenue, salesInPeriods, splits, units } from "./metrics.js";
 
-/** The one definition of every number, for sales joined as `s`. */
-const revenue = sql.raw("s.quantity * s.price");
-const profit = sql.raw("s.quantity * (s.price - s.cost)");
-const units = sql.raw("s.quantity");
+const nothing: Totals = { revenue: 0, profit: 0, units: 0 };
 
 @Injectable()
 export class Overviews {
   constructor(private readonly companyData: CompanyData) {}
 
   /** Null when the company has no sales yet. */
-  show(organizationId: string, range: OverviewRange): Promise<Overview | null> {
-    const { days, points } = overviewRanges[range];
+  show(organizationId: string, query: OverviewQuery): Promise<Overview | null> {
+    const { days, points } = overviewRanges[query.range];
     return this.companyData.run(organizationId, async (tx) => {
-      const { rows } = await tx.execute<{ last: string | null; first: string | null }>(
-        sql`select max(date)::text as last, min(date)::text as first from sale`,
-      );
-      const { last, first } = rows[0] ?? {};
-      if (!last || !first) return null;
-
-      // `period` is 1 for the chosen days, and 0 for the same number of days before them.
-      const start = sql`(${last}::date - ${days - 1}::int)`;
-      const sales = sql`(
-        select *, case when date >= ${start} then 1 else 0 end as period,
-          case when date >= ${start} then date - ${start} else date - ${start} + ${days}::int end as day
-        from sale where date > ${last}::date - ${days * 2}::int
-      ) s`;
+      const found = await salesInPeriods(tx, query);
+      if (!found) return null;
+      const { last, start, sales } = found;
       const now = sql.raw("filter (where s.period = 1)");
       const before = sql.raw("filter (where s.period = 0)");
 
@@ -49,13 +41,13 @@ export class Overviews {
         left join ${sales} on s.day * ${points}::int / ${days}::int = point
         group by point order by point`);
       const products = await tx.execute<Overview["products"][number]>(sql`
-        select coalesce(p.name, p.sku) as name, coalesce(p.category, 'No category') as category,
+        select ${splits.product.name} as name, ${splits.category.name} as category,
           sum(${revenue})::float8 as revenue, sum(${units})::float8 as units
         from ${sales} join product p using (organization_id, sku)
         where s.period = 1 group by p.sku, p.name, p.category
         order by sum(${revenue}) desc limit 8`);
       const countries = await tx.execute<Overview["countries"][number]>(sql`
-        select coalesce(t.country, 'No country') as name,
+        select ${splits.country.name} as name,
           coalesce(sum(${revenue}) ${now}, 0)::float8 as current,
           coalesce(sum(${revenue}) ${before}, 0)::float8 as previous
         from ${sales} join store t on t.organization_id = s.organization_id and t.code = s.store_code
@@ -67,12 +59,64 @@ export class Overviews {
       };
       return {
         lastDay: last,
-        current: total(1) ?? { revenue: 0, profit: 0, units: 0 },
+        current: total(1) ?? nothing,
         previous: total(0),
         profitOverTime: profitOverTime.rows,
         products: products.rows,
         countries: withOther(countries.rows, 5),
       };
+    });
+  }
+
+  /** Why profit changed since the period before. Null when the company has no sales yet. */
+  explain(organizationId: string, query: ProfitChangeQuery): Promise<ProfitChange | null> {
+    const { days } = overviewRanges[query.range];
+    const { key, name } = splits[query.by];
+    return this.companyData.run(organizationId, async (tx) => {
+      const found = await salesInPeriods(tx, query);
+      if (!found) return null;
+      const { last, start, sales } = found;
+      const dates = await tx.execute<{ from: string; previousFrom: string }>(
+        sql`select ${start}::text as "from", (${start} - ${days}::int)::text as "previousFrom"`,
+      );
+      const { rows } = await tx.execute<Totals & { key: string; name: string; period: number }>(sql`
+        select ${key} as key, min(${name}) as name, s.period,
+          sum(${revenue})::float8 as revenue, sum(${profit})::float8 as profit,
+          sum(${units})::float8 as units
+        from ${sales} join product p using (organization_id, sku)
+        join store t on t.organization_id = s.organization_id and t.code = s.store_code
+        group by 1, s.period`);
+
+      const groups = new Map<string, Group>();
+      const totals = { previous: { ...nothing }, current: { ...nothing } };
+      for (const { key, name, period, ...amounts } of rows) {
+        const group = groups.get(key) ?? { key, name, previous: nothing, current: nothing };
+        const when = period === 1 ? "current" : "previous";
+        groups.set(key, { ...group, [when]: amounts });
+        totals[when].revenue += amounts.revenue;
+        totals[when].profit += amounts.profit;
+        totals[when].units += amounts.units;
+      }
+      const [day] = dates.rows;
+      if (!day) throw new Error("The period has no dates");
+      return { ...day, to: last, ...totals, ...explainProfit([...groups.values()]) };
+    });
+  }
+
+  choices(organizationId: string): Promise<FilterChoices> {
+    return this.companyData.run(organizationId, async (tx) => {
+      const { rows } = await tx.execute<FilterChoices>(sql`
+        select
+          (select coalesce(json_agg(distinct ${splits.country.key}), '[]') from store t) as countries,
+          (select coalesce(json_agg(json_build_object('code', t.code, 'name', ${splits.store.name})
+            order by ${splits.store.name}), '[]') from store t) as stores,
+          (select coalesce(json_agg(c order by c.name), '[]') from (
+            select ${splits.category.key} as name,
+              json_agg(distinct ${splits.subcategory.key}) as subcategories
+            from product p group by 1
+          ) c) as categories`);
+      if (!rows[0]) throw new Error("The filters were not read");
+      return rows[0];
     });
   }
 }
