@@ -5,6 +5,7 @@ export const roleNames: Record<CompanyRole, string> = {
   admin: "Admin",
   analyst: "Analyst",
   member: "Viewer",
+  demo: "Demo visitor",
 };
 
 /** The roles an admin can give. Owners are the people who created the company. */

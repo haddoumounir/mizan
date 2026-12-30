@@ -5,10 +5,18 @@ import { passwordRules, roles } from "@workspace/contracts";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { admin, emailOTP, haveIBeenPwned, organization, twoFactor } from "better-auth/plugins";
+import {
+  admin,
+  anonymous,
+  emailOTP,
+  haveIBeenPwned,
+  organization,
+  twoFactor,
+} from "better-auth/plugins";
 import { defaultAc, userAc } from "better-auth/plugins/admin/access";
 import { asc, eq } from "drizzle-orm";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import type { Database } from "./database.js";
+import { openDemo } from "./demo.js";
 import { directoryIdentity, directoryProjection, resolveSsoUser } from "./directory.js";
 import type { SendEmail } from "./email.js";
 import * as schema from "./schema.js";
@@ -22,7 +30,7 @@ const newPasswordFields: Record<string, string> = {
 };
 
 type Options = {
-  db: NodePgDatabase;
+  database: Database;
   sendEmail: SendEmail;
   webUrl: string;
   adminUrl: string;
@@ -36,7 +44,8 @@ const subjects = {
   "change-email": "Confirm your new email for Mizan",
 };
 
-export function authOptions({ db, sendEmail, webUrl, adminUrl, secret }: Options) {
+export function authOptions({ database, sendEmail, webUrl, adminUrl, secret }: Options) {
+  const { db } = database;
   return {
     appName: "Mizan",
     baseURL: webUrl,
@@ -44,7 +53,11 @@ export function authOptions({ db, sendEmail, webUrl, adminUrl, secret }: Options
     secret,
     database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
     // In Postgres, because every serverless instance has its own memory.
-    rateLimit: { storage: "database" },
+    rateLimit: {
+      storage: "database",
+      // Each demo saves thousands of rows.
+      customRules: { "/sign-in/anonymous": { window: 60 * 60, max: 5 } },
+    },
     advanced: {
       // Set by the web app, see trustVisitorIp in app.module.ts.
       ipAddress: { ipAddressHeaders: ["x-client-ip"] },
@@ -90,6 +103,14 @@ export function authOptions({ db, sendEmail, webUrl, adminUrl, secret }: Options
       }),
     },
     databaseHooks: {
+      user: {
+        create: {
+          // Before the session is made, so that it opens on the demo company.
+          after: async ({ id, isAnonymous }) => {
+            if (isAnonymous) await openDemo(database, id);
+          },
+        },
+      },
       session: {
         create: {
           // Open the first company after signing in.
@@ -111,6 +132,7 @@ export function authOptions({ db, sendEmail, webUrl, adminUrl, secret }: Options
       organization({
         roles,
         organizationLimit: 5,
+        allowUserToCreateOrganization: ({ isAnonymous }) => !isAnonymous,
         disableOrganizationDeletion: true,
         requireEmailVerificationOnInvitation: true,
         sendInvitationEmail: ({ id, email, organization, inviter }) =>
@@ -141,6 +163,8 @@ export function authOptions({ db, sendEmail, webUrl, adminUrl, secret }: Options
         },
       }),
       twoFactor(),
+      // Only for the demo. removeOldDemos deletes these accounts together with their companies.
+      anonymous({ generateName: () => "Demo visitor", disableDeleteAnonymousUser: true }),
       admin({
         roles: {
           user: userAc,

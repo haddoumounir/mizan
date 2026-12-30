@@ -28,7 +28,7 @@ export async function startApp({
   const emails: Email[] = [];
   const database = new Database(env.DATABASE_URL);
   const options = authOptions({
-    db: database.db,
+    database,
     sendEmail: async (email) => void emails.push(email),
     webUrl: env.WEB_URL,
     adminUrl: env.ADMIN_URL,

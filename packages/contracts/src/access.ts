@@ -29,6 +29,8 @@ export const roles = {
     data: ["read", "import"],
     decision: ["write"],
   }),
+  // Visitors trying the demo: they cannot send invitations, upload files or change settings.
+  demo: ac.newRole({ ...memberAc.statements, data: ["read"], decision: ["write", "approve"] }),
   // Shown as "Viewer". SSO can only assign "member" or "admin", so the name stays.
   member: ac.newRole({ ...memberAc.statements, data: ["read"] }),
 };

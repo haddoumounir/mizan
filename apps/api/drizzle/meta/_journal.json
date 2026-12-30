@@ -22,6 +22,13 @@
       "when": 1798630695281,
       "tag": "0002_scenarios_and_decisions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798643108895,
+      "tag": "0003_demo_accounts",
+      "breakpoints": true
     }
   ]
 }

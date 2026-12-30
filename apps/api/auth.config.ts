@@ -5,7 +5,7 @@ import { sendEmail } from "./src/email.js";
 import { env } from "./src/env.js";
 
 export const auth = createAuth({
-  db: new Database(env.DATABASE_URL).db,
+  database: new Database(env.DATABASE_URL),
   sendEmail,
   webUrl: env.WEB_URL,
   adminUrl: env.ADMIN_URL,
