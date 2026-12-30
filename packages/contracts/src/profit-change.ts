@@ -48,6 +48,8 @@ export const ProfitChange = z.object({
   previousFrom: z.iso.date(),
   current: Totals,
   previous: Totals,
+  /** The average discount now, as a share of the full price. 0 when the sales have no full price. */
+  discount: z.number(),
   parts: ProfitParts,
   /** The groups that moved profit most. Each one's parts add up to its own change. */
   groups: z.array(

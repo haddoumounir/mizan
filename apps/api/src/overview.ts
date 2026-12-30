@@ -11,7 +11,7 @@ import {
 import { sql } from "drizzle-orm";
 import { CompanyData } from "./company-data.js";
 import { explainProfit, type Group } from "./explain-profit.js";
-import { profit, revenue, salesInPeriods, splits, units } from "./metrics.js";
+import { fullPrice, profit, revenue, salesInPeriods, splits, units } from "./metrics.js";
 
 const nothing: Totals = { revenue: 0, profit: 0, units: 0 };
 
@@ -79,27 +79,34 @@ export class Overviews {
       const dates = await tx.execute<{ from: string; previousFrom: string }>(
         sql`select ${start}::text as "from", (${start} - ${days}::int)::text as "previousFrom"`,
       );
-      const { rows } = await tx.execute<Totals & { key: string; name: string; period: number }>(sql`
+      const { rows } = await tx.execute<
+        Totals & { fullPrice: number; key: string; name: string; period: number }
+      >(sql`
         select ${key} as key, min(${name}) as name, s.period,
           sum(${revenue})::float8 as revenue, sum(${profit})::float8 as profit,
-          sum(${units})::float8 as units
+          sum(${units})::float8 as units, sum(${fullPrice})::float8 as "fullPrice"
         from ${sales} join product p using (organization_id, sku)
         join store t on t.organization_id = s.organization_id and t.code = s.store_code
         group by 1, s.period`);
 
       const groups = new Map<string, Group>();
       const totals = { previous: { ...nothing }, current: { ...nothing } };
-      for (const { key, name, period, ...amounts } of rows) {
+      let fullPriceNow = 0;
+      for (const { key, name, period, fullPrice, ...amounts } of rows) {
         const group = groups.get(key) ?? { key, name, previous: nothing, current: nothing };
         const when = period === 1 ? "current" : "previous";
         groups.set(key, { ...group, [when]: amounts });
         totals[when].revenue += amounts.revenue;
         totals[when].profit += amounts.profit;
         totals[when].units += amounts.units;
+        if (period === 1) fullPriceNow += fullPrice;
       }
       const [day] = dates.rows;
       if (!day) throw new Error("The period has no dates");
-      return { ...day, to: last, ...totals, ...explainProfit([...groups.values()]) };
+      // Returns can make this fall outside what a discount can be.
+      const discount =
+        fullPriceNow > 0 ? Math.max(0, 1 - totals.current.revenue / fullPriceNow) : 0;
+      return { ...day, to: last, ...totals, discount, ...explainProfit([...groups.values()]) };
     });
   }
 

@@ -11,6 +11,8 @@ import type { Transaction } from "./database.js";
 export const revenue = sql.raw("s.quantity * s.price");
 export const profit = sql.raw("s.quantity * (s.price - s.cost)");
 export const units = sql.raw("s.quantity");
+/** Revenue without discounts. A sale without a list price counts as sold at full price. */
+export const fullPrice = sql.raw("s.quantity * greatest(s.list_price, s.price)");
 
 /** How sales can be divided: `p` is the product and `t` the store. */
 const country = "coalesce(t.country, 'No country')";

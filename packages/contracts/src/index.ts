@@ -1,10 +1,12 @@
 import { z } from "zod";
 
 export * from "./access.js";
+export * from "./decision.js";
 export * from "./overview.js";
 export * from "./password.js";
 export * from "./profit-change.js";
 export * from "./sales.js";
+export * from "./scenario.js";
 export * from "./site.js";
 
 /** What the API's /health endpoint returns. */
