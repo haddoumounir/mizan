@@ -25,6 +25,7 @@ import {
   DataTableRow,
 } from "@workspace/ui/components/dashboardblocks/table";
 import { formatCount, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { useState } from "react";
 
 const caseColors = {
   low: "var(--color-chart-1)",
@@ -42,6 +43,7 @@ export function ScenarioOutcome({
   result: ScenarioResult;
 }) {
   const { breakEven, cases } = result;
+  const [hovered, setHovered] = useState<string | null>(null);
   return (
     <Card>
       <CardHeader>
@@ -54,6 +56,8 @@ export function ScenarioOutcome({
         <BreakEvenChart
           current={current}
           breakEven={breakEven}
+          hovered={hovered}
+          onHoverChange={setHovered}
           cases={caseNames.map((name) => ({
             label: caseLabels[name],
             color: caseColors[name],
@@ -81,7 +85,13 @@ export function ScenarioOutcome({
             {caseNames.map((name) => {
               const { units, revenue, profit } = cases[name];
               return (
-                <DataTableRow key={name}>
+                <DataTableRow
+                  key={name}
+                  className="data-highlighted:bg-muted/50"
+                  highlighted={hovered === caseLabels[name]}
+                  onMouseEnter={() => setHovered(caseLabels[name])}
+                  onMouseLeave={() => setHovered(null)}
+                >
                   <DataTableCell primary>
                     <span className="flex items-center gap-2">
                       <ChartPanelKey color={caseColors[name]} />

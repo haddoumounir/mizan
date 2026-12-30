@@ -45,11 +45,16 @@ export function BreakEvenChart({
   current,
   breakEven,
   cases,
+  hovered = null,
+  onHoverChange,
 }: {
   current: Amounts
   /** The change in units that leaves profit where it is, as a ratio. Null when there is none. */
   breakEven: number | null
   cases: (Amounts & { label: string; color: string })[]
+  /** The label of the case to light up. */
+  hovered?: string | null
+  onHoverChange?: (label: string | null) => void
 }) {
   const [first] = cases
   if (!first) return null
@@ -90,6 +95,15 @@ export function BreakEvenChart({
             aria-label="Change in gross profit for each change in units"
             data={line}
             margin={{ top: 8, right: 16, bottom: 16, left: 0 }}
+            onMouseMove={({ activeLabel }) => {
+              const place = Number(activeLabel)
+              const near = dots
+                .map(({ label, change }) => ({ label, distance: Math.abs(change - place) }))
+                .filter(({ distance }) => distance < (to - from) / 25)
+                .sort((a, b) => a.distance - b.distance)
+              onHoverChange?.(near[0]?.label ?? null)
+            }}
+            onMouseLeave={() => onHoverChange?.(null)}
           >
             <CartesianGrid {...chartGridProps} />
             <XAxis
@@ -149,7 +163,8 @@ export function BreakEvenChart({
                 key={label}
                 x={change}
                 y={profit}
-                r={6}
+                r={hovered === label ? 9 : 6}
+                opacity={hovered === null || hovered === label ? 1 : 0.35}
                 fill={color}
                 stroke="var(--color-card)"
                 strokeWidth={2}
