@@ -21,7 +21,8 @@ export async function createAccount(page: Page, name: string, email: string) {
   await page.getByLabel("Work email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByLabel("Code")).toBeVisible();
+  // Sign-up asks an outside service whether the password has leaked, which can take seconds.
+  await expect(page.getByLabel("Code")).toBeVisible({ timeout: 15_000 });
   const text = await readEmail(email, "Confirm your email for Mizan");
   await page.getByLabel("Code").fill(/\d{6}/.exec(text)?.[0] ?? "");
   await page.getByRole("button", { name: "Confirm email" }).click();
