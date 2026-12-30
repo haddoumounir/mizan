@@ -11,7 +11,10 @@ export async function startLoginServer() {
 
   const server = createServer(async (request, response) => {
     response.setHeader("content-type", "application/json");
-    if (request.url === "/keys") return response.end(JSON.stringify({ keys: [jwk] }));
+    if (request.url === "/keys") {
+      response.end(JSON.stringify({ keys: [jwk] }));
+      return;
+    }
     const idToken = await new SignJWT({ ...person, email_verified: true, nonce })
       .setProtectedHeader({ alg: "RS256", kid: "key" })
       .setIssuer(url)
