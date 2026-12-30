@@ -3,7 +3,10 @@ import { AppModule } from "./app.module.js";
 import { env } from "./env.js";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    // Better Auth reads its own requests. AuthModule adds the parsers back for every other route.
+    bodyParser: false,
+  });
   app.enableShutdownHooks();
   await app.listen(env.PORT);
 }

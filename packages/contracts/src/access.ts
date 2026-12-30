@@ -1,0 +1,21 @@
+import { createAccessControl } from "better-auth/plugins/access";
+import {
+  adminAc,
+  defaultStatements,
+  memberAc,
+  ownerAc,
+} from "better-auth/plugins/organization/access";
+
+export const ac = createAccessControl({
+  ...defaultStatements,
+  data: ["read", "import"],
+});
+
+/** What each company role may do. Shared, so the web app hides what the API would refuse. */
+export const roles = {
+  owner: ac.newRole({ ...ownerAc.statements, data: ["read", "import"] }),
+  admin: ac.newRole({ ...adminAc.statements, data: ["read", "import"] }),
+  analyst: ac.newRole({ ...memberAc.statements, data: ["read", "import"] }),
+  // Shown as "Viewer". SSO can only assign "member" or "admin", so the name stays.
+  member: ac.newRole({ ...memberAc.statements, data: ["read"] }),
+};

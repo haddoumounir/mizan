@@ -17,6 +17,7 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "better-auth": "^1.7.32",
     "zod": "^4.6.7"
   }
 }

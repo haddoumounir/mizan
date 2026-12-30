@@ -1,7 +1,9 @@
 import { Controller, Get, Logger, ServiceUnavailableException } from "@nestjs/common";
+import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
 import type { Health } from "@workspace/contracts";
 import { Database } from "./database.js";
 
+@AllowAnonymous()
 @Controller("health")
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);
