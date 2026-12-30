@@ -44,9 +44,25 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   expect((await download).suggestedFilename()).toBe("rejected-rows.csv");
 
   await page.getByRole("link", { name: "Overview" }).click();
-  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
-  await expect(page.getByText("Théière")).toBeVisible();
-  await expect(page.locator("[data-slot=kpi-value]").first()).toContainText("2.6K");
+  await expect(page.getByRole("heading", { name: "Best sellers and their margin" })).toBeVisible();
+  // The map and its list light up together, also when the file names the country in French.
+  const morocco = page
+    .getByRole("list", { name: "Gross profit by country" })
+    .getByRole("listitem")
+    .filter({ hasText: "Maroc" });
+  const litOnMap = page.locator("[data-slot=country-map] .choropleth-features > path");
+  await expect(litOnMap).toHaveCount(0);
+  await morocco.hover();
+  await expect(litOnMap).toHaveCount(1);
+  const shape = await litOnMap.boundingBox();
+  if (!shape) throw new Error("Morocco is not on the map.");
+  await page.getByRole("heading", { name: "Profit by country" }).hover();
+  await expect(morocco).not.toHaveAttribute("data-hovered");
+  await page.mouse.move(shape.x + shape.width / 2, shape.y + shape.height / 2);
+  await expect(morocco).toHaveAttribute("data-hovered");
+  await morocco.hover();
+  await expect(litOnMap).toHaveCount(1);
+  await expect(page.getByRole("listitem").filter({ hasText: "Revenue" })).toContainText("2.6K");
 
   await page.getByRole("link", { name: "Data" }).click();
   await page.getByRole("button", { name: "Delete all sales" }).click();
@@ -56,7 +72,7 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await page.getByRole("link", { name: "Overview" }).click();
   await page.getByRole("button", { name: "Add demo data" }).click();
   // Saves two years of sales, which a busy CI machine can need more than the usual 5 seconds for.
-  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "Best sellers and their margin" })).toBeVisible({
     timeout: 15_000,
   });
   await expect(page.getByText("1 of 4 steps done.")).toBeVisible();
@@ -65,7 +81,7 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await expect(page).toHaveURL(/range=30d/);
 
   // The demo's story: less profit, because of prices in France.
-  await page.getByRole("link", { name: "Profit change" }).click();
+  await page.getByRole("link", { name: "Profit change", exact: true }).click();
   const chart = page.getByRole("table", { name: "What changed gross profit" });
   await expect(chart.getByRole("row", { name: /^Unit cost −/ })).toBeAttached();
   await page.getByRole("button", { name: "Country", exact: true }).click();
@@ -110,7 +126,7 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
 
   // The first decision is made, so the overview no longer explains how to get there.
   await page.getByRole("link", { name: "Overview" }).click();
-  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best sellers and their margin" })).toBeVisible();
   await expect(page.getByText("Make your first decision")).toBeHidden();
 
   // Both apps share their cookies here, because they only differ in port.

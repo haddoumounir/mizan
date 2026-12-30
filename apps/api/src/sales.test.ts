@@ -1,4 +1,10 @@
-import { guessColumns, guessFormat } from "@workspace/contracts";
+import {
+  averageDiscount,
+  guessColumns,
+  guessFormat,
+  margin,
+  returnRate,
+} from "@workspace/contracts";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { type App, createCompany, startApp } from "./testing/app.js";
 
@@ -46,7 +52,13 @@ test("importing the same file twice changes nothing", async () => {
   const rows = [line, { ...line, line: "2", quantity: "1" }];
   expect(await importFile(owner, rows)).toMatchObject({ added: 2, updated: 0, unchanged: 0 });
   const before = await overview(owner);
-  expect(before.current).toEqual({ revenue: 3751.5, profit: 751.5, units: 3 });
+  expect(before.current).toEqual({
+    revenue: 3751.5,
+    profit: 751.5,
+    units: 3,
+    fullPrice: 3751.5,
+    returned: 0,
+  });
 
   expect(await importFile(owner, rows)).toMatchObject({ added: 0, updated: 0, unchanged: 2 });
   expect(await overview(owner)).toEqual(before);
@@ -112,15 +124,23 @@ test("demo data adds up in every period, and can be removed", async () => {
     ["90d", 15],
     ["12m", 12],
   ] as const) {
-    const { current, previous, profitOverTime } = await overview(owner, range);
+    const { current, previous, overTime, movers, countries } = await overview(owner, range);
     const sum = (key: "current" | "previous") =>
-      profitOverTime.reduce(
-        (total: number, point: Record<string, number>) => total + (point[key] ?? Number.NaN),
+      overTime.reduce(
+        (total: number, point: Record<string, Record<string, number>>) =>
+          total + (point[key]?.profit ?? Number.NaN),
         0,
       );
-    expect(profitOverTime).toHaveLength(points);
+    expect(overTime).toHaveLength(points);
     expect(sum("current")).toBeCloseTo(current.profit, 2);
     expect(sum("previous")).toBeCloseTo(previous.profit, 2);
+    const changes = (rows: Record<"current" | "previous", number>[]) =>
+      rows.map((row) => row.current - row.previous);
+    const byCountry = changes(countries).reduce((total, change) => total + change, 0);
+    expect(byCountry).toBeCloseTo(current.profit - previous.profit, 2);
+    const sizes = changes(movers).map(Math.abs);
+    expect(sizes).toHaveLength(10);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
   }
   // The story the demo tells: more was sold, for less profit.
   const { current, previous } = await overview(owner);
@@ -173,6 +193,20 @@ test("the breakdown explains the change that the overview shows, however it is s
   expect(parts.volume).toBeGreaterThan(0);
   const france = groups.find(({ key }: { key: string }) => key === "France");
   expect(france.parts.price).toBeLessThan(0.8 * parts.price);
+});
+
+test("discounts and returned goods are counted once, from the rows themselves", async () => {
+  const { owner } = await company("Rates");
+  await importFile(owner, [
+    { ...line, quantity: "8", listPrice: "1.563,125", sku: "A" },
+    { ...line, line: "2", quantity: "-2", listPrice: "1.563,125", sku: "A" },
+  ]);
+  const { current, products } = await overview(owner);
+  expect(current).toMatchObject({ units: 6, returned: 2 });
+  expect(averageDiscount(current)).toBeCloseTo(0.2, 6);
+  expect(returnRate(current)).toBeCloseTo(0.25, 6);
+  expect(products).toHaveLength(1);
+  expect(margin(products[0])).toBeCloseTo(current.profit / current.revenue, 6);
 });
 
 test("filters list what the company sells, and narrow every number", async () => {

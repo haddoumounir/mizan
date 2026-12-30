@@ -13,18 +13,53 @@ export type OverviewRange = z.infer<typeof OverviewRange>;
 export const Totals = z.object({ revenue: z.number(), profit: z.number(), units: z.number() });
 export type Totals = z.infer<typeof Totals>;
 
+/** The totals, and what the rates below need. */
+export const Figures = Totals.extend({
+  /** Revenue without discounts. */
+  fullPrice: z.number(),
+  /** Units that came back, already taken off `units`. */
+  returned: z.number(),
+});
+export type Figures = z.infer<typeof Figures>;
+
+/** The one definition of every rate, as a share. Null when there is nothing to divide by. */
+const share = (part: number, whole: number) => (whole > 0 ? part / whole : null);
+export const margin = ({ profit, revenue }: Pick<Totals, "profit" | "revenue">) =>
+  share(profit, revenue);
+export const averageDiscount = ({ revenue, fullPrice }: Figures) =>
+  share(Math.max(0, fullPrice - revenue), fullPrice);
+export const returnRate = ({ units, returned }: Figures) => share(returned, units + returned);
+
 export const Overview = z.object({
   /** The last day with sales, which every period ends on. */
   lastDay: z.iso.date(),
-  current: Totals,
+  current: Figures,
   /** The same number of days just before. Null when there were no sales yet. */
-  previous: Totals.nullable(),
-  profitOverTime: z.array(
-    z.object({ from: z.iso.date(), current: z.number(), previous: z.number() }),
+  previous: Figures.nullable(),
+  /** Each point covers the same days of its period, now and before. */
+  overTime: z.array(
+    z.object({
+      from: z.iso.date(),
+      previousFrom: z.iso.date(),
+      current: Figures,
+      previous: Figures,
+    }),
   ),
+  /** The products with the most revenue. */
   products: z.array(
-    z.object({ name: z.string(), category: z.string(), revenue: z.number(), units: z.number() }),
+    z.object({
+      sku: z.string(),
+      name: z.string(),
+      category: z.string(),
+      revenue: z.number(),
+      profit: z.number(),
+    }),
   ),
+  /** The products whose profit changed most, up or down. */
+  movers: z.array(
+    z.object({ sku: z.string(), name: z.string(), current: z.number(), previous: z.number() }),
+  ),
+  /** The profit of each country. */
   countries: z.array(z.object({ name: z.string(), current: z.number(), previous: z.number() })),
 });
 export type Overview = z.infer<typeof Overview>;
