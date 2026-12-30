@@ -63,16 +63,18 @@ export type DecisionAnswer = z.infer<typeof DecisionAnswer>;
 const whole = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 const oneDecimal = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 const amount = (value: number) => whole.format(value).replace("-0", "0").replace("-", "−");
+/** All amounts are in euros, as in the app. */
+const money = (value: number) => amount(value).replace(/\d/, "€$&");
 const percent = (ratio: number) => `${oneDecimal.format(Math.abs(ratio) * 100)}%`;
 const signed = (value: number, text: string) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${text}`;
 
 /** "+3%", for a change that is already in percent. */
 const percentChange = (value: number) => signed(value, percent(value / 100));
 
-function comparison(now: number, before: number) {
-  if (before <= 0) return amount(now);
+function comparison(now: number, before: number, write = money) {
+  if (before <= 0) return write(now);
   const change = now / before - 1;
-  return `${amount(now)} (${signed(change, percent(change))})`;
+  return `${write(now)} (${signed(change, percent(change))})`;
 }
 
 /** Which sales a scenario is about. */
@@ -120,14 +122,14 @@ export function decisionFacts({ baseline, changes, result }: Scenario) {
     .filter((part) => Math.round(parts[part]) !== 0)
     .map((part) => ({
       label: partLabels[part],
-      value: signed(parts[part], amount(Math.abs(parts[part]))),
+      value: signed(parts[part], money(Math.abs(parts[part]))),
     }));
   const comparable = previous.units !== 0 || previous.revenue !== 0;
   return {
     now: [
       { label: "Gross profit", value: comparison(current.profit, previous.profit) },
       { label: "Revenue", value: comparison(current.revenue, previous.revenue) },
-      { label: "Units", value: comparison(current.units, previous.units) },
+      { label: "Units", value: comparison(current.units, previous.units, amount) },
       {
         label: "Margin",
         value: current.revenue > 0 ? percent(current.profit / current.revenue) : "None",
@@ -156,10 +158,10 @@ export function decisionFacts({ baseline, changes, result }: Scenario) {
       return {
         name,
         label: caseLabels[name],
-        units: comparison(units, current.units),
+        units: comparison(units, current.units, amount),
         revenue: comparison(revenue, current.revenue),
         profit: comparison(profit, current.profit),
-        gain: signed(profit - current.profit, amount(Math.abs(profit - current.profit))),
+        gain: signed(profit - current.profit, money(Math.abs(profit - current.profit))),
       };
     }),
     breakEven: breakEvenText(result),

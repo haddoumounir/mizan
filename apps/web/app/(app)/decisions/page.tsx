@@ -16,7 +16,8 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@workspace/ui/components/empty";
-import { formatCount, formatDay, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatDay, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney } from "@workspace/ui/lib/money";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DecisionStatusLabel } from "@/components/decision-status-label";
@@ -64,7 +65,7 @@ export default async function DecisionsPage() {
                         Math.round(
                           scenario.result.cases.middle.profit - scenario.baseline.current.profit,
                         ),
-                        formatCount,
+                        formatMoney,
                       )}
                     </DataTableCell>
                     <DataTableCell align="end">{formatDay(updatedAt, new Date())}</DataTableCell>

@@ -183,7 +183,7 @@ test("the AI suggests a text from the facts, and saves nothing", async () => {
   expect(reply.status).toBe(201);
   expect(reply.body).toEqual(draft);
   const asked = JSON.stringify(model.doGenerateCalls[0]?.prompt);
-  expect(asked).toContain("Gross profit: 550");
+  expect(asked).toContain("Gross profit: €550");
   expect(asked).not.toContain("2026");
 
   const { body } = await owner.get(url);

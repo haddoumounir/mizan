@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/componen
 import { AreaSparkline } from "@workspace/ui/components/charts/sparkline";
 import { KPIChange, KPIValue } from "@workspace/ui/components/dashboardblocks/kpi";
 import { formatCompact, formatDate, formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoneyCompact } from "@workspace/ui/lib/money";
 
 type Kpi = {
   title: string;
@@ -18,11 +19,17 @@ type Kpi = {
   question: string;
   read: (figures: Figures) => number | null;
   isShare?: boolean;
+  isMoney?: boolean;
   goodDirection?: "down";
 };
 
 const kpis: Kpi[] = [
-  { title: "Revenue", question: "Do customers spend more?", read: ({ revenue }) => revenue },
+  {
+    title: "Revenue",
+    question: "Do customers spend more?",
+    read: ({ revenue }) => revenue,
+    isMoney: true,
+  },
   { title: "Margin", question: "How much of each sale do you keep?", read: margin, isShare: true },
   { title: "Units sold", question: "Do you really sell more goods?", read: ({ units }) => units },
   {
@@ -52,12 +59,16 @@ export function KpiList({ current, previous, overTime }: Overview) {
       </CardHeader>
       <CardContent className="flex-1">
         <ul className="flex h-full flex-col justify-between divide-y">
-          {kpis.map(({ title, question, read, isShare, goodDirection }) => {
+          {kpis.map(({ title, question, read, isShare, isMoney, goodDirection }) => {
             const shown = (figures: Figures | null) => {
               const value = figures && read(figures);
               return value === null ? undefined : value * (isShare ? 100 : 1);
             };
-            const format = isShare ? (value: number) => formatPercent(value / 100) : formatCompact;
+            const format = isShare
+              ? (value: number) => formatPercent(value / 100)
+              : isMoney
+                ? formatMoneyCompact
+                : formatCompact;
             return (
               <li
                 key={title}

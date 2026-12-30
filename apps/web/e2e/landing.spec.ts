@@ -40,7 +40,9 @@ test("a visitor tries a price and a decision on the home page", async ({ page })
 test("the window on the first screen plays, until a visitor uses it", async ({ page }) => {
   await page.goto("/");
   const app = page.getByRole("region", { name: "Mizan, with an example shop" });
-  await expect(app.getByText("You earned 429.1K, 86.3K more than the year before.")).toBeVisible();
+  await expect(
+    app.getByText("You earned €429.1K, €86.3K more than the year before."),
+  ).toBeVisible();
   await expect(app.getByRole("heading", { name: "Profit change" })).toBeVisible({ timeout: 8000 });
 
   await app.getByRole("button", { name: "Decisions" }).click();

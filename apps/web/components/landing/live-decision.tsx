@@ -21,7 +21,7 @@ type History = Decision["history"];
 export const example = {
   title: "Raise prices by 3%",
   recommendation:
-    "Raise the average price by 3% in every store. It adds about 9,900 to gross profit a year if customers react as expected.",
+    "Raise the average price by 3% in every store. It adds about €9,900 to gross profit a year if customers react as expected.",
   assumptions:
     "Suppliers keep their prices. Go back to the old price if units fall by more than 6.5%.",
 };

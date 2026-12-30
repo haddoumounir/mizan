@@ -19,14 +19,14 @@ import {
   DataTableRow,
 } from "@workspace/ui/components/dashboardblocks/table";
 import {
-  formatCount,
   formatDateRange,
   formatPercent,
   formatSigned,
 } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney } from "@workspace/ui/lib/money";
 import { WriteDecisionButton } from "./write-decision-button";
 
-const gain = (value: number) => formatSigned(Math.round(value), formatCount);
+const gain = (value: number) => formatSigned(Math.round(value), formatMoney);
 
 /** Every saved scenario on its own row, so that their profits can be read side by side. */
 export function SavedScenarios({

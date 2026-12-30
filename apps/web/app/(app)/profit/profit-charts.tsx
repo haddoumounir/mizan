@@ -23,12 +23,8 @@ import { ChartTooltip } from "@workspace/ui/components/charts/tooltip";
 import { TooltipContent } from "@workspace/ui/components/charts/tooltip/tooltip-content";
 import { XAxis } from "@workspace/ui/components/charts/x-axis";
 import { YAxis } from "@workspace/ui/components/charts/y-axis";
-import {
-  formatCompact,
-  formatCount,
-  formatPercent,
-  formatSigned,
-} from "@workspace/ui/lib/dashboardblocks/format";
+import { formatPercent, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import { useMemo, useState } from "react";
 import { ChartLegend } from "@/components/chart-legend";
 import { ChartList } from "@/components/chart-list";
@@ -40,8 +36,8 @@ import { profitFlow } from "@/lib/profit-flow";
 const up = "var(--chart-positive)";
 const down = "var(--chart-negative)";
 const neutral = "var(--chart-foreground-muted)";
-const signedCompact = (value: number) => formatSigned(value, formatCompact);
-const signedCount = (value: number) => formatSigned(Math.round(value), formatCount);
+const signedCompact = (value: number) => formatSigned(value, formatMoneyCompact);
+const signedCount = (value: number) => formatSigned(Math.round(value), formatMoney);
 
 /** Where the earlier profit went, and what was added to it. */
 export function ProfitFlow({
@@ -82,7 +78,7 @@ export function ProfitFlow({
       accessibility={{
         label: "From profit before to profit now",
         valueLabel: "Gross profit",
-        formatValue: formatCount,
+        formatValue: formatMoney,
       }}
       aspectRatio="auto"
       className="h-80 md:h-60 xl:h-auto xl:min-h-60 xl:flex-1"
@@ -102,12 +98,12 @@ export function ProfitFlow({
       <SankeyNode
         formatValue={(value, { name }) => {
           const part = changeOf.get(name);
-          return part === undefined ? formatCompact(value) : signedCompact(part);
+          return part === undefined ? formatMoneyCompact(value) : signedCompact(part);
         }}
         getNodeColor={color}
       />
       <SankeyTooltip
-        formatValue={formatCount}
+        formatValue={formatMoney}
         nodeContent={({ node }) => {
           const part = changeOf.get(node.name);
           return (
@@ -117,7 +113,7 @@ export function ProfitFlow({
                 {
                   color: color(node),
                   label: part === undefined ? "Gross profit" : "Change",
-                  value: part === undefined ? formatCount(node.value ?? 0) : signedCount(part),
+                  value: part === undefined ? formatMoney(node.value ?? 0) : signedCount(part),
                 },
               ]}
             />
@@ -210,12 +206,12 @@ export function SellingAndEarningChart(totals: Pick<ProfitChange, "current" | "p
         <div className="min-w-0 flex-1">
           <ChartList
             label="Each measure, and what it was before"
-            items={measures.map(({ label, before, now, index }, at) => ({
+            items={measures.map(({ label, before, now, index, format }, at) => ({
               name: label,
               value: formatSigned(index / 100 - 1, (value) =>
                 formatPercent(value, { maximumFractionDigits: 1 }),
               ),
-              detail: `${formatCompact(before)} → ${formatCompact(now)}`,
+              detail: <span className="text-xs">{`${format(before)} → ${format(now)}`}</span>,
               isHovered: hovered === at,
             }))}
             onHoverChange={setHovered}
@@ -431,7 +427,7 @@ export function ChangeByGroup({
           {Math.round(against) !== 0 && (
             <p className="text-xs text-muted-foreground">
               Not in this chart: the others {fell ? "gained" : "lost"}{" "}
-              {formatCompact(Math.abs(against))}.
+              {formatMoneyCompact(Math.abs(against))}.
             </p>
           )}
         </>

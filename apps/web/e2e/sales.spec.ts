@@ -62,7 +62,7 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await expect(morocco).toHaveAttribute("data-hovered");
   await morocco.hover();
   await expect(litOnMap).toHaveCount(1);
-  await expect(page.getByRole("listitem").filter({ hasText: "Revenue" })).toContainText("2.6K");
+  await expect(page.getByRole("listitem").filter({ hasText: "Revenue" })).toContainText("€2.6K");
 
   await page.getByRole("link", { name: "Data" }).click();
   await page.getByRole("button", { name: "Delete all sales" }).click();

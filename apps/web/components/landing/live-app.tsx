@@ -12,7 +12,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { breakEvenText, type DecisionStatus } from "@workspace/contracts";
 import { Button } from "@workspace/ui/components/button";
 import { RecordSection } from "@workspace/ui/components/dashboardblocks/record-detail";
-import { formatCompact, formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoneyCompact } from "@workspace/ui/lib/money";
 import { cn } from "@workspace/ui/lib/utils";
 import { m, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -34,7 +35,7 @@ const pages = {
   overview: {
     title: "Overview",
     icon: DashboardSquare01Icon,
-    text: `You earned ${formatCompact(current.profit)}, ${formatCompact(current.profit - previous.profit)} more than the year before.`,
+    text: `You earned ${formatMoneyCompact(current.profit)}, ${formatMoneyCompact(current.profit - previous.profit)} more than the year before.`,
   },
   profit: {
     title: "Profit change",
@@ -200,7 +201,7 @@ export function LiveApp() {
         </Button>
       </div>
       <div
-        className="flex h-[740px] flex-col sm:h-[calc(--theme(--spacing-chart)+20rem)] sm:flex-row"
+        className="flex h-[785px] flex-col sm:h-[calc(--theme(--spacing-chart)+20rem)] sm:flex-row"
         onPointerDownCapture={() => setInUse(true)}
         onPointerLeave={({ pointerType }) => pointerType === "mouse" && setInUse(false)}
         onFocusCapture={() => setInUse(true)}
@@ -208,7 +209,7 @@ export function LiveApp() {
           if (!currentTarget.contains(relatedTarget)) setInUse(false);
         }}
       >
-        <div className="shrink-0 bg-sidebar p-2 text-sidebar-foreground max-sm:border-b sm:w-14 sm:border-e xl:w-52">
+        <div className="shrink-0 bg-sidebar p-2 text-sidebar-foreground max-sm:border-b sm:w-14 sm:border-e xl:w-44">
           <nav aria-label="Pages of the example" className="flex gap-1 sm:flex-col">
             {pageNames.map((name) => {
               const isOpen = name === view.page;

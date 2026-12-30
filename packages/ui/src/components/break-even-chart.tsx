@@ -16,11 +16,10 @@ import {
   ChartPanelLegend,
 } from "@workspace/ui/components/dashboardblocks/chart-panel"
 import {
-  formatCompact,
-  formatCount,
   formatPercent,
   formatSigned,
 } from "@workspace/ui/lib/dashboardblocks/format"
+import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money"
 import {
   CartesianGrid,
   Line,
@@ -38,7 +37,7 @@ type Amounts = { units: number; profit: number }
 const breakEvenColor = "var(--color-foreground)"
 const percent = (value: number) =>
   formatSigned(value, (ratio) => formatPercent(ratio, { maximumFractionDigits: 1 }))
-const gain = (value: number) => formatSigned(Math.round(value), formatCount)
+const gain = (value: number) => formatSigned(Math.round(value), formatMoney)
 
 /** The change in profit for every change in units, with the break-even point and each case on it. */
 export function BreakEvenChart({
@@ -124,7 +123,7 @@ export function BreakEvenChart({
               {...chartAxisProps}
               domain={[profitTicks[0] ?? 0, profitTicks.at(-1) ?? 0]}
               ticks={profitTicks}
-              tickFormatter={(value: number) => formatSigned(value, formatCompact)}
+              tickFormatter={(value: number) => formatSigned(value, formatMoneyCompact)}
               width={chartValueAxisWidth}
             />
             <ReferenceLine

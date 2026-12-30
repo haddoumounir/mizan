@@ -11,7 +11,8 @@ import {
 import { BreakEvenChart } from "@workspace/ui/components/break-even-chart";
 import { Field, FieldTitle } from "@workspace/ui/components/field";
 import { Slider } from "@workspace/ui/components/slider";
-import { formatCount, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney } from "@workspace/ui/lib/money";
 import { useId, useState } from "react";
 import { KpiList } from "@/app/(app)/overview/kpi-list";
 import { ProductTreemap } from "@/app/(app)/overview/product-map";
@@ -22,7 +23,7 @@ import { caseColors } from "@/components/scenario-outcome";
 import { causes } from "@/lib/causes";
 import { change, overview } from "./shop";
 
-const signed = (value: number) => formatSigned(Math.round(value), formatCount);
+const signed = (value: number) => formatSigned(Math.round(value), formatMoney);
 const colorOf = (value: number) => (value < 0 ? "var(--chart-negative)" : "var(--chart-positive)");
 
 export const LiveOverview = () => (

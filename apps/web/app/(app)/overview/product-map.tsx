@@ -8,7 +8,8 @@ import {
   TreemapLabels,
   TreemapTooltip,
 } from "@workspace/ui/components/charts/treemap";
-import { formatCount, formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney, moneyFormat } from "@workspace/ui/lib/money";
 import { ChartLegend } from "@/components/chart-legend";
 import { QuestionCard } from "@/components/question-card";
 import { withOwnNames } from "./own-names";
@@ -73,7 +74,7 @@ export function ProductTreemap({ products }: Pick<Overview, "products">) {
           })),
         }}
         fade={0}
-        formatOptions={{ notation: "compact", maximumFractionDigits: 1 }}
+        formatOptions={moneyFormat}
       >
         <TreemapCells />
         <TreemapLabels />
@@ -92,7 +93,7 @@ export function ProductTreemap({ products }: Pick<Overview, "products">) {
                         {
                           color,
                           label: "Gross profit",
-                          value: formatCount(product.profit),
+                          value: formatMoney(product.profit),
                         },
                       ]
                     : []),

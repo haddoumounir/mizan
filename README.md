@@ -129,7 +129,7 @@ ALTER TABLE "my_table" FORCE ROW LEVEL SECURITY;
 ```
 
 Sales come from CSV files of up to 100,000 rows, one row per order line. The browser recognises the
-columns, dates and decimals and shows what it will leave out. Rows are published together at the end,
+columns, dates and decimals and shows what it will leave out. Amounts are read and shown as euros. Rows are published together at the end,
 and importing the same file twice changes nothing. Rejected rows can be downloaded with their reasons.
 A company without data can load two years of made-up sales.
 

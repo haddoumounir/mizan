@@ -48,7 +48,7 @@ export function ChartList({
               {name}
             </Link>
           ) : (
-            <span className={cn("truncate", !color && "col-span-2")}>{name}</span>
+            <span className={cn("min-w-0 break-words", !color && "col-span-2")}>{name}</span>
           )}
           <span
             className={cn(

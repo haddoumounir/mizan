@@ -25,6 +25,7 @@ import {
   DataTableRow,
 } from "@workspace/ui/components/dashboardblocks/table";
 import { formatCount, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney } from "@workspace/ui/lib/money";
 import { useState } from "react";
 
 export const caseColors = {
@@ -32,7 +33,7 @@ export const caseColors = {
   middle: "var(--color-chart-3)",
   high: "var(--color-chart-5)",
 };
-const gain = (value: number) => formatSigned(Math.round(value), formatCount);
+const gain = (value: number) => formatSigned(Math.round(value), formatMoney);
 
 /** What a scenario does to profit: the break-even point, and the three ways customers may react. */
 export function ScenarioOutcome({
@@ -77,10 +78,10 @@ export function ScenarioOutcome({
           <DataTableBody>
             <DataTableRow>
               <DataTableCell primary>Today</DataTableCell>
-              <DataTableCell align="end">0</DataTableCell>
-              <DataTableCell align="end">{formatCount(Math.round(current.profit))}</DataTableCell>
+              <DataTableCell align="end">{formatMoney(0)}</DataTableCell>
+              <DataTableCell align="end">{formatMoney(Math.round(current.profit))}</DataTableCell>
               <DataTableCell align="end">{formatCount(Math.round(current.units))}</DataTableCell>
-              <DataTableCell align="end">{formatCount(Math.round(current.revenue))}</DataTableCell>
+              <DataTableCell align="end">{formatMoney(Math.round(current.revenue))}</DataTableCell>
             </DataTableRow>
             {caseNames.map((name) => {
               const { units, revenue, profit } = cases[name];
@@ -101,9 +102,9 @@ export function ScenarioOutcome({
                   <DataTableCell align="end" className="font-medium">
                     {gain(profit - current.profit)}
                   </DataTableCell>
-                  <DataTableCell align="end">{formatCount(Math.round(profit))}</DataTableCell>
+                  <DataTableCell align="end">{formatMoney(Math.round(profit))}</DataTableCell>
                   <DataTableCell align="end">{formatCount(Math.round(units))}</DataTableCell>
-                  <DataTableCell align="end">{formatCount(Math.round(revenue))}</DataTableCell>
+                  <DataTableCell align="end">{formatMoney(Math.round(revenue))}</DataTableCell>
                 </DataTableRow>
               );
             })}

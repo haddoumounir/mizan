@@ -9,7 +9,8 @@ import {
 } from "@workspace/ui/components/charts/choropleth";
 import { TooltipContent } from "@workspace/ui/components/charts/tooltip";
 import { getKPIChange, KPIChange } from "@workspace/ui/components/dashboardblocks/kpi";
-import { formatCompact, formatCount, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import { useMemo, useState } from "react";
 import { ChartLegend } from "@/components/chart-legend";
 import { ChartList } from "@/components/chart-list";
@@ -105,7 +106,7 @@ export default function CountryMap({
                               color: colorOf(country),
                               // Short, for the box to fit beside the country.
                               label: "Profit",
-                              value: formatCount(country.current),
+                              value: formatMoney(country.current),
                             },
                             ...(previous
                               ? [
@@ -114,7 +115,7 @@ export default function CountryMap({
                                     label: "Change",
                                     value: formatSigned(
                                       country.current - country.previous,
-                                      formatCount,
+                                      formatMoney,
                                     ),
                                   },
                                 ]
@@ -136,7 +137,7 @@ export default function CountryMap({
           items={shown.map((country, index) => ({
             name: country.name,
             color: colorOf(country),
-            value: formatCompact(country.current),
+            value: formatMoneyCompact(country.current),
             detail: previous && (
               <KPIChange
                 className="flex justify-end"

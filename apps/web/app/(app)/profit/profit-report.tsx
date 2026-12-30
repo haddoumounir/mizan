@@ -21,12 +21,8 @@ import {
 } from "@workspace/ui/components/dashboardblocks/table";
 import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-group";
-import {
-  formatCompact,
-  formatCount,
-  formatDateRange,
-  formatSigned,
-} from "@workspace/ui/lib/dashboardblocks/format";
+import { formatDateRange, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -75,7 +71,7 @@ const listRow =
 const lit = "data-highlighted:bg-muted/50";
 
 const day = 24 * 60 * 60 * 1000;
-const signed = (value: number) => formatSigned(Math.round(value), formatCount);
+const signed = (value: number) => formatSigned(Math.round(value), formatMoney);
 
 export function ProfitReport({
   change,
@@ -117,7 +113,7 @@ export function ProfitReport({
           <div className="grid gap-4 @3xl:grid-cols-5 @3xl:gap-8">
             <div className="flex min-w-0 flex-col gap-4 @3xl:col-span-3">
               <div className="flex flex-wrap items-baseline gap-x-3">
-                <KPIValue className="text-5xl" value={current.profit} format={formatCompact} />
+                <KPIValue className="text-5xl" value={current.profit} format={formatMoneyCompact} />
                 <KPIChange
                   value={current.profit}
                   previous={previous.profit}
@@ -263,10 +259,10 @@ export function ProfitReport({
                       </span>
                     </DataTableRowHead>
                     <DataTableCell align="end" className="text-muted-foreground">
-                      {formatCount(row.previous)}
+                      {formatMoney(row.previous)}
                     </DataTableCell>
                     <DataTableCell align="end" className="text-muted-foreground">
-                      {formatCount(row.current)}
+                      {formatMoney(row.current)}
                     </DataTableCell>
                     <DataTableCell align="end" className="font-medium">
                       {signed(row.change)}

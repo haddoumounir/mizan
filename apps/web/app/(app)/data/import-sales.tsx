@@ -141,7 +141,8 @@ function CheckFile({
       <CardHeader>
         <CardTitle>Check {file.name}</CardTitle>
         <CardDescription>
-          Choose which column of your file holds what. We filled in the ones we recognised.
+          Choose which column of your file holds what. We filled in the ones we recognised. Prices
+          and costs are read as euros.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">

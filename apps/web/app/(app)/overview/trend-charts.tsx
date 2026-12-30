@@ -7,11 +7,8 @@ import { ChartTooltip } from "@workspace/ui/components/charts/tooltip";
 import { XAxis } from "@workspace/ui/components/charts/x-axis";
 import { YAxis } from "@workspace/ui/components/charts/y-axis";
 import { KPIChange, KPIValue } from "@workspace/ui/components/dashboardblocks/kpi";
-import {
-  formatCompact,
-  formatCount,
-  formatPercent,
-} from "@workspace/ui/lib/dashboardblocks/format";
+import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import { ChartLegend } from "@/components/chart-legend";
 import { QuestionCard } from "@/components/question-card";
 
@@ -32,7 +29,7 @@ export function ProfitOverTime({ current, overTime, previous }: Overview) {
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex flex-wrap items-baseline gap-x-3">
-          <KPIValue className="text-5xl" format={formatCompact} value={current.profit} />
+          <KPIValue className="text-5xl" format={formatMoneyCompact} value={current.profit} />
           <KPIChange
             comparison="the period before"
             previous={previous?.profit}
@@ -52,7 +49,7 @@ export function ProfitOverTime({ current, overTime, previous }: Overview) {
         accessibility={{
           label: "Gross profit over time",
           names: { current: "Now", previous: "Before" },
-          formatValue: formatCount,
+          formatValue: formatMoney,
           table: "toggle",
         }}
         data={overTime.map((point) => ({
@@ -76,14 +73,14 @@ export function ProfitOverTime({ current, overTime, previous }: Overview) {
         )}
         <Line dataKey="current" fadeEdges={false} stroke={first} strokeWidth={2} />
         <XAxis />
-        <YAxis formatValue={formatCompact} />
+        <YAxis formatValue={formatMoneyCompact} />
         <ChartTooltip
           // In the order of the lines, which the dots take their colours from.
           rows={(point) => [
             ...(previous
-              ? [{ color: muted, label: "Before", value: formatCount(Number(point.previous)) }]
+              ? [{ color: muted, label: "Before", value: formatMoney(Number(point.previous)) }]
               : []),
-            { color: first, label: "Now", value: formatCount(Number(point.current)) },
+            { color: first, label: "Now", value: formatMoney(Number(point.current)) },
           ]}
         />
       </LineChart>

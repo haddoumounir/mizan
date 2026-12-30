@@ -9,7 +9,8 @@ import { BarYAxis } from "@workspace/ui/components/charts/bar-y-axis";
 import { Grid } from "@workspace/ui/components/charts/grid";
 import { ChartTooltip } from "@workspace/ui/components/charts/tooltip";
 import { waterfallData } from "@workspace/ui/components/charts/waterfall";
-import { formatCompact, formatCount, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import Link from "next/link";
 import { NothingBefore, QuestionCard } from "@/components/question-card";
 import { causes } from "@/lib/causes";
@@ -31,7 +32,7 @@ export function CausesChart({
     <BarChart
       accessibility={{
         label: "What changed profit",
-        formatValue: formatCount,
+        formatValue: formatMoney,
         table: "toggle",
       }}
       data={waterfallData(
@@ -54,7 +55,7 @@ export function CausesChart({
       <Grid horizontal={false} vertical />
       <Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" lineCap={4} />
       <BarYAxis />
-      <BarXAxis numTicks={3} formatValue={formatCompact} />
+      <BarXAxis numTicks={3} formatValue={formatMoneyCompact} />
       <ChartTooltip
         dotColor={(row) => String(row.waterfallColor)}
         rows={(row) => [
@@ -62,12 +63,12 @@ export function CausesChart({
             ? {
                 color: colors.total,
                 label: "Gross profit",
-                value: formatCount(Number(row.waterfallEnd)),
+                value: formatMoney(Number(row.waterfallEnd)),
               }
             : {
                 color: String(row.waterfallColor),
                 label: "Change",
-                value: formatSigned(Number(row.value), formatCount),
+                value: formatSigned(Number(row.value), formatMoney),
               },
         ]}
       />
@@ -100,7 +101,7 @@ export const MoversChart = ({ movers }: Pick<Overview, "movers">) => (
     accessibility={{
       label: "Change in gross profit by product",
       names: { change: "Change" },
-      formatValue: (value) => formatSigned(value, formatCount),
+      formatValue: (value) => formatSigned(value, formatMoney),
       rowLabel: "Product",
       table: "toggle",
     }}
@@ -121,15 +122,15 @@ export const MoversChart = ({ movers }: Pick<Overview, "movers">) => (
     <Grid horizontal={false} vertical />
     <Bar colorKey="color" dataKey="change" lineCap={4} />
     <BarYAxis />
-    <BarXAxis numTicks={3} formatValue={(value) => formatSigned(value, formatCompact)} />
+    <BarXAxis numTicks={3} formatValue={(value) => formatSigned(value, formatMoneyCompact)} />
     <ChartTooltip
       rows={(row) => [
-        { color: colors.total, label: "Before", value: formatCount(Number(row.previous)) },
-        { color: colors.total, label: "Now", value: formatCount(Number(row.current)) },
+        { color: colors.total, label: "Before", value: formatMoney(Number(row.previous)) },
+        { color: colors.total, label: "Now", value: formatMoney(Number(row.current)) },
         {
           color: String(row.color),
           label: "Change",
-          value: formatSigned(Number(row.change), formatCount),
+          value: formatSigned(Number(row.change), formatMoney),
         },
       ]}
     />
