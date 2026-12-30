@@ -3,8 +3,9 @@
 A profit decision platform for retailers: see why profit changed, what is likely to happen next,
 and which decision is worth the most.
 
-> **Status: phase 2.** Companies invite their team, connect their own login and staff directory,
-> import their sales, and see how profit is doing and why it changed. Comparing decisions comes next.
+> **Status: phase 3.** Companies invite their team, connect their own login and staff directory,
+> import their sales, see how profit is doing and why it changed, test a new price, cost or discount,
+> and approve the decision. An analyst that answers questions comes next.
 
 Live: <https://mizan-web-one.vercel.app>, with site admin at <https://mizan-admin-six.vercel.app>
 
@@ -41,7 +42,7 @@ same ports.
 | `pnpm e2e`       | Uses the running Docker stack in a browser |
 
 Add a component with `pnpm dlx shadcn@latest add card -c apps/web`. The sidebar is shadcn's
-`sidebar-07`, and the KPI, chart, waterfall, table and upload blocks come from
+`sidebar-07`, and the KPI, chart, waterfall, table, history and upload blocks come from
 [Dashboard Blocks](https://www.dashboardblocks.com) (MIT) in the shadcn directory.
 
 After changing `apps/api/src/auth.ts` in a way that needs new tables, run
@@ -54,7 +55,7 @@ After changing `apps/api/src/auth.ts` in a way that needs new tables, run
 | --------------- | ------------------------------------------------------------------------------- |
 | Sign in         | Password, a code by email, or a work account (OpenID Connect)                   |
 | Two-factor      | Authenticator app and backup codes. Email codes and work accounts can't skip it |
-| Company roles   | Owner, admin, analyst (reads and imports data), viewer (reads data)             |
+| Company roles   | Owner, admin, analyst (imports data, writes decisions), viewer (reads)          |
 | Work sign-in    | Off until the company proves, with a DNS record, that it owns its email domain  |
 | Staff directory | SCIM 2.0. Groups "Mizan Admins" and "Mizan Analysts" set the role               |
 | Passwords       | Must meet the four rules shown while typing. Leaked ones are refused            |
@@ -75,6 +76,7 @@ this for every table, and fails when a new table is not locked.
 To add such a table, put it in `company-schema.ts` with `ownCompanyOnly()`, then add to its migration:
 
 ```sql
+-- Leave out what nobody may do, such as UPDATE and DELETE for a history.
 GRANT SELECT, INSERT, UPDATE, DELETE ON "my_table" TO mizan_company;
 ALTER TABLE "my_table" FORCE ROW LEVEL SECURITY;
 ```
@@ -111,6 +113,41 @@ units, so the effect of both changing at once is counted there.
 On a million sales, twice what one company can import, the slowest page query took 0.7 seconds on a
 laptop.
 
+## Scenarios and decisions
+
+A scenario changes the price, the unit cost or the average discount of any part of the sales. The
+**break-even point** needs no guess about customers: it is the change in units that leaves gross
+profit where it was.
+
+```
+break-even = old profit per unit ÷ new profit per unit − 1
+```
+
+At a 55% margin, a 3% price rise pays off unless units fall by more than 5.2% (0.03 ÷ 0.58). What
+customers will really do cannot be read from past sales, so the person testing the change says how
+strongly they react, and sees three cases: half of that, exactly that, and one and a half times that.
+
+```
+new units = old units × (new price ÷ old price) ^ −sensitivity
+```
+
+The formula is one function, `packages/contracts/src/scenario.ts`. The browser uses it while a slider
+moves, and the API uses it again on the real sales when the scenario is saved.
+
+A saved scenario keeps its sales, assumptions and results, so an approved decision still shows the
+numbers it was made on after new sales arrive. A decision goes from draft to waiting for approval,
+and an owner or admin approves or rejects it. Each step carries the version the person was looking at,
+so nobody approves a text that changed meanwhile. Postgres itself refuses to change a saved scenario
+or the history, and to delete a decision.
+
+**AI drafts are optional.** With `AI_MODEL` set, a button writes a first draft with the Vercel AI SDK.
+The AI gets the numbers on the page and nothing else. Its text is thrown away when it contains a
+number that is not among them, and it is only a suggestion until a person saves it. The check
+compares digits: it does not catch a number written as a word, or a right number in a wrong sentence.
+A company can ask for 20 drafts a day.
+
+The PDF is one page unless the text is long, and is made with React PDF.
+
 ## Deployment
 
 Every push to `main` deploys `apps/web`, `apps/admin` and `apps/api` to three Vercel projects in Frankfurt, next to
@@ -125,7 +162,11 @@ a Neon Postgres database. The API's build updates the database first.
 | All        | `PROXY_SECRET`       | Random, at least 32 characters. The same in all three         |
 | API        | `SMTP_URL`           | With Resend, `smtps://resend:<API key>@smtp.resend.com:465`   |
 | API        | `EMAIL_FROM`         | `Mizan <address>`, an address the provider lets you send from |
+| API        | `AI_MODEL`           | Optional, such as `anthropic/claude-opus-5.6`. See below      |
 | Web, admin | `API_URL`            | The API's address                                             |
+
+`AI_MODEL` is a model name on [Vercel's AI Gateway](https://vercel.com/docs/ai-gateway), which bills the
+Vercel account. On Vercel it needs no key. Anywhere else, set `AI_GATEWAY_API_KEY` too.
 
 Check the live site with:
 
