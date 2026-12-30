@@ -17,7 +17,7 @@ const CountryMap = dynamic(() => import("@/app/(app)/overview/country-map"), {
 
 const features: { title: string; text: string; chart: ReactNode }[] = [
   {
-    title: "What took the profit away",
+    title: "What made profit grow",
     text: "The width of each stream is money. Follow it from what you earned before to what you earn now, and see what price, cost, volume and mix each did.",
     chart: <LiveCauses />,
   },
@@ -70,7 +70,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
         <div className="flex flex-col gap-10 lg:sticky lg:top-[100px] lg:h-[calc(100svh-160px)] lg:flex-1 lg:justify-between">
           <div className="flex flex-col gap-10">
             <h2 className="max-w-[464px] text-balance text-[36px] leading-none tracking-[-0.03em] sm:text-[46px]">
-              <Words>Four questions every shop asks when profit falls</Words>
+              <Words>Four questions every shop asks when profit changes</Words>
             </h2>
             {/* Says which card is being read. The cards have the same titles. */}
             <div aria-hidden className="hidden flex-col items-start gap-2 lg:flex">
@@ -94,7 +94,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
             <p className="max-w-[299px] leading-[1.25] font-medium tracking-[-0.02em]">
               {signedIn
                 ? "Your own numbers answer them too."
-                : "No setup. Mizan opens with a shop that is already losing money."}
+                : "No setup. Mizan opens with two years of made-up sales."}
             </p>
             <StartButton
               signedIn={signedIn}

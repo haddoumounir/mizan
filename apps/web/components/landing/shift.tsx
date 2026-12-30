@@ -51,10 +51,10 @@ export function Shift() {
               <mark className={`${mark} bg-blue-600`}>explaining</mark> them.
             </p>
             <p className="leading-[1.3] text-black/60">
-              You can sell more and still earn less.{" "}
-              <mark className={`${mark} bg-emerald-700`}>Mizan</mark> shows where the money went,{" "}
-              <mark className={`${mark} bg-violet-600`}>cause by cause</mark>, down to a single
-              product.
+              Selling more is only half of the story.{" "}
+              <mark className={`${mark} bg-emerald-700`}>Mizan</mark> shows where the money came
+              from, <mark className={`${mark} bg-violet-600`}>cause by cause</mark>, down to a
+              single product.
             </p>
           </Reveal>
           <Reveal className="text-black/60">

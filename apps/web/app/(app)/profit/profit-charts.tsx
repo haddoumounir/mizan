@@ -231,7 +231,11 @@ export function SellingAndEarning(totals: Pick<ProfitChange, "current" | "previo
   if (compareWithBefore(totals).length < 3) return null;
   return (
     <QuestionCard
-      title="Selling less, or earning less?"
+      title={
+        totals.current.profit < totals.previous.profit
+          ? "Selling less, or earning less?"
+          : "Selling more, or earning more?"
+      }
       question="How much you sell, and what you earn on each unit."
     >
       <SellingAndEarningChart {...totals} />

@@ -26,7 +26,7 @@ import { event, example } from "./live-decision";
 import { ease } from "./motion";
 import { change, overview } from "./shop";
 
-const { current, previous, parts } = change;
+const { current, previous } = change;
 const percent = (value: number) => formatPercent(value, { maximumFractionDigits: 1 });
 const earnedPerUnit = current.profit / current.units / (previous.profit / previous.units);
 
@@ -34,12 +34,12 @@ const pages = {
   overview: {
     title: "Overview",
     icon: DashboardSquare01Icon,
-    text: `You earned ${formatCompact(current.profit)}, ${formatCompact(previous.profit - current.profit)} less than the year before.`,
+    text: `You earned ${formatCompact(current.profit)}, ${formatCompact(current.profit - previous.profit)} more than the year before.`,
   },
   profit: {
     title: "Profit change",
     icon: ChartBarIncreasingIcon,
-    text: `You sold ${percent(current.units / previous.units - 1)} more, but each unit earned ${percent(1 - earnedPerUnit)} less.`,
+    text: `You sold ${percent(current.units / previous.units - 1)} more, and each unit earned ${percent(earnedPerUnit - 1)} more.`,
   },
   scenarios: {
     title: "Scenarios",
@@ -252,8 +252,7 @@ export function LiveApp() {
                     </Button>
                   }
                 >
-                  {/* A change of 8 in the mix would be a row without a bar. */}
-                  <CausesChart {...change} parts={{ ...parts, mix: 0 }} />
+                  <CausesChart {...change} />
                 </QuestionCard>
               </div>
               <div className={sideCard}>

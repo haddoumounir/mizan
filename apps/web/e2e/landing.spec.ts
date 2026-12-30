@@ -1,10 +1,17 @@
 import { expect, test } from "@playwright/test";
-import { change } from "../components/landing/shop";
+import { change, overview } from "../components/landing/shop";
 
 test("the numbers of the home page add up", () => {
   const parts = Object.values(change.parts).reduce((sum, part) => sum + part, 0);
   // Each number is rounded, so the sum can be a few off.
   expect(Math.abs(parts - (change.current.profit - change.previous.profit))).toBeLessThan(5);
+  for (const time of ["current", "previous"] as const) {
+    const { profit } = overview[time] ?? { profit: 0 };
+    const months = overview.overTime.reduce((sum, month) => sum + month[time].profit, 0);
+    const countries = overview.countries.reduce((sum, country) => sum + country[time], 0);
+    expect(Math.abs(months - profit)).toBeLessThan(5);
+    expect(Math.abs(countries - profit)).toBeLessThan(5);
+  }
 });
 
 test("a visitor tries a price and a decision on the home page", async ({ page }) => {
@@ -33,7 +40,7 @@ test("a visitor tries a price and a decision on the home page", async ({ page })
 test("the window on the first screen plays, until a visitor uses it", async ({ page }) => {
   await page.goto("/");
   const app = page.getByRole("region", { name: "Mizan, with an example shop" });
-  await expect(app.getByText("You earned 429.1K, 81.5K less than the year before.")).toBeVisible();
+  await expect(app.getByText("You earned 429.1K, 86.3K more than the year before.")).toBeVisible();
   await expect(app.getByRole("heading", { name: "Profit change" })).toBeVisible({ timeout: 8000 });
 
   await app.getByRole("button", { name: "Decisions" }).click();
