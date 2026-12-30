@@ -1,4 +1,5 @@
 import { Logger, type OnApplicationShutdown } from "@nestjs/common";
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -11,6 +12,8 @@ export class Database implements OnApplicationShutdown {
     this.pool = new Pool({ connectionString, connectionTimeoutMillis: 3000 });
     // Without a listener, a dropped idle connection would crash the process.
     this.pool.on("error", (error) => this.logger.error(error));
+    // On Vercel, closes idle connections before the function is paused. Does nothing elsewhere.
+    attachDatabasePool(this.pool);
     this.db = drizzle({ client: this.pool });
   }
 
