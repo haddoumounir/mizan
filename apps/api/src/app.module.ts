@@ -7,6 +7,7 @@ import { AUTH, DatabaseModule } from "./database.module.js";
 import { DecisionsController } from "./decisions.controller.js";
 import { Decisions, DRAFT_MODEL } from "./decisions.js";
 import { DirectoryController } from "./directory.controller.js";
+import { openRouterModel } from "./draft.js";
 import { env } from "./env.js";
 import { HealthController } from "./health.controller.js";
 import { Overviews } from "./overview.js";
@@ -52,7 +53,10 @@ function trustVisitorIp(request: IncomingMessage, _response: unknown, next: () =
     Overviews,
     Scenarios,
     Decisions,
-    { provide: DRAFT_MODEL, useValue: env.AI_MODEL },
+    {
+      provide: DRAFT_MODEL,
+      useValue: env.OPENROUTER_API_KEY && openRouterModel(env.OPENROUTER_API_KEY, env.AI_MODEL),
+    },
   ],
 })
 export class AppModule {}

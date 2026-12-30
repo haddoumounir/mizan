@@ -140,10 +140,10 @@ and an owner or admin approves or rejects it. Each step carries the version the 
 so nobody approves a text that changed meanwhile. Postgres itself refuses to change a saved scenario
 or the history, and to delete a decision.
 
-**AI drafts are optional.** With `AI_MODEL` set, a button writes a first draft with the Vercel AI SDK.
-The AI gets the numbers on the page and nothing else. Its text is thrown away when it contains a
-number that is not among them, and it is only a suggestion until a person saves it. The check
-compares digits: it does not catch a number written as a word, or a right number in a wrong sentence.
+**AI drafts are optional.** With an OpenRouter key, a button writes a first draft with the
+Vercel AI SDK. The AI gets the numbers on the page and nothing else. Its text is thrown away when it
+contains a number that is not among them, and it is only a suggestion until a person saves it. The
+check compares digits: it does not catch a number written as a word, or a right number in a wrong sentence.
 A company can ask for 20 drafts a day.
 
 The PDF is one page unless the text is long, and is made with React PDF.
@@ -162,11 +162,13 @@ a Neon Postgres database. The API's build updates the database first.
 | All        | `PROXY_SECRET`       | Random, at least 32 characters. The same in all three         |
 | API        | `SMTP_URL`           | With Resend, `smtps://resend:<API key>@smtp.resend.com:465`   |
 | API        | `EMAIL_FROM`         | `Mizan <address>`, an address the provider lets you send from |
-| API        | `AI_MODEL`           | Optional, such as `anthropic/claude-opus-5.6`. See below      |
+| API        | `OPENROUTER_API_KEY` | Optional. Turns on AI drafts. See below                       |
+| API        | `AI_MODEL`           | Optional. `openai/gpt-5.2` unless set                         |
 | Web, admin | `API_URL`            | The API's address                                             |
 
-`AI_MODEL` is a model name on [Vercel's AI Gateway](https://vercel.com/docs/ai-gateway), which bills the
-Vercel account. On Vercel it needs no key. Anywhere else, set `AI_GATEWAY_API_KEY` too.
+AI drafts run on [OpenRouter](https://openrouter.ai), which bills the key's account. `AI_MODEL` is any
+model there that supports structured outputs. Mizan only uses providers that do not collect the data,
+which rules out some free models. Give the key a spending limit.
 
 Check the live site with:
 

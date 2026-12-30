@@ -12,11 +12,10 @@ const Env = z.object({
   PROXY_SECRET: z.string().min(32),
   /** Without it, emails are printed in local development and refused in production. */
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
-  /**
-   * The AI model that writes first drafts, by its name on Vercel's AI Gateway, such as
-   * "anthropic/claude-opus-5.6". Without it, everything else still works.
-   */
-  AI_MODEL: z.string().min(1).optional(),
+  /** Turns on AI drafts. Without it, everything else still works. */
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
+  /** The model that writes them, by its name on OpenRouter. */
+  AI_MODEL: z.string().min(1).default("openai/gpt-5.2"),
   EMAIL_FROM: z.string().default("Mizan <mizan@localhost>"),
 });
 

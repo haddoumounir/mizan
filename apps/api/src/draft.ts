@@ -1,7 +1,14 @@
 import { BadGatewayException, Logger } from "@nestjs/common";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { DecisionText, decisionFacts, type Scenario, scenarioScope } from "@workspace/contracts";
 import { generateText, type LanguageModel, Output } from "ai";
 import { z } from "zod";
+
+/** A model on OpenRouter, at a provider that keeps to the JSON format and does not collect the data. */
+export const openRouterModel = (apiKey: string, name: string): LanguageModel =>
+  createOpenRouter({ apiKey }).chat(name, {
+    provider: { data_collection: "deny", require_parameters: true },
+  });
 
 const instructions = `You write the first draft of a one-page decision for the managers of a retail company. A colleague will check it, change it and send it for approval.
 

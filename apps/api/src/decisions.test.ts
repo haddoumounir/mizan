@@ -1,8 +1,10 @@
 import type { DecisionText } from "@workspace/contracts";
+import { generateText, Output } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { inventedNumbers } from "./draft.js";
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { z } from "zod";
+import { inventedNumbers, openRouterModel } from "./draft.js";
 import { member, organization } from "./schema.js";
 import { type App, createCompany, startApp } from "./testing/app.js";
 
@@ -225,4 +227,36 @@ test("deleting a company deletes its decisions and their history", async () => {
   const { url } = await startDecision(owner);
   await app.db.delete(organization).where(eq(organization.id, id));
   expect((await owner.get(url)).status).not.toBe(200);
+});
+
+test("OpenRouter is asked for the exact format, at a provider that does not collect the data", async () => {
+  const send = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+    Response.json({
+      id: "1",
+      model: "openai/gpt-5.2",
+      choices: [
+        {
+          index: 0,
+          finish_reason: "stop",
+          message: { role: "assistant", content: '{"title":"Hi"}' },
+        },
+      ],
+      usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+    }),
+  );
+  const { output } = await generateText({
+    model: openRouterModel("test-key", "openai/gpt-5.2"),
+    prompt: "Hello",
+    output: Output.object({ schema: z.object({ title: z.string() }) }),
+  });
+  const [url, request] = send.mock.calls[0] ?? [];
+  send.mockRestore();
+  expect(output).toEqual({ title: "Hi" });
+
+  expect(String(url)).toBe("https://openrouter.ai/api/v1/chat/completions");
+  expect(JSON.parse(String(request?.body))).toMatchObject({
+    model: "openai/gpt-5.2",
+    provider: { data_collection: "deny", require_parameters: true },
+    response_format: { type: "json_schema", json_schema: { strict: true } },
+  });
 });
