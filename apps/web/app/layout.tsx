@@ -27,7 +27,8 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      // Room for the demo bar, so it never covers what the keyboard moves to.
+      className={cn("scroll-pt-24 antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
       <body>
         <ThemeProvider>
