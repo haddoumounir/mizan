@@ -27,7 +27,7 @@ import {
 import { formatCount, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
 import { useState } from "react";
 
-const caseColors = {
+export const caseColors = {
   low: "var(--color-chart-1)",
   middle: "var(--color-chart-3)",
   high: "var(--color-chart-5)",

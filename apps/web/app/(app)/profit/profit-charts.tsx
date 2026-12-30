@@ -49,7 +49,7 @@ export function ProfitFlow({
   hovered,
   onHoverChange,
 }: {
-  change: ProfitChange;
+  change: Pick<ProfitChange, "previous" | "current" | "parts">;
   /** The name of the cause to light up. */
   hovered: string | null;
   onHoverChange: (name: string | null) => void;
@@ -158,21 +158,16 @@ function RadarCorner({ index }: { index: number }) {
 }
 
 /** Every measure is 100 before, so that they fit on one scale. */
-export function SellingAndEarning(totals: Pick<ProfitChange, "current" | "previous">) {
+export function SellingAndEarningChart(totals: Pick<ProfitChange, "current" | "previous">) {
   const measures = compareWithBefore(totals);
   const [hovered, setHovered] = useState<number | null>(null);
-  // Fewer corners are not a shape.
-  if (measures.length < 3) return null;
   const edge = Math.max(100, ...measures.map(({ index }) => index));
   const values = (of: (measure: (typeof measures)[number]) => number) =>
     Object.fromEntries(
       measures.map((measure) => [measure.key, (Math.max(0, of(measure)) / edge) * 100]),
     );
   return (
-    <QuestionCard
-      title="Selling less, or earning less?"
-      question="How much you sell, and what you earn on each unit."
-    >
+    <>
       <ChartLegend
         items={[
           { label: "Now", color: nowColor },
@@ -227,6 +222,19 @@ export function SellingAndEarning(totals: Pick<ProfitChange, "current" | "previo
           />
         </div>
       </div>
+    </>
+  );
+}
+
+export function SellingAndEarning(totals: Pick<ProfitChange, "current" | "previous">) {
+  // Fewer corners are not a shape.
+  if (compareWithBefore(totals).length < 3) return null;
+  return (
+    <QuestionCard
+      title="Selling less, or earning less?"
+      question="How much you sell, and what you earn on each unit."
+    >
+      <SellingAndEarningChart {...totals} />
     </QuestionCard>
   );
 }
