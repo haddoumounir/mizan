@@ -80,8 +80,8 @@ export default async function TeamPage() {
           <CardHeader>
             <CardTitle>Invite someone</CardTitle>
             <CardDescription>
-              Viewers read the data. Analysts also import it. Admins also manage the team and
-              settings.
+              Viewers read everything. Analysts also import sales and write decisions. Admins also
+              approve decisions, and manage the team and settings.
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -25,7 +25,8 @@ export const metadata: Metadata = { title: "Data" };
 const number = new Intl.NumberFormat("en");
 
 export default async function DataPage() {
-  const [{ can }, imports] = await Promise.all([requireCompany(), listImports()]);
+  const { can } = await requireCompany();
+  const imports = await listImports();
   const canImport = can({ data: ["import"] }).success;
   return (
     <>

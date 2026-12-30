@@ -1,7 +1,7 @@
 import "server-only";
 import { createAuthClient } from "better-auth/client";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { z } from "zod";
 import { plugins } from "./auth-plugins";
@@ -30,12 +30,16 @@ export async function ask<T>(
   return data;
 }
 
-/** Reads one of our own API routes, and checks that the answer has the agreed shape. */
+/**
+ * Reads one of our own API routes, and checks that the answer has the agreed shape. What does not
+ * exist, or belongs to another company, shows the "not found" page.
+ */
 export async function read<T extends z.ZodType>(path: string, schema: T): Promise<z.infer<T>> {
   const response = await fetch(`${process.env.API_URL}/api${path}`, {
     headers: await asVisitor(),
     cache: "no-store",
   });
+  if (response.status === 404) notFound();
   if (!response.ok) throw new Error(`The API answered ${response.status} for ${path}`);
   return schema.parse(await response.json());
 }
