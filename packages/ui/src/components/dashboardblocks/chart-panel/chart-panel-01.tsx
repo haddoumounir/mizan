@@ -137,7 +137,7 @@ const ChartPanel1 = (props: ChartPanel1Props) => {
                 />
               )}
             </div>
-            <ChartPanelFigure className='h-64'>
+            <ChartPanelFigure className='h-64 md:h-chart'>
               <ResponsiveContainer width='100%' height='100%'>
                 <ComposedChart
                   aria-label={`${title} chart`}

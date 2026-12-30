@@ -84,7 +84,7 @@ export function BreakEvenChart({
           ...cases.map(({ label, color }) => ({ label, color })),
         ]}
       />
-      <ChartPanelFigure className="h-64">
+      <ChartPanelFigure className="h-64 md:h-chart">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             aria-label="Change in gross profit for each change in units"
