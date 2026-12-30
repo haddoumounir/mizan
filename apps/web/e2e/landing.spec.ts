@@ -29,3 +29,17 @@ test("a visitor tries a price and a decision on the home page", async ({ page })
   await decisions.getByRole("button", { name: "Approve" }).click();
   await expect(decisions.getByText("approved it")).toBeVisible();
 });
+
+test("the window on the first screen plays, until a visitor uses it", async ({ page }) => {
+  await page.goto("/");
+  const app = page.getByRole("region", { name: "Mizan, with a demo shop" });
+  await expect(app.getByText("You earned 429.1K, 81.5K less than the year before.")).toBeVisible();
+  await expect(app.getByRole("heading", { name: "Profit change" })).toBeVisible({ timeout: 8000 });
+
+  await app.getByRole("button", { name: "Decisions" }).click();
+  await app.getByRole("button", { name: "Send for approval" }).click();
+  // Longer than the window stays on this step when it plays.
+  await page.waitForTimeout(2500);
+  await app.getByRole("button", { name: "Approve" }).click();
+  await expect(app.getByText("approved it")).toBeVisible();
+});

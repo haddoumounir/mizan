@@ -38,7 +38,7 @@ function isOverDark() {
 }
 
 export function LandingHeader({ signedIn }: { signedIn: boolean }) {
-  const dark = useSyncExternalStore(onScroll, isOverDark, () => true);
+  const dark = useSyncExternalStore(onScroll, isOverDark, () => false);
   const glass = cn(
     "flex h-[50px] items-center gap-1 rounded-card p-1 backdrop-blur-md transition-colors duration-300",
     dark
