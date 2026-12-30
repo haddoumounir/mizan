@@ -9,6 +9,52 @@ and which decision is worth the most.
 
 Live: <https://mizan-web-one.vercel.app>, with site admin at <https://mizan-admin-six.vercel.app>
 
+## Built with
+
+|                  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend**     | [![Next.js](https://img.shields.io/badge/Next.js-1f2937?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org) [![React](https://img.shields.io/badge/React-1f2937?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev) [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-1f2937?style=for-the-badge&logo=tailwindcss&logoColor=06B6D4)](https://tailwindcss.com) [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-1f2937?style=for-the-badge&logo=shadcnui&logoColor=white)](https://ui.shadcn.com)                                                                                                                                                                                                                               |
+| **Backend**      | [![Node.js](https://img.shields.io/badge/Node.js-1f2937?style=for-the-badge&logo=nodedotjs&logoColor=5FA04E)](https://nodejs.org) [![NestJS](https://img.shields.io/badge/NestJS-1f2937?style=for-the-badge&logo=nestjs&logoColor=E0234E)](https://nestjs.com) [![Better Auth](https://img.shields.io/badge/Better%20Auth-1f2937?style=for-the-badge&logo=betterauth&logoColor=white)](https://better-auth.com) [![Zod](https://img.shields.io/badge/Zod-1f2937?style=for-the-badge&logo=zod&logoColor=408AFF)](https://zod.dev)                                                                                                                                                                                                                                                      |
+| **Data**         | [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-1f2937?style=for-the-badge&logo=postgresql&logoColor=4169E1)](https://www.postgresql.org) [![Drizzle](https://img.shields.io/badge/Drizzle-1f2937?style=for-the-badge&logo=drizzle&logoColor=C5F74F)](https://orm.drizzle.team) [![Neon](https://img.shields.io/badge/Neon-1f2937?style=for-the-badge&logo=neon&logoColor=34D59A)](https://neon.com)                                                                                                                                                                                                                                                                                                                                                                           |
+| **AI and email** | [![Vercel AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-1f2937?style=for-the-badge&logo=vercel&logoColor=white)](https://ai-sdk.dev) [![OpenRouter](https://img.shields.io/badge/OpenRouter-1f2937?style=for-the-badge&logo=openrouter&logoColor=94A3B8)](https://openrouter.ai) [![Resend](https://img.shields.io/badge/Resend-1f2937?style=for-the-badge&logo=resend&logoColor=white)](https://resend.com)                                                                                                                                                                                                                                                                                                                                                                 |
+| **Tools**        | [![TypeScript](https://img.shields.io/badge/TypeScript-1f2937?style=for-the-badge&logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org) [![Turborepo](https://img.shields.io/badge/Turborepo-1f2937?style=for-the-badge&logo=turborepo&logoColor=FF1E56)](https://turborepo.com) [![pnpm](https://img.shields.io/badge/pnpm-1f2937?style=for-the-badge&logo=pnpm&logoColor=F69220)](https://pnpm.io) [![Biome](https://img.shields.io/badge/Biome-1f2937?style=for-the-badge&logo=biome&logoColor=60A5FA)](https://biomejs.dev) [![Vitest](https://img.shields.io/badge/Vitest-1f2937?style=for-the-badge&logo=vitest&logoColor=00FF74)](https://vitest.dev) [![Playwright](https://img.shields.io/badge/Playwright-1f2937?style=for-the-badge)](https://playwright.dev) |
+| **Delivery**     | [![Docker](https://img.shields.io/badge/Docker-1f2937?style=for-the-badge&logo=docker&logoColor=6172FF)](https://www.docker.com) [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-1f2937?style=for-the-badge&logo=githubactions&logoColor=2088FF)](https://github.com/features/actions) [![Vercel](https://img.shields.io/badge/Vercel-1f2937?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)                                                                                                                                                                                                                                                                                                                                                   |
+
+## Architecture
+
+```mermaid
+flowchart TB
+  directory["Company's staff directory"]
+  team(["Company team"])
+  siteAdmin(["Site admin"])
+
+  subgraph vercel[" "]
+    web["<b>Web app</b><br>Next.js"]
+    admin["<b>Admin app</b><br>Next.js"]
+    api["<b>API</b><br>NestJS, Better Auth, Drizzle"]
+  end
+
+  db[("<b>Postgres</b> on Neon<br>row-level security per company")]
+  login["Company's login server"]
+  ai["OpenRouter<br>free AI models"]
+  mail["Resend<br>emails"]
+
+  directory -- "SCIM" --> web
+  team --> web
+  siteAdmin --> admin
+  web -- "forwards /api" --> api
+  admin -- "forwards /api" --> api
+  api -- "SQL" --> db
+  api -- "OpenID Connect" --> login
+  api -- "decision drafts" --> ai
+  api -- "codes, invitations" --> mail
+```
+
+The three apps in the box run on Vercel, in Frankfurt. Browsers only talk to the web and admin apps,
+which pass `/api` on to the API. That keeps the login cookie on the site's own address. The API is
+the only part that reaches the database, and Postgres itself keeps companies apart
+([how](#company-data)). All three check data with the same Zod schemas from `packages/contracts`.
+
 ## Quickstart
 
 You need Docker with Compose, Node 24 and pnpm.
