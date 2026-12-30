@@ -1,4 +1,5 @@
 import {
+  ChartBarIncreasingIcon,
   DashboardSquare01Icon,
   DatabaseImportIcon,
   Settings01Icon,
@@ -12,6 +13,7 @@ import { listCompanies } from "@/lib/session";
 
 const items = [
   { title: "Overview", href: "/overview", icon: DashboardSquare01Icon },
+  { title: "Profit change", href: "/profit", icon: ChartBarIncreasingIcon },
   { title: "Data", href: "/data", icon: DatabaseImportIcon },
   { title: "Team", href: "/team", icon: UserGroupIcon },
   { title: "Settings", href: "/settings", icon: Settings01Icon },

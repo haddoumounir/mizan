@@ -3,14 +3,18 @@ import { ask, client, read, requireSession } from "@workspace/app/lib/session";
 import {
   type CompanyRole,
   Directory,
+  FilterChoices,
   Overview,
-  type OverviewRange,
+  type OverviewQuery,
+  ProfitChange,
+  type ProfitChangeQuery,
   roles,
   SalesImport,
 } from "@workspace/contracts";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
+import { toSearch } from "./sales-query";
 
 /** The open company and what this person may do in it. */
 export const requireCompany = cache(async () => {
@@ -45,8 +49,20 @@ export async function getLoginServer(organizationId: string) {
 export const getDirectory = () => read("/directory", Directory);
 
 /** Null when the open company has no sales yet. */
-export const getOverview = async (range: OverviewRange) =>
-  (await read(`/overview?range=${range}`, z.object({ overview: Overview.nullable() }))).overview;
+export const getOverview = async (query: OverviewQuery) =>
+  (await read(`/overview?${toSearch(query)}`, z.object({ overview: Overview.nullable() })))
+    .overview;
+
+/** Null when the open company has no sales yet. */
+export const getProfitChange = async (query: ProfitChangeQuery) =>
+  (
+    await read(
+      `/profit-change?${toSearch(query)}`,
+      z.object({ profitChange: ProfitChange.nullable() }),
+    )
+  ).profitChange;
+
+export const getFilterChoices = () => read("/filter-choices", FilterChoices);
 
 export const listImports = () => read("/imports", z.array(SalesImport));
 

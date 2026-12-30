@@ -59,6 +59,17 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await page.getByRole("menuitemradio", { name: /Last 30 days/ }).click();
   await expect(page).toHaveURL(/range=30d/);
 
+  // The demo's story: less profit, because of prices in France.
+  await page.getByRole("link", { name: "Profit change" }).click();
+  const chart = page.getByRole("table", { name: "What changed gross profit" });
+  await expect(chart.getByRole("row", { name: /^Unit cost −/ })).toBeAttached();
+  await page.getByRole("button", { name: "Country", exact: true }).click();
+  const causes = page.getByRole("table", { name: "Every cause by country" });
+  await causes.getByRole("link", { name: "France" }).click();
+  await expect(page).toHaveURL(/country=France&by=category|by=category&country=France/);
+  await expect(page.getByRole("button", { name: "Country: France" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Every cause by category" })).toBeVisible();
+
   // Both apps share their cookies here, because they only differ in port.
   await page.goto(`http://localhost:${process.env.MIZAN_ADMIN_PORT ?? 3200}/accounts`);
   await expect(page.getByText("This account is not a site admin")).toBeVisible();
