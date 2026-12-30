@@ -1,39 +1,40 @@
 "use client";
 
+import { Skeleton } from "@workspace/ui/components/skeleton";
 import { cn } from "@workspace/ui/lib/utils";
-import Image, { type StaticImageData } from "next/image";
-import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Live } from "./live";
+import { LiveCauses, LivePrice, LiveSellers } from "./live-charts";
 import { Reveal } from "./motion";
-import causes from "./pictures/causes.webp";
-import country from "./pictures/country.webp";
-import scenario from "./pictures/scenario.webp";
-import sellers from "./pictures/sellers.webp";
+import { overview } from "./shop";
 import { StartButton } from "./start-button";
 
-const features: { title: string; text: string; picture: StaticImageData; alt: string }[] = [
+/** Loaded apart, because the shapes of all countries are large. */
+const CountryMap = dynamic(() => import("@/app/(app)/overview/country-map"), {
+  loading: () => <Skeleton className="aspect-3/2 w-full md:aspect-2/1" />,
+});
+
+const features: { title: string; text: string; chart: ReactNode }[] = [
   {
     title: "What took the profit away",
     text: "The width of each stream is money. Follow it from what you earned before to what you earn now, and see what price, cost, volume and mix each did.",
-    picture: causes,
-    alt: "A flow chart from the profit before to the profit now, with price and unit cost as the largest losses.",
+    chart: <LiveCauses />,
   },
   {
     title: "Where it happened",
-    text: "Go from all sales to one country, one store or one product. Point at a list and its place on the chart lights up.",
-    picture: country,
-    alt: "A map of profit by country, with France down 45 percent.",
+    text: "Go from all sales to one country, one store or one product. Point at a country and its row lights up too.",
+    chart: <CountryMap countries={overview.countries} previous={overview.previous} />,
   },
   {
     title: "What sells but keeps little",
     text: "Size is revenue, colour is margin. Large, light areas are the products that sell a lot and earn you little.",
-    picture: sellers,
-    alt: "Best sellers drawn as areas: larger is more revenue, darker is a higher margin.",
+    chart: <LiveSellers />,
   },
   {
     title: "What a new price would do",
-    text: "Move the price and see the break-even point: how many sales you can lose before the change costs you money.",
-    picture: scenario,
-    alt: "A test of a 3 percent higher price: profit grows unless units fall by more than 6.5 percent.",
+    text: "Try it here. Move the price and watch the break-even point: how many sales you can lose before the change costs you money.",
+    chart: <LivePrice />,
   },
 ];
 
@@ -99,7 +100,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 lg:flex-[1.15] lg:gap-10">
-          {features.map(({ title, text, picture, alt }, index) => (
+          {features.map(({ title, text, chart }, index) => (
             <article
               key={title}
               ref={(card) => {
@@ -110,12 +111,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
                 <h3 className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em]">
                   {title}
                 </h3>
-                <Image
-                  src={picture}
-                  alt={alt}
-                  sizes="(min-width: 1024px) 620px, 100vw"
-                  className="max-h-[540px] w-full rounded-2xl bg-[#171717] object-contain"
-                />
+                <Live className="rounded-card bg-card p-4 sm:p-6">{chart}</Live>
                 <p className="text-[18px] leading-[1.35] font-medium tracking-[-0.02em] text-white/65">
                   {text}
                 </p>

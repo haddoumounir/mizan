@@ -4,10 +4,12 @@ import {
   Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import Image from "next/image";
+import { margin, type Totals } from "@workspace/contracts";
+import { Live } from "./live";
+import { LiveOverview } from "./live-charts";
 import { MarginBar } from "./margin-bar";
 import { Reveal } from "./motion";
-import overview from "./pictures/overview.webp";
+import { change } from "./shop";
 
 const steps = [
   {
@@ -29,6 +31,8 @@ const steps = [
 
 const chip = "rounded-2xl bg-white/80 px-3 py-1 text-[22px] text-black shadow-sm sm:text-[28px]";
 const mark = "box-decoration-clone px-[0.08em] text-white";
+
+const percentOf = (totals: Totals) => Math.round((margin(totals) ?? 0) * 100);
 
 export function Shift() {
   return (
@@ -61,18 +65,17 @@ export function Shift() {
           </Reveal>
         </div>
 
-        <Reveal className="relative flex h-[420px] w-full justify-center overflow-hidden rounded-card bg-[radial-gradient(120%_90%_at_15%_0%,#a7f3d0,transparent_60%),radial-gradient(90%_90%_at_100%_100%,#f59e0b,transparent_65%),linear-gradient(#34d399,#065f46)] px-5 pt-5 sm:h-[560px] sm:px-14 sm:pt-14 lg:h-[680px]">
-          <Image
-            src={overview}
-            alt="The overview in Mizan: gross profit over time, the numbers behind it, and what changed it."
-            sizes="(min-width: 1320px) 1210px, 100vw"
-            className="h-full w-full rounded-t-xl object-cover object-left-top shadow-2xl shadow-black/40"
-          />
-          <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent pt-24">
-            <div className="mx-auto flex max-w-[760px] flex-col gap-3 p-5 sm:gap-4 sm:p-10">
-              <MarginBar label="Margin before" value={52} />
-              <MarginBar label="Margin now" value={43} />
+        <Reveal className="flex w-full flex-col gap-4 rounded-card bg-[radial-gradient(120%_90%_at_15%_0%,#a7f3d0,transparent_60%),radial-gradient(90%_90%_at_100%_100%,#f59e0b,transparent_65%),linear-gradient(#34d399,#065f46)] p-3 sm:p-8 lg:gap-8 lg:p-14">
+          <Live className="rounded-card bg-background/90 p-3 shadow-2xl shadow-black/40 sm:p-4">
+            <div className="flex items-center justify-between gap-4 px-2 text-sm font-medium">
+              <p>Demo shop</p>
+              <p className="text-muted-foreground">Last 12 months</p>
             </div>
+            <LiveOverview />
+          </Live>
+          <div className="mx-auto grid w-full max-w-[900px] gap-3 sm:grid-cols-2 sm:gap-4">
+            <MarginBar label="Margin before" value={percentOf(change.previous)} />
+            <MarginBar label="Margin now" value={percentOf(change.current)} />
           </div>
         </Reveal>
       </div>

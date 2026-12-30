@@ -4,31 +4,22 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@workspace/ui/lib/utils";
 import { AnimatePresence, m } from "motion/react";
-import Image from "next/image";
 import { useId, useState } from "react";
+import { LiveDecision } from "./live-decision";
 import { ease, Reveal } from "./motion";
-import approve from "./pictures/approve.webp";
-import history from "./pictures/history.webp";
-import write from "./pictures/write.webp";
 
 const steps = [
   {
     title: "Write it, or let AI draft it",
     text: "Say what to do, why, and what could go wrong. The AI can write the first draft. It only sees the numbers of this decision, and you change every word you want.",
-    picture: write,
-    alt: "A decision being written: raise prices by 3 percent, with the reasons and the risks.",
   },
   {
     title: "Get a clear yes or no",
     text: "An owner or admin reads the numbers and the reasons, then approves or rejects. An approved decision can no longer change.",
-    picture: approve,
-    alt: "The same decision waiting for approval, with the buttons Approve and Reject.",
   },
   {
     title: "Remember who said what",
     text: "Every step stays in the history with a name on it. Take the decision to your next meeting as a PDF.",
-    picture: history,
-    alt: "The history of the decision: who started it, changed it, sent it and approved it.",
   },
 ];
 
@@ -96,22 +87,8 @@ export function Decisions() {
             );
           })}
         </div>
-        {/* All of them, one on the other, so that the next is there before it is asked for. */}
-        <div className="relative aspect-[1/1.02] w-full overflow-hidden rounded-2xl bg-[#0a0a0a] lg:aspect-auto lg:h-[560px]">
-          {steps.map(({ picture, alt }, index) => (
-            <Image
-              key={alt}
-              src={picture}
-              alt={alt}
-              aria-hidden={index !== open}
-              fill
-              sizes="(min-width: 1024px) 700px, 100vw"
-              className={cn(
-                "object-cover object-left-top p-2 transition-opacity duration-500",
-                index !== open && "opacity-0",
-              )}
-            />
-          ))}
+        <div className="dark min-w-0 rounded-card bg-background p-4 text-foreground sm:p-8 lg:min-h-[560px]">
+          <LiveDecision step={open} onStepChange={setOpen} />
         </div>
       </Reveal>
     </section>
