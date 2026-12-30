@@ -16,8 +16,8 @@ You need Docker with Compose, Node 24 and pnpm.
 pnpm run up
 ```
 
-Open <http://localhost:3100>. Emails, such as sign-in codes, arrive at <http://localhost:8025>. Stop everything with `pnpm run down`. If a port is taken, set
-`MIZAN_WEB_PORT` or `MIZAN_PG_PORT`.
+Open <http://localhost:3100>. Emails, such as sign-in codes, arrive at <http://localhost:8025>.
+Stop everything with `pnpm run down`. If a port is taken, set `MIZAN_WEB_PORT` or `MIZAN_PG_PORT`.
 
 ## Development
 
@@ -26,8 +26,8 @@ pnpm install
 pnpm dev
 ```
 
-This starts Postgres and the email inbox in Docker, and the web app (port 3100) and API (port 4100) with live reload.
-Stop the full Docker stack first, because it uses the same web port.
+This starts Postgres and the email inbox in Docker, and the web app (port 3100) and API (port 4100)
+with live reload. Stop the full Docker stack first, because it uses the same web port.
 
 | Command          | What it does                               |
 | ---------------- | ------------------------------------------ |
@@ -45,14 +45,14 @@ After changing `apps/api/src/auth.ts` in a way that needs new tables, run
 
 ## Accounts
 
-| Feature          | How it works                                                                    |
-| ---------------- | ------------------------------------------------------------------------------- |
-| Sign in          | Password, a code by email, or a work account (OpenID Connect)                   |
-| Two-factor       | Authenticator app and backup codes. Email codes and work accounts can't skip it |
-| Company roles    | Owner, admin, analyst (reads and imports data), viewer (reads data)             |
-| Work sign-in     | Off until the company proves, with a DNS record, that it owns its email domain  |
-| Staff directory  | SCIM 2.0. Groups "Mizan Admins" and "Mizan Analysts" set the role               |
-| Leaked passwords | Refused, using Have I Been Pwned                                                |
+| Feature         | How it works                                                                    |
+| --------------- | ------------------------------------------------------------------------------- |
+| Sign in         | Password, a code by email, or a work account (OpenID Connect)                   |
+| Two-factor      | Authenticator app and backup codes. Email codes and work accounts can't skip it |
+| Company roles   | Owner, admin, analyst (reads and imports data), viewer (reads data)             |
+| Work sign-in    | Off until the company proves, with a DNS record, that it owns its email domain  |
+| Staff directory | SCIM 2.0. Groups "Mizan Admins" and "Mizan Analysts" set the role               |
+| Passwords       | Must meet the four rules shown while typing. Leaked ones are refused            |
 
 A company's login server and directory can only touch accounts on the domain that company owns.
 
@@ -70,7 +70,7 @@ a Neon Postgres database. The API's build updates the database first.
 | API     | `WEB_URL`            | The web app's public address                                  |
 | API     | `BETTER_AUTH_SECRET` | Random, at least 32 characters. Signs sessions                |
 | Both    | `PROXY_SECRET`       | Random, at least 32 characters. The same in both              |
-| API     | `SMTP_URL`           | `smtps://user:password@host`. No email is sent without it     |
+| API     | `SMTP_URL`           | With Resend, `smtps://resend:<API key>@smtp.resend.com:465`   |
 | API     | `EMAIL_FROM`         | `Mizan <address>`, an address the provider lets you send from |
 | Web     | `API_URL`            | The API's address                                             |
 
