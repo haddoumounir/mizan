@@ -7,7 +7,7 @@ and which decision is worth the most.
 > import their sales and see profit, margin and best sellers. Explaining why profit changed comes
 > next.
 
-Live: <https://mizan-web-one.vercel.app>
+Live: <https://mizan-web-one.vercel.app>, with site admin at <https://mizan-admin-six.vercel.app>
 
 ## Quickstart
 
@@ -104,7 +104,7 @@ a Neon Postgres database. The API's build updates the database first.
 Check the live site with:
 
 ```bash
-./scripts/smoke.sh https://mizan-web-one.vercel.app https://ADMIN_ADDRESS
+./scripts/smoke.sh https://mizan-web-one.vercel.app https://mizan-admin-six.vercel.app
 ```
 
 ## Layout
