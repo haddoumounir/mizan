@@ -80,10 +80,10 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await page.getByRole("menuitemradio", { name: /Last 30 days/ }).click();
   await expect(page).toHaveURL(/range=30d/);
 
-  // The demo's story: less profit, because of prices in France.
+  // The demo's story: more profit, because costs fell and France stopped its discounts.
   await page.getByRole("link", { name: "Profit change", exact: true }).click();
   const chart = page.getByRole("table", { name: "What changed gross profit" });
-  await expect(chart.getByRole("row", { name: /^Unit cost −/ })).toBeAttached();
+  await expect(chart.getByRole("row", { name: /^Unit cost \+/ })).toBeAttached();
   await page.getByRole("button", { name: "Country", exact: true }).click();
   const causes = page.getByRole("table", { name: "Every cause by country" });
   await causes.getByRole("link", { name: "France" }).click();
@@ -91,7 +91,7 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await expect(page.getByRole("button", { name: "Country: France" })).toBeVisible();
   await expect(page.getByRole("table", { name: "Every cause by category" })).toBeVisible();
 
-  // From "profit fell" to an approved decision, for the same part of the sales.
+  // From "profit grew" to an approved decision, for the same part of the sales.
   await page.getByRole("link", { name: "Test a change" }).click();
   await expect(page.getByRole("button", { name: "Country: France" })).toBeVisible();
   const breakEven = page.getByText(/^Profit grows unless units fall by more than \d/);

@@ -96,7 +96,7 @@ export const overview: Overview = {
     { sku: "P005", name: "Chino trousers", category: "Clothing", revenue: 34878, profit: 18719 },
     { sku: "P004", name: "Oxford shirt", category: "Clothing", revenue: 28001, profit: 15501 },
     { sku: "P003", name: "Linen shirt", category: "Clothing", revenue: 27392, profit: 15511 },
-    { sku: "P011", name: "Ceramic tagine", category: "Home", revenue: 26862, profit: 13817 },
+    { sku: "P011", name: "Ceramic teapot", category: "Home", revenue: 26862, profit: 13817 },
     { sku: "P014", name: "Cotton towels", category: "Home", revenue: 19028, profit: 10971 },
   ],
   movers: [

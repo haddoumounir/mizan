@@ -12,7 +12,7 @@ const products = [
   ["Shoes", "Sneakers", "Running shoes", 110, 52],
   ["Shoes", "Boots", "Leather boots", 160, 82],
   ["Shoes", "Boots", "Hiking boots", 135, 66],
-  ["Home", "Kitchen", "Ceramic tagine", 48, 19],
+  ["Home", "Kitchen", "Ceramic teapot", 48, 19],
   ["Home", "Kitchen", "Coffee maker", 79, 45],
   ["Home", "Textiles", "Wool blanket", 95, 42],
   ["Home", "Textiles", "Cotton towels", 32, 11],
@@ -24,8 +24,8 @@ const products = [
 
 /** Code, name, country and how busy the store is. */
 const stores = [
-  ["CAS", "Casablanca", "Morocco", 5],
-  ["RAK", "Marrakesh", "Morocco", 3],
+  ["BER", "Berlin", "Germany", 5],
+  ["MUC", "Munich", "Germany", 3],
   ["PAR", "Paris", "France", 6],
   ["LYO", "Lyon", "France", 2],
   ["MAD", "Madrid", "Spain", 4],
@@ -47,7 +47,7 @@ function randomNumbers(seed: number) {
 
 /**
  * Two years of sales ending on `lastDay`, with a story to find: in the second year more is sold,
- * but costs rose, and France gave large discounts, so profit fell.
+ * costs fell, and France stopped its large discounts, so profit grew.
  */
 export function demoSales(lastDay: Date): SalesRow[] {
   const random = randomNumbers(20_26);
@@ -60,7 +60,7 @@ export function demoSales(lastDay: Date): SalesRow[] {
     const secondYear = index >= days - 365;
     const holidays = date.getUTCMonth() >= 10 ? 1.6 : 1;
     const weekend = [0, 6].includes(date.getUTCDay()) ? 1.4 : 1;
-    const orders = Math.round((6 + random() * 5) * holidays * weekend * (secondYear ? 1.06 : 1));
+    const orders = Math.round((6 + random() * 5) * holidays * weekend * (secondYear ? 1.12 : 1));
 
     for (let number = 1; number <= orders; number++) {
       const [code, storeName, country] = pick(busyStores);
@@ -69,8 +69,8 @@ export function demoSales(lastDay: Date): SalesRow[] {
         const item = pick(products);
         const [category, subcategory, product, listPrice, cost] = item;
         const discount = random() < 0.3 ? 0.1 : 0;
-        const frenchDiscount = secondYear && country === "France" ? 0.18 : 0;
-        const returned = random() < 0.02;
+        const frenchDiscount = !secondYear && country === "France" ? 0.12 : 0;
+        const returned = random() < (secondYear ? 0.02 : 0.03);
         const isoDate = date.toISOString().slice(0, 10);
         sales.push({
           order: `D${isoDate.replaceAll("-", "")}-${number}`,
@@ -86,7 +86,7 @@ export function demoSales(lastDay: Date): SalesRow[] {
           quantity: String((1 + Math.floor(random() * 2)) * (returned ? -1 : 1)),
           listPrice: listPrice.toFixed(2),
           price: (listPrice * (1 - discount - frenchDiscount)).toFixed(2),
-          cost: (cost * (secondYear ? 1.12 : 1)).toFixed(2),
+          cost: (cost * (secondYear ? 1.06 : 1.12)).toFixed(2),
         });
       }
     }

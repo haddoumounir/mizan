@@ -142,10 +142,14 @@ test("demo data adds up in every period, and can be removed", async () => {
     expect(sizes).toHaveLength(10);
     expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
   }
-  // The story the demo tells: more was sold, for less profit.
-  const { current, previous } = await overview(owner);
+  // The story the demo tells: more was sold, for more profit, in every country.
+  const { current, previous, countries } = await overview(owner);
   expect(current.units).toBeGreaterThan(previous.units);
-  expect(current.profit).toBeLessThan(previous.profit);
+  expect(current.profit).toBeGreaterThan(previous.profit);
+  expect(countries).toHaveLength(5);
+  for (const country of countries) {
+    expect(country.current, country.name).toBeGreaterThan(country.previous);
+  }
 
   expect((await owner.delete("/sales")).status).toBe(204);
   expect(await overview(owner)).toBeNull();
@@ -165,7 +169,7 @@ test("the breakdown explains the change that the overview shows, however it is s
   const views: Record<string, string>[] = [
     {},
     { country: "France" },
-    { category: "Shoes", store: "CAS" },
+    { category: "Shoes", store: "BER" },
   ];
   for (const filters of views) {
     for (const range of ["30d", "12m"]) {
@@ -186,13 +190,13 @@ test("the breakdown explains the change that the overview shows, however it is s
     }
   }
 
-  // The story the demo tells: costs rose everywhere, and prices fell because of France.
+  // The story the demo tells: costs fell everywhere, and prices rose because of France.
   const { parts, groups, to, from } = await profitChange(owner, { by: "country" });
   expect(from < to).toBe(true);
-  expect(parts.cost).toBeLessThan(0);
+  expect(parts.cost).toBeGreaterThan(0);
   expect(parts.volume).toBeGreaterThan(0);
   const france = groups.find(({ key }: { key: string }) => key === "France");
-  expect(france.parts.price).toBeLessThan(0.8 * parts.price);
+  expect(france.parts.price).toBeGreaterThan(0.8 * parts.price);
 });
 
 test("discounts and returned goods are counted once, from the rows themselves", async () => {
