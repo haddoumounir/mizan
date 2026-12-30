@@ -16,7 +16,7 @@ const questions = [
   {
     question: "What do I need to start?",
     answer:
-      "Nothing, for the demo: it opens with two years of made-up sales. For your own company, a CSV file with one row per order line, up to 100,000 rows.",
+      "Nothing, to try it: Mizan opens with two years of made-up sales. For your own company, a CSV file with one row per order line, up to 100,000 rows.",
   },
   {
     question: "How does it know why profit changed?",
@@ -101,7 +101,7 @@ export function Questions({ signedIn }: { signedIn: boolean }) {
           </Reveal>
           <Reveal>
             <h2 className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em] text-black/60 sm:text-[32px]">
-              <span className="text-black">Good questions first.</span> The demo answers the rest
+              <span className="text-black">Good questions first.</span> Trying it answers the rest
               faster than we can.
             </h2>
           </Reveal>

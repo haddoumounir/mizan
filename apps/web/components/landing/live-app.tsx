@@ -179,7 +179,7 @@ export function LiveApp() {
   return (
     <section
       ref={box}
-      aria-label="Mizan, with a demo shop"
+      aria-label="Mizan, with an example shop"
       className="dark overflow-hidden rounded-card bg-background text-foreground shadow-2xl ring-1 shadow-black/30 ring-black/10"
     >
       <div className="grid h-11 grid-cols-[1fr_auto_1fr] items-center border-b bg-sidebar px-4">
@@ -208,17 +208,8 @@ export function LiveApp() {
           if (!currentTarget.contains(relatedTarget)) setInUse(false);
         }}
       >
-        <div className="flex shrink-0 flex-col gap-4 bg-sidebar p-2 text-sidebar-foreground max-sm:border-b sm:w-14 sm:border-e xl:w-52">
-          <div className="flex items-center gap-2 px-1 pt-1 max-xl:hidden">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">
-              D
-            </span>
-            <span className="flex flex-col text-sm leading-tight">
-              <span className="font-medium">Demo Shop</span>
-              <span className="text-xs text-muted-foreground">Last 12 months</span>
-            </span>
-          </div>
-          <nav aria-label="Pages of the demo" className="flex gap-1 sm:flex-col">
+        <div className="shrink-0 bg-sidebar p-2 text-sidebar-foreground max-sm:border-b sm:w-14 sm:border-e xl:w-52">
+          <nav aria-label="Pages of the example" className="flex gap-1 sm:flex-col">
             {pageNames.map((name) => {
               const isOpen = name === view.page;
               return (

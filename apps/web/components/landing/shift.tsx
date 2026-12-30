@@ -68,7 +68,7 @@ export function Shift() {
         <Reveal className="flex w-full flex-col gap-4 rounded-card bg-[radial-gradient(120%_90%_at_15%_0%,#a7f3d0,transparent_60%),radial-gradient(90%_90%_at_100%_100%,#f59e0b,transparent_65%),linear-gradient(#34d399,#065f46)] p-3 sm:p-8 lg:gap-8 lg:p-14">
           <Live className="rounded-card bg-background/90 p-3 shadow-2xl shadow-black/40 sm:p-4">
             <div className="flex items-center justify-between gap-4 px-2 text-sm font-medium">
-              <p>Demo shop</p>
+              <p>Example shop</p>
               <p className="text-muted-foreground">Last 12 months</p>
             </div>
             <LiveOverview />

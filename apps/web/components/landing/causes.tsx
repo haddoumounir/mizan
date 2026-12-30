@@ -93,7 +93,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
             <p className="max-w-[299px] leading-[1.25] font-medium tracking-[-0.02em]">
               {signedIn
                 ? "Your own numbers answer them too."
-                : "No setup. The demo opens with a shop that is already losing money."}
+                : "No setup. Mizan opens with a shop that is already losing money."}
             </p>
             <StartButton signedIn={signedIn} />
           </div>

@@ -26,14 +26,18 @@ export function TryDemoButton({ className }: { className?: string }) {
             const { error } = await authClient.signIn.anonymous();
             // The limit is per hour, not per minute like the one for signing in.
             return error?.status === 429
-              ? { error: { message: "You opened several demos already. Try again in an hour." } }
+              ? {
+                  error: {
+                    message: "You tried Mizan several times already. Try again in an hour.",
+                  },
+                }
               : { error };
           },
           () => router.push("/overview"),
         )
       }
     >
-      {pending ? "Preparing your demo…" : "Try the demo"}
+      {pending ? "Opening Mizan…" : "Try Mizan"}
     </SubmitButton>
   );
 }
