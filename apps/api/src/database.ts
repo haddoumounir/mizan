@@ -1,12 +1,12 @@
 import { Logger, type OnApplicationShutdown } from "@nestjs/common";
 import { attachDatabasePool } from "@vercel/functions";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
 export class Database implements OnApplicationShutdown {
   private readonly logger = new Logger(Database.name);
   private readonly pool: Pool;
-  readonly db;
+  readonly db: NodePgDatabase;
 
   constructor(connectionString: string) {
     this.pool = new Pool({ connectionString, connectionTimeoutMillis: 3000 });

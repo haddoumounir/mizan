@@ -94,7 +94,7 @@ export async function startApp({
     async signedIn(fields: Record<string, unknown> = {}) {
       count += 1;
       const user = await test.saveUser(
-        test.createUser({ email: `person${count}-${Date.now()}@example.com`, ...fields }),
+        test.createUser({ email: `person${count}-${crypto.randomUUID()}@example.com`, ...fields }),
       );
       const cookies = await test.getCookies({ userId: user.id });
       return { user, ...browser(new Map(cookies.map(({ name, value }) => [name, value]))) };

@@ -2,10 +2,14 @@ import type { IncomingMessage } from "node:http";
 import { Module } from "@nestjs/common";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
 import type { Auth } from "./auth.js";
+import { CompanyData } from "./company-data.js";
 import { AUTH, DatabaseModule } from "./database.module.js";
 import { DirectoryController } from "./directory.controller.js";
 import { env } from "./env.js";
 import { HealthController } from "./health.controller.js";
+import { Overviews } from "./overview.js";
+import { SalesController } from "./sales.controller.js";
+import { SalesImports } from "./sales-imports.js";
 
 /**
  * Sign-in attempts are limited per visitor. This API is reachable without the web app, so anyone
@@ -21,9 +25,15 @@ function trustVisitorIp(request: IncomingMessage, _response: unknown, next: () =
     DatabaseModule,
     AuthModule.forRootAsync({
       inject: [AUTH],
-      useFactory: (auth: Auth) => ({ auth, middleware: trustVisitorIp }),
+      useFactory: (auth: Auth) => ({
+        auth,
+        middleware: trustVisitorIp,
+        // Enough for one part of a sales file. Vercel itself stops at 4.5 MB.
+        bodyParser: { json: { limit: "4mb" } },
+      }),
     }),
   ],
-  controllers: [HealthController, DirectoryController],
+  controllers: [HealthController, DirectoryController, SalesController],
+  providers: [CompanyData, SalesImports, Overviews],
 })
 export class AppModule {}

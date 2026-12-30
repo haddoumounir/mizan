@@ -1,0 +1,172 @@
+import { sql } from "drizzle-orm";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { CompanyData } from "./company-data.js";
+import { Database } from "./database.js";
+import { env } from "./env.js";
+import { type App, createCompany, startApp } from "./testing/app.js";
+
+const companyTables = ["import_error", "import_row", "product", "sale", "sales_import", "store"];
+const format = { date: "YYYY-MM-DD", decimal: "." };
+const row = {
+  order: "1",
+  date: "2026-01-31",
+  sku: "SECRET",
+  store: "S1",
+  quantity: "1",
+  price: "10",
+  cost: "4",
+};
+
+type Person = Awaited<ReturnType<App["signedIn"]>>;
+let app: App;
+let database: Database;
+let companyData: CompanyData;
+let victim: Person & { company: string; importId: string; openImport: string };
+let attacker: Person & { company: string };
+
+beforeAll(async () => {
+  app = await startApp();
+  database = new Database(env.DATABASE_URL);
+  companyData = new CompanyData(database);
+
+  const owner = await app.signedIn();
+  const { id } = await createCompany(owner, "Victim");
+  const start = async (rows: object[]) => {
+    const { body } = await owner.post("/imports", { fileName: "secret.csv", format });
+    await owner.post(`/imports/${body.id}/rows`, { firstRow: 1, rows });
+    return body.id as string;
+  };
+  const importId = await start([row, { ...row, order: "2", quantity: "?" }]);
+  await owner.post(`/imports/${importId}/publish`);
+  // Left open, so that every company table holds a row of the victim.
+  const openImport = await start([{ ...row, order: "3" }]);
+  victim = { ...owner, company: id, importId, openImport };
+
+  const other = await app.signedIn();
+  attacker = { ...other, company: (await createCompany(other, "Attacker")).id };
+});
+afterAll(async () => {
+  await app.close();
+  await database.onApplicationShutdown();
+});
+
+/** Read by the server's own user, which sees everything. */
+async function count(table: string, organizationId: string) {
+  const { rows } = await database.db.execute<{ count: number }>(
+    sql`select count(*)::int as count from ${sql.identifier(table)} where organization_id = ${organizationId}`,
+  );
+  return rows[0]?.count;
+}
+
+test("every table with company data is locked by Postgres", async () => {
+  const { rows } = await database.db.execute(sql`
+    select c.relname as name from pg_class c
+    where c.relkind = 'r' and c.relrowsecurity and c.relforcerowsecurity
+      and exists (select from pg_policy p where p.polrelid = c.oid)
+    order by 1`);
+  expect(rows.map(({ name }) => name)).toEqual(companyTables);
+
+  // The restricted role can reach these tables and nothing else, such as accounts or sessions.
+  const reachable = await database.db.execute(sql`
+    select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where c.relkind in ('r', 'v', 'm', 'p') and n.nspname not in ('pg_catalog', 'information_schema')
+      and has_table_privilege('mizan_company', c.oid, 'select, insert, update, delete, truncate')
+    order by 1`);
+  expect(reachable.rows.map(({ name }) => name)).toEqual(companyTables);
+
+  const role = await database.db.execute(
+    sql`select rolsuper, rolbypassrls, rolcanlogin from pg_roles where rolname = 'mizan_company'`,
+  );
+  expect(role.rows).toEqual([{ rolsuper: false, rolbypassrls: false, rolcanlogin: false }]);
+});
+
+test.each(companyTables)("%s: another company cannot read, change or add rows", async (table) => {
+  const name = sql.identifier(table);
+  const before = await count(table, victim.company);
+  expect(before).toBeGreaterThan(0);
+
+  // Queries without any filter, as if a developer forgot it.
+  const seen = await companyData.run(attacker.company, async (tx) => {
+    const { rows } = await tx.execute(sql`select * from ${name}`);
+    await tx.execute(sql`delete from ${name}`);
+    return rows;
+  });
+  expect(seen).toEqual([]);
+  expect(await count(table, victim.company)).toBe(before);
+
+  // Writing into, or moving a row to, the victim's company.
+  const planted = companyData.run(attacker.company, (tx) =>
+    tx.execute(sql`
+      insert into ${name} select (jsonb_populate_record(null::${name},
+        ${JSON.stringify({
+          organization_id: victim.company,
+          order_number: "9",
+          line: "9",
+          date: "2026-01-01",
+          sku: "SECRET",
+          code: "S9",
+          store_code: "S1",
+          quantity: 1,
+          price: 1,
+          cost: 1,
+          id: crypto.randomUUID(),
+          import_id: victim.openImport,
+          row: 99,
+          problem: "planted",
+          data: {},
+          file_name: "planted.csv",
+          format,
+          created_at: "2026-01-01",
+          added: 0,
+          updated: 0,
+          unchanged: 0,
+          rejected: 0,
+        })}::jsonb)).*`),
+  );
+  await expect(planted).rejects.toMatchObject({
+    cause: { message: expect.stringContaining("row-level security") },
+  });
+});
+
+test("a row cannot refer to another company's product or store", async () => {
+  const insert = companyData.run(attacker.company, (tx) =>
+    tx.execute(sql`
+      insert into sale (organization_id, order_number, line, date, sku, store_code, quantity, price, cost)
+      values (${attacker.company}, '1', '1', '2026-01-01', 'SECRET', 'S1', 1, 1, 1)`),
+  );
+  await expect(insert).rejects.toMatchObject({ cause: { code: "23503" } });
+});
+
+test("company requests cannot read accounts, and see nothing without a company", async () => {
+  const accounts = companyData.run(attacker.company, (tx) =>
+    tx.execute(sql`select * from session`),
+  );
+  await expect(accounts).rejects.toMatchObject({ cause: { code: "42501" } });
+  const nobody = await companyData.run("", (tx) => tx.execute(sql`select * from sale`));
+  expect(nobody.rows).toEqual([]);
+});
+
+test("the restriction ends with the transaction, and does not leak to the next request", async () => {
+  await companyData.run(victim.company, async () => {});
+  const { rows } = await database.db.execute(
+    sql`select current_user as name, current_setting('app.organization_id', true) as company`,
+  );
+  expect(rows[0]?.name).not.toBe("mizan_company");
+  expect(rows[0]?.company || null).toBeNull();
+});
+
+test("the API refuses another company's import", async () => {
+  const { importId, openImport } = victim;
+  expect((await attacker.get(`/imports/${importId}/rejected`)).body).toEqual([]);
+  expect((await attacker.get("/imports")).body).toEqual([]);
+  expect((await attacker.post(`/imports/${openImport}/publish`)).status).toBe(404);
+  const part = { firstRow: 1, rows: [row] };
+  expect((await attacker.post(`/imports/${openImport}/rows`, part)).status).toBe(404);
+
+  // Opening the company by its id does not work either.
+  await attacker.post("/auth/organization/set-active", { organizationId: victim.company });
+  expect((await attacker.get("/overview")).body.overview?.current.units).not.toBe(1);
+
+  await attacker.delete("/sales");
+  expect(await count("sale", victim.company)).toBe(1);
+});
