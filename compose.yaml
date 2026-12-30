@@ -1,4 +1,4 @@
-# Local development only: the database password is not a secret.
+# Local development only: none of these values are secrets.
 name: mizan
 
 services:
@@ -17,13 +17,33 @@ services:
       timeout: 3s
       retries: 60
 
-  api:
-    build: { context: ., dockerfile: deploy/api.Dockerfile }
-    init: true
+  # An inbox for every email sent locally: http://localhost:8025
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:${MIZAN_SMTP_PORT:-1025}:1025", "127.0.0.1:${MIZAN_INBOX_PORT:-8025}:8025"]
+
+  migrate:
+    image: mizan-api
+    build: &api { context: ., dockerfile: deploy/api.Dockerfile }
+    command: node apps/api/dist/migrate.js
     environment:
       DATABASE_URL: postgres://mizan:mizan@postgres:5432/mizan
     depends_on:
       postgres: { condition: service_healthy }
+
+  api:
+    image: mizan-api
+    build: *api
+    init: true
+    environment:
+      DATABASE_URL: postgres://mizan:mizan@postgres:5432/mizan
+      WEB_URL: http://localhost:${MIZAN_WEB_PORT:-3100}
+      BETTER_AUTH_SECRET: local-development-only-not-a-secret
+      PROXY_SECRET: local-development-only-not-a-secret
+      SMTP_URL: smtp://mail:1025
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mail: { condition: service_started }
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/health"]
       interval: 1s
@@ -35,6 +55,7 @@ services:
     init: true
     environment:
       API_URL: http://api:4100
+      PROXY_SECRET: local-development-only-not-a-secret
     ports: ["127.0.0.1:${MIZAN_WEB_PORT:-3100}:3000"]
     depends_on:
       api: { condition: service_healthy }

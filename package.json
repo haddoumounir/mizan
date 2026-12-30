@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "docker compose up --detach --wait postgres && turbo dev",
+    "dev": "docker compose up --detach --wait postgres mail && turbo dev",
     "build": "turbo build",
     "lint": "biome ci .",
     "format": "biome check --write .",
@@ -11,7 +11,8 @@
     "test": "docker compose up --detach --wait postgres && turbo test",
     "up": "docker compose up --build --detach --wait",
     "down": "docker compose down",
-    "smoke": "./scripts/smoke.sh"
+    "smoke": "./scripts/smoke.sh",
+    "e2e": "pnpm --filter web e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

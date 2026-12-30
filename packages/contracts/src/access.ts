@@ -19,3 +19,4 @@ export const roles = {
   // Shown as "Viewer". SSO can only assign "member" or "admin", so the name stays.
   member: ac.newRole({ ...memberAc.statements, data: ["read"] }),
 };
+export type CompanyRole = keyof typeof roles;

@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Local defaults, no secrets
 !.env.development
+
+# playwright
+test-results/

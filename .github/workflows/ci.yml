@@ -34,7 +34,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
       - run: docker compose up --build --detach --wait
       - run: ./scripts/smoke.sh
+      - run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
+      - run: pnpm e2e
       - if: failure()
         run: docker compose logs

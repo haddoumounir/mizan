@@ -21,6 +21,7 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm install --store-dir /var/cache/pnpm --frozen-lockfile --prod --filter api...
 COPY --from=build /src/packages/contracts/dist packages/contracts/dist
 COPY --from=build /src/apps/api/dist apps/api/dist
+COPY apps/api/drizzle apps/api/drizzle
 
 FROM node:24-alpine
 WORKDIR /app

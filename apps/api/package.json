@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "drizzle"
   ],
   "scripts": {
-    "dev": "nest start --watch --env-file .env.development",
+    "dev": "pnpm build && node --env-file=.env.development dist/migrate.js && nest start --watch --env-file .env.development",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "auth:schema": "node --env-file=.env.development node_modules/auth/dist/index.mjs generate --config auth.config.ts --output src/schema.ts --yes && biome check --write src/schema.ts"
   },
   "devDependencies": {
     "@better-auth/utils": "^0.5.3",
