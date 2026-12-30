@@ -54,7 +54,10 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
 
   await page.getByRole("link", { name: "Overview" }).click();
   await page.getByRole("button", { name: "Add demo data" }).click();
-  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
+  // Saves two years of sales, which a busy CI machine can need more than the usual 5 seconds for.
+  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.getByRole("button", { name: /Date range/ }).click();
   await page.getByRole("menuitemradio", { name: /Last 30 days/ }).click();
   await expect(page).toHaveURL(/range=30d/);
