@@ -110,14 +110,11 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await page.getByLabel("Recommendation").fill("Raise prices in France, and look again in March.");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: "Send for approval" }).click();
-  const stage = page
-    .getByRole("list", { name: "Stages of this decision" })
-    .locator("[aria-current]");
-  await expect(stage).toContainText("Waiting for approval");
+  await expect(page.getByText("Step 2 of 3: Waiting for approval")).toBeVisible();
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Sana Sales approved it")).toBeVisible();
   await expect(page.getByLabel("Recommendation")).toBeHidden();
-  await expect(stage).toHaveCount(0);
+  await expect(page.getByText("Step 3 of 3: Approved")).toBeVisible();
 
   const printed = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PDF" }).click();
