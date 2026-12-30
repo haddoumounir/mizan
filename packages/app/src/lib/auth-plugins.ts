@@ -2,6 +2,7 @@ import { ssoClient } from "@better-auth/sso/client";
 import { roles } from "@workspace/contracts";
 import {
   adminClient,
+  anonymousClient,
   emailOTPClient,
   organizationClient,
   twoFactorClient,
@@ -13,5 +14,6 @@ export const plugins = [
   emailOTPClient(),
   twoFactorClient(),
   adminClient(),
+  anonymousClient(),
   ssoClient({ domainVerification: { enabled: true } }),
 ];

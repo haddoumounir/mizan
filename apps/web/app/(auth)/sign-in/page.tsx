@@ -1,5 +1,5 @@
 import { SignInForm } from "@workspace/app/components/sign-in-form";
-import { getSession } from "@workspace/app/lib/session";
+import { hasAccount } from "@workspace/app/lib/session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { destination } from "@/lib/destination";
@@ -17,7 +17,7 @@ const workErrors: Record<string, string> = {
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const { next, error } = await searchParams;
   const goTo = destination(next);
-  if (await getSession()) redirect(goTo);
+  if (await hasAccount()) redirect(goTo);
   const problem =
     typeof error === "string"
       ? (workErrors[error] ?? "Your work account could not sign in. Try again.")

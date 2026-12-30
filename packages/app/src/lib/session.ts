@@ -46,6 +46,12 @@ export async function read<T extends z.ZodType>(path: string, schema: T): Promis
 
 export const getSession = cache(() => ask((fetchOptions) => client.getSession({ fetchOptions })));
 
+/** Whether this visitor signed in with an account. Someone trying the demo did not. */
+export async function hasAccount() {
+  const session = await getSession();
+  return Boolean(session && !session.user.isAnonymous);
+}
+
 export async function requireSession() {
   return (await getSession()) ?? redirect("/sign-in");
 }

@@ -22,6 +22,9 @@ export const listAccounts = (search: string, page: number) =>
         ...(search ? { searchValue: search, searchField: "email" as const } : {}),
         limit: sitePageSize,
         offset: (page - 1) * sitePageSize,
+        // Visitors trying the demo have no account.
+        filterField: "isAnonymous",
+        filterValue: false,
         sortBy: "createdAt",
         sortDirection: "desc",
       },

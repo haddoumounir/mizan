@@ -11,6 +11,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { AppShell } from "@workspace/app/components/app-shell";
 import { requireSession } from "@workspace/app/lib/session";
 import { CompanySwitcher } from "@/components/company-switcher";
+import { DemoNotice } from "@/components/demo-notice";
 import { listCompanies } from "@/lib/session";
 
 const items = [
@@ -28,6 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const companies = all.map(({ id, name }) => ({ id, name }));
   return (
     <AppShell
+      notice={user.isAnonymous && <DemoNotice />}
       header={
         <CompanySwitcher
           companies={companies}
@@ -36,8 +38,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }
       items={items}
       name={user.name}
-      email={user.email}
-      accountHref="/account"
+      email={user.isAnonymous ? "No account" : user.email}
+      accountHref={user.isAnonymous ? undefined : "/account"}
     >
       {children}
     </AppShell>

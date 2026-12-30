@@ -11,7 +11,8 @@ export const metadata: Metadata = { title: "Invitation" };
 export default async function InvitePage({ params }: PageProps<"/invite/[id]">) {
   const { id } = await params;
   const session = await getSession();
-  if (!session) redirect(`/sign-in?next=/invite/${encodeURIComponent(id)}`);
+  if (!session || session.user.isAnonymous)
+    redirect(`/sign-in?next=/invite/${encodeURIComponent(id)}`);
   const invitation = await getInvitation(id);
 
   return (

@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { listCompanies } from "@/lib/session";
 import { CompanyList } from "./company-list";
 import { CreateCompanyForm } from "./create-company-form";
@@ -15,7 +16,9 @@ import { CreateCompanyForm } from "./create-company-form";
 export const metadata: Metadata = { title: "Companies" };
 
 export default async function CompaniesPage() {
-  const [{ session }, companies] = await Promise.all([requireSession(), listCompanies()]);
+  const [{ session, user }, companies] = await Promise.all([requireSession(), listCompanies()]);
+  // A company of your own needs an account, which someone trying the demo does not have.
+  if (user.isAnonymous) redirect("/sign-up");
   return (
     <>
       <PageHeader

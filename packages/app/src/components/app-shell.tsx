@@ -18,10 +18,16 @@ import { NavUser } from "./nav-user";
 export async function AppShell({
   header,
   items,
+  notice,
   children,
   ...user
 }: ComponentProps<typeof NavUser> &
-  ComponentProps<typeof NavMain> & { header: ReactNode; children: ReactNode }) {
+  ComponentProps<typeof NavMain> & {
+    header: ReactNode;
+    /** Above every page. */
+    notice?: ReactNode;
+    children: ReactNode;
+  }) {
   const open = (await cookies()).get("sidebar_state")?.value !== "false";
   return (
     <TooltipProvider>
@@ -37,6 +43,7 @@ export async function AppShell({
           <SidebarRail />
         </Sidebar>
         <SidebarInset className="min-w-0">
+          {notice}
           <header className="flex h-14 shrink-0 items-center px-4">
             <SidebarTrigger className="-ms-1" />
           </header>

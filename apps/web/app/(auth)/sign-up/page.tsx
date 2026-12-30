@@ -1,4 +1,4 @@
-import { getSession } from "@workspace/app/lib/session";
+import { hasAccount } from "@workspace/app/lib/session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { destination } from "@/lib/destination";
@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Create an account" };
 
 export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
   const goTo = destination((await searchParams).next);
-  if (await getSession()) redirect(goTo);
+  if (await hasAccount()) redirect(goTo);
   return <SignUpForm goTo={goTo} />;
 }

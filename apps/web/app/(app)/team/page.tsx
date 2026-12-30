@@ -46,7 +46,7 @@ export default async function TeamPage() {
             <TableRow key={id}>
               <TableCell>
                 <div>{user.name}</div>
-                <div className="text-muted-foreground">{user.email}</div>
+                {role !== "demo" && <div className="text-muted-foreground">{user.email}</div>}
               </TableCell>
               <TableCell>
                 {manages && id !== me.id && role !== "owner" ? (
