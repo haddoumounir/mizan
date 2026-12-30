@@ -233,7 +233,7 @@ test("OpenRouter is asked for the exact format, at a provider that does not coll
   const send = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
     Response.json({
       id: "1",
-      model: "openai/gpt-5.2",
+      model: "z-ai/glm-5.3:free",
       choices: [
         {
           index: 0,
@@ -245,7 +245,7 @@ test("OpenRouter is asked for the exact format, at a provider that does not coll
     }),
   );
   const { output } = await generateText({
-    model: openRouterModel("test-key", "openai/gpt-5.2"),
+    model: openRouterModel("test-key", "z-ai/glm-5.3:free"),
     prompt: "Hello",
     output: Output.object({ schema: z.object({ title: z.string() }) }),
   });
@@ -255,7 +255,7 @@ test("OpenRouter is asked for the exact format, at a provider that does not coll
 
   expect(String(url)).toBe("https://openrouter.ai/api/v1/chat/completions");
   expect(JSON.parse(String(request?.body))).toMatchObject({
-    model: "openai/gpt-5.2",
+    model: "z-ai/glm-5.3:free",
     provider: { data_collection: "deny", require_parameters: true },
     response_format: { type: "json_schema", json_schema: { strict: true } },
   });

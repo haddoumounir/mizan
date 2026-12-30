@@ -14,8 +14,11 @@ const Env = z.object({
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
   /** Turns on AI drafts. Without it, everything else still works. */
   OPENROUTER_API_KEY: z.string().min(1).optional(),
-  /** The model that writes them, by its name on OpenRouter. */
-  AI_MODEL: z.string().min(1).default("openai/gpt-5.2"),
+  /** The model that writes them, by its name on OpenRouter. Only free ones, so it never costs money. */
+  AI_MODEL: z
+    .string()
+    .regex(/^openrouter\/free$|:free$/, "Only free OpenRouter models are allowed")
+    .default("z-ai/glm-5.3:free"),
   EMAIL_FROM: z.string().default("Mizan <mizan@localhost>"),
 });
 

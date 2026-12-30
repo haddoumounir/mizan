@@ -163,12 +163,13 @@ a Neon Postgres database. The API's build updates the database first.
 | API        | `SMTP_URL`           | With Resend, `smtps://resend:<API key>@smtp.resend.com:465`   |
 | API        | `EMAIL_FROM`         | `Mizan <address>`, an address the provider lets you send from |
 | API        | `OPENROUTER_API_KEY` | Optional. Turns on AI drafts. See below                       |
-| API        | `AI_MODEL`           | Optional. `openai/gpt-5.2` unless set                         |
+| API        | `AI_MODEL`           | Optional. `z-ai/glm-5.3:free` unless set                      |
 | Web, admin | `API_URL`            | The API's address                                             |
 
-AI drafts run on [OpenRouter](https://openrouter.ai), which bills the key's account. `AI_MODEL` is any
-model there that supports structured outputs. Mizan only uses providers that do not collect the data,
-which rules out some free models. Give the key a spending limit.
+AI drafts run on [OpenRouter](https://openrouter.ai), and only on its free models: the API does not
+start with a paid one. `AI_MODEL` must support structured outputs. Mizan only uses providers that do
+not collect the data, which rules out most free models. OpenRouter allows 50 free requests a day for
+the whole site, or 1,000 once the account has bought 10 credits.
 
 Check the live site with:
 
