@@ -1,6 +1,15 @@
-import type { RawSalesRow, SalesFormat, SalesRow } from "@workspace/contracts";
+import type {
+  DecisionAction,
+  DecisionStatus,
+  DecisionText,
+  RawSalesRow,
+  SalesFormat,
+  SalesRow,
+  Scenario,
+} from "@workspace/contracts";
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   date,
   foreignKey,
   index,
@@ -136,6 +145,73 @@ export const importError = pgTable(
       columns: [t.organizationId, t.importId],
       foreignColumns: [salesImport.organizationId, salesImport.id],
     }).onDelete("cascade"),
+    ownCompanyOnly(),
+  ],
+);
+
+/** Never changed once saved, so a decision keeps the numbers it was made on. */
+export const scenario = pgTable(
+  "scenario",
+  {
+    organizationId: organizationId(),
+    id: uuid().notNull().defaultRandom(),
+    name: text().notNull(),
+    query: jsonb().$type<Scenario["query"]>().notNull(),
+    changes: jsonb().$type<Scenario["changes"]>().notNull(),
+    baseline: jsonb().$type<Scenario["baseline"]>().notNull(),
+    result: jsonb().$type<Scenario["result"]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.organizationId, t.id] }), ownCompanyOnly()],
+);
+
+export const decision = pgTable(
+  "decision",
+  {
+    organizationId: organizationId(),
+    id: uuid().notNull().defaultRandom(),
+    scenarioId: uuid("scenario_id").notNull(),
+    status: text().$type<DecisionStatus>().notNull().default("draft"),
+    /** Goes up with every change, so that nobody approves or overwrites a text they did not see. */
+    version: integer().notNull().default(1),
+    title: text().notNull(),
+    recommendation: text().notNull().default(""),
+    assumptions: text().notNull().default(""),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.id] }),
+    foreignKey({
+      columns: [t.organizationId, t.scenarioId],
+      foreignColumns: [scenario.organizationId, scenario.id],
+    }),
+    index("decision_organization_scenario_idx").on(t.organizationId, t.scenarioId),
+    ownCompanyOnly(),
+  ],
+);
+
+/** Who did what to a decision. Company requests can add to it, but never change or delete it. */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    organizationId: organizationId(),
+    decisionId: uuid("decision_id").notNull(),
+    id: bigint({ mode: "number" }).notNull().generatedAlwaysAsIdentity(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** The name is copied, and the account is not linked, so that both outlive the account. */
+    userId: text("user_id").notNull(),
+    userName: text("user_name").notNull(),
+    action: text().$type<DecisionAction>().notNull(),
+    comment: text(),
+    /** The whole text after it was created or edited. */
+    content: jsonb().$type<DecisionText>(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.decisionId, t.id] }),
+    foreignKey({
+      columns: [t.organizationId, t.decisionId],
+      foreignColumns: [decision.organizationId, decision.id],
+    }),
     ownCompanyOnly(),
   ],
 );

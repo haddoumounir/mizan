@@ -1,11 +1,13 @@
 import type { AddressInfo } from "node:net";
 import { Test } from "@nestjs/testing";
+import type { LanguageModel } from "ai";
 import { betterAuth } from "better-auth";
 import { testUtils } from "better-auth/plugins";
 import { AppModule } from "../app.module.js";
 import { authOptions } from "../auth.js";
 import { Database } from "../database.js";
 import { AUTH } from "../database.module.js";
+import { DRAFT_MODEL } from "../decisions.js";
 import type { Email } from "../email.js";
 import { env } from "../env.js";
 
@@ -16,9 +18,12 @@ type Reply = { status: number; headers: Headers; body: any };
 export async function startApp({
   loginServer,
   limitAttempts = false,
+  draftModel,
 }: {
   loginServer?: string;
   limitAttempts?: boolean;
+  /** Stands in for the AI. Tests never ask a real one. */
+  draftModel?: LanguageModel;
 } = {}) {
   const emails: Email[] = [];
   const database = new Database(env.DATABASE_URL);
@@ -43,6 +48,8 @@ export async function startApp({
     .useValue(database)
     .overrideProvider(AUTH)
     .useValue(auth)
+    .overrideProvider(DRAFT_MODEL)
+    .useValue(draftModel)
     .compile();
   const app = module.createNestApplication({ logger: false, bodyParser: false });
   await app.listen(0, "127.0.0.1");

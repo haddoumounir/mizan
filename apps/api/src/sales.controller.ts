@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -12,17 +11,11 @@ import {
 } from "@nestjs/common";
 import { MemberHasPermission, Session } from "@thallesp/nestjs-better-auth";
 import { ImportRows, NewImport, OverviewQuery, ProfitChangeQuery } from "@workspace/contracts";
-import type { z } from "zod";
+import { check } from "./check.js";
 import { Overviews } from "./overview.js";
 import { SalesImports } from "./sales-imports.js";
 
 type Caller = { session: { activeOrganizationId: string } };
-
-function check<T extends z.ZodType>(schema: T, value: unknown): z.infer<T> {
-  const { data, error } = schema.safeParse(value);
-  if (error) throw new BadRequestException(error.issues[0]?.message ?? "This is not valid");
-  return data;
-}
 
 /** The guard has checked that the caller still belongs to the session's company. */
 @Controller("api")

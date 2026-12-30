@@ -15,6 +15,13 @@
       "when": 1798595273746,
       "tag": "0001_company_data",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798630695281,
+      "tag": "0002_scenarios_and_decisions",
+      "breakpoints": true
     }
   ]
 }

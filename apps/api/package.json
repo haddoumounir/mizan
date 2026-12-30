@@ -37,6 +37,7 @@
     "@thallesp/nestjs-better-auth": "^2.8.1",
     "@vercel/functions": "^4.0.8",
     "@workspace/contracts": "workspace:*",
+    "ai": "7.1.22",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
     "nodemailer": "^11.4.1",

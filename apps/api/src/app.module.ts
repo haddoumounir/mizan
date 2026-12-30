@@ -4,12 +4,15 @@ import { AuthModule } from "@thallesp/nestjs-better-auth";
 import type { Auth } from "./auth.js";
 import { CompanyData } from "./company-data.js";
 import { AUTH, DatabaseModule } from "./database.module.js";
+import { DecisionsController } from "./decisions.controller.js";
+import { Decisions, DRAFT_MODEL } from "./decisions.js";
 import { DirectoryController } from "./directory.controller.js";
 import { env } from "./env.js";
 import { HealthController } from "./health.controller.js";
 import { Overviews } from "./overview.js";
 import { SalesController } from "./sales.controller.js";
 import { SalesImports } from "./sales-imports.js";
+import { Scenarios } from "./scenarios.js";
 import { SiteController } from "./site.controller.js";
 
 /**
@@ -36,7 +39,20 @@ function trustVisitorIp(request: IncomingMessage, _response: unknown, next: () =
       }),
     }),
   ],
-  controllers: [HealthController, DirectoryController, SalesController, SiteController],
-  providers: [CompanyData, SalesImports, Overviews],
+  controllers: [
+    HealthController,
+    DirectoryController,
+    SalesController,
+    DecisionsController,
+    SiteController,
+  ],
+  providers: [
+    CompanyData,
+    SalesImports,
+    Overviews,
+    Scenarios,
+    Decisions,
+    { provide: DRAFT_MODEL, useValue: env.AI_MODEL },
+  ],
 })
 export class AppModule {}

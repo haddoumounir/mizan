@@ -5,7 +5,19 @@ import { Database } from "./database.js";
 import { env } from "./env.js";
 import { type App, createCompany, startApp } from "./testing/app.js";
 
-const companyTables = ["import_error", "import_row", "product", "sale", "sales_import", "store"];
+const companyTables = [
+  "audit_log",
+  "decision",
+  "import_error",
+  "import_row",
+  "product",
+  "sale",
+  "sales_import",
+  "scenario",
+  "store",
+];
+/** Not even the company itself can delete these. */
+const keptForever = ["audit_log", "decision"];
 const format = { date: "YYYY-MM-DD", decimal: "." };
 const row = {
   order: "1",
@@ -21,7 +33,13 @@ type Person = Awaited<ReturnType<App["signedIn"]>>;
 let app: App;
 let database: Database;
 let companyData: CompanyData;
-let victim: Person & { company: string; importId: string; openImport: string };
+let victim: Person & {
+  company: string;
+  importId: string;
+  openImport: string;
+  scenario: string;
+  decision: string;
+};
 let attacker: Person & { company: string };
 
 beforeAll(async () => {
@@ -40,7 +58,17 @@ beforeAll(async () => {
   await owner.post(`/imports/${importId}/publish`);
   // Left open, so that every company table holds a row of the victim.
   const openImport = await start([{ ...row, order: "3" }]);
-  victim = { ...owner, company: id, importId, openImport };
+  const changes = { price: 3, cost: 0, discount: 0, sensitivity: 1 };
+  const scenario = await owner.post("/scenarios", { name: "Secret", query: {}, changes });
+  const decision = await owner.post("/decisions", { scenarioId: scenario.body.id });
+  victim = {
+    ...owner,
+    company: id,
+    importId,
+    openImport,
+    scenario: scenario.body.id,
+    decision: decision.body.id,
+  };
 
   const other = await app.signedIn();
   attacker = { ...other, company: (await createCompany(other, "Attacker")).id };
@@ -88,7 +116,7 @@ test.each(companyTables)("%s: another company cannot read, change or add rows", 
   // Queries without any filter, as if a developer forgot it.
   const seen = await companyData.run(attacker.company, async (tx) => {
     const { rows } = await tx.execute(sql`select * from ${name}`);
-    await tx.execute(sql`delete from ${name}`);
+    if (!keptForever.includes(table)) await tx.execute(sql`delete from ${name}`);
     return rows;
   });
   expect(seen).toEqual([]);
@@ -97,7 +125,7 @@ test.each(companyTables)("%s: another company cannot read, change or add rows", 
   // Writing into, or moving a row to, the victim's company.
   const planted = companyData.run(attacker.company, (tx) =>
     tx.execute(sql`
-      insert into ${name} select (jsonb_populate_record(null::${name},
+      insert into ${name} overriding system value select (jsonb_populate_record(null::${name},
         ${JSON.stringify({
           organization_id: victim.company,
           order_number: "9",
@@ -109,7 +137,7 @@ test.each(companyTables)("%s: another company cannot read, change or add rows", 
           quantity: 1,
           price: 1,
           cost: 1,
-          id: crypto.randomUUID(),
+          id: table === "audit_log" ? 99 : crypto.randomUUID(),
           import_id: victim.openImport,
           row: 99,
           problem: "planted",
@@ -121,11 +149,41 @@ test.each(companyTables)("%s: another company cannot read, change or add rows", 
           updated: 0,
           unchanged: 0,
           rejected: 0,
+          name: "Planted",
+          query: {},
+          changes: {},
+          baseline: {},
+          result: {},
+          scenario_id: victim.scenario,
+          decision_id: victim.decision,
+          status: "approved",
+          version: 1,
+          title: "Planted",
+          recommendation: "",
+          assumptions: "",
+          updated_at: "2026-01-01",
+          at: "2026-01-01",
+          user_id: "nobody",
+          user_name: "Nobody",
+          action: "approved",
         })}::jsonb)).*`),
   );
   await expect(planted).rejects.toMatchObject({
     cause: { message: expect.stringContaining("row-level security") },
   });
+});
+
+test("the history only grows, and a saved scenario never changes", async () => {
+  for (const change of [
+    sql`update audit_log set user_name = 'Someone else'`,
+    sql`delete from audit_log`,
+    sql`delete from decision`,
+    sql`update scenario set result = '{}'`,
+  ]) {
+    await expect(companyData.run(victim.company, (tx) => tx.execute(change))).rejects.toMatchObject(
+      { cause: { code: "42501" } },
+    );
+  }
 });
 
 test("a row cannot refer to another company's product or store", async () => {
@@ -166,6 +224,16 @@ test("the API refuses another company's import", async () => {
   const choices = (await attacker.get("/filter-choices")).body;
   expect(choices).toEqual({ countries: [], stores: [], categories: [] });
   expect((await attacker.get("/profit-change")).body.profitChange).toBeNull();
+
+  const { scenario, decision } = victim;
+  expect((await attacker.get("/scenarios")).body).toEqual([]);
+  expect((await attacker.get("/decisions")).body).toEqual([]);
+  expect((await attacker.get(`/decisions/${decision}`)).status).toBe(404);
+  expect((await attacker.post("/decisions", { scenarioId: scenario })).status).toBe(404);
+  const text = { version: 1, title: "Mine", recommendation: "Mine", assumptions: "" };
+  expect((await attacker.post(`/decisions/${decision}/text`, text)).status).toBe(404);
+  await attacker.delete(`/scenarios/${scenario}`);
+  expect(await count("scenario", victim.company)).toBe(1);
 
   // Opening the company by its id does not work either.
   await attacker.post("/auth/organization/set-active", { organizationId: victim.company });
