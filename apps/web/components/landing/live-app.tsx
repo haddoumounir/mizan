@@ -11,12 +11,13 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { DecisionStatus } from "@workspace/contracts";
 import { Button } from "@workspace/ui/components/button";
+import { useHydratedReducedMotion } from "@workspace/ui/components/charts/use-hydrated-reduced-motion";
 import { RecordSection } from "@workspace/ui/components/dashboardblocks/record-detail";
 import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
 import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoneyCompact } from "@workspace/ui/lib/money";
 import { cn } from "@workspace/ui/lib/utils";
-import { m, useInView, useReducedMotion } from "motion/react";
+import { m, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { DecisionHistory } from "@/app/(app)/decisions/[id]/decision-history";
 import { DecisionStages } from "@/app/(app)/decisions/[id]/decision-stages";
@@ -167,7 +168,7 @@ export function LiveApp() {
   const [inUse, setInUse] = useState(false);
   const box = useRef<HTMLElement>(null);
   const isSeen = useInView(box, { amount: 0.3 });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useHydratedReducedMotion();
   const plays = wanted ?? !reducedMotion;
 
   useEffect(() => {
