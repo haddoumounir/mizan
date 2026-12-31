@@ -3,6 +3,12 @@
 A profit decision platform for retailers: see why profit changed, what is likely to happen next,
 and which decision is worth the most.
 
+Live: <https://mizan-web-one.vercel.app>, with site admin at <https://mizan-admin-six.vercel.app>
+
+![A tour in 40 seconds: why profit changed, the forecast, a new price, its approval, and whether it worked](docs/images/tour.webp)
+
+_Alder & Pine, the company in these pictures, is made up, and so are its people and its 46,094 sales._
+
 > **Status: all planned parts are built.** Read the [case study](docs/case-study.md) for one question
 > answered from start to end, or the [decision records](docs/decisions) for why it is built this way.
 
@@ -18,9 +24,7 @@ and which decision is worth the most.
 
 In English and French.
 
-![Profit change: what moved profit, as a flow from before to now](docs/images/profit.png)
-
-Live: <https://mizan-web-one.vercel.app>, with site admin at <https://mizan-admin-six.vercel.app>
+![Overview: gross profit, the numbers behind it, and where it changed](docs/images/overview.png)
 
 ## Built with
 
@@ -169,6 +173,8 @@ Revenue, gross profit and units are defined once, in `apps/api/src/metrics.ts`, 
 those definitions. Gross profit is what customers paid, minus what the goods cost, with returns taken
 off.
 
+![Profit change: what moved profit, as a flow from before to now](docs/images/profit.png)
+
 The profit page compares a period with the same number of days before it, and splits the change into
 causes that always add up to it:
 
@@ -207,7 +213,7 @@ The service tries five simple methods on past weeks, picks the best one, and say
 way of working was on later weeks it had not seen. It shows the simplest guess, "the same weeks last
 year", next to it. The band aims to hold 8 of 10 weeks, and the page says how many it really held. On 30 December
 2026 that was only 42% in the demo shop, because a year of steady growth had just stopped, and the page
-says so.
+says so. For the company in the picture it held 94.5%.
 [More](docs/decisions/07-a-forecast-shows-how-wrong-it-was.md).
 
 ![Forecast: the next 13 weeks, with a band and how far to trust it](docs/images/forecast.png)
@@ -249,6 +255,8 @@ or the history, and to delete a decision.
 expected with what the sales say happened. "Without the change" is an estimate: the same days last
 year, with the growth, prices and costs of the 13 weeks before the change. The page says that it is a
 sign and not proof. [Why it works this way](docs/decisions/09-a-change-is-compared-with-the-same-season.md).
+
+![A decision: approved, and next to what was expected, what happened](docs/images/decision.png)
 
 **AI drafts are optional.** With an OpenRouter key, a button writes a first draft with the
 Vercel AI SDK. The AI gets the numbers on the page and nothing else. Its text is thrown away when it
