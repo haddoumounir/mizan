@@ -1,3 +1,6 @@
+import { currentLocale, t, tl } from "@workspace/ui/lib/language";
+import { inLocale } from "./chart-formatters";
+
 export type ChartRow = Record<string, unknown>;
 
 export interface ChartTableColumn {
@@ -53,15 +56,14 @@ interface SeriesInput extends ChartText {
 }
 
 export const NO_DATA = "No data";
-export const countFmt = new Intl.NumberFormat("en-US");
-export const percentFmt = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 1,
-  style: "percent",
-});
+export const countFmt = inLocale<number>((locale) => new Intl.NumberFormat(locale));
+export const percentFmt = inLocale<number>(
+  (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1, style: "percent" })
+);
 
 /** "1 slice", "2 slices". */
 export function plural(count: number, one: string, many = `${one}s`) {
-  return `${countFmt.format(count)} ${count === 1 ? one : many}`;
+  return `${countFmt.format(count)} ${tl(count === 1 ? one : many)}`;
 }
 
 /** `mobileUsers` and `mobile_users` both become "Mobile users". */
@@ -71,7 +73,7 @@ export function humanizeKey(key: string) {
     .replace(/[_-]+/g, " ")
     .trim()
     .toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return tl(words.charAt(0).toUpperCase() + words.slice(1));
 }
 
 /** Table columns for a chart's plotted series. */
@@ -110,7 +112,7 @@ function rowFormatter(
     first !== null &&
     second !== null &&
     Math.abs(second.getTime() - first.getTime()) < DAY_MS * 0.9;
-  const format = new Intl.DateTimeFormat("en-US", {
+  const format = new Intl.DateTimeFormat(currentLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -182,7 +184,7 @@ export function sampleIndices(
 }
 
 export function listOf(items: string[]) {
-  return new Intl.ListFormat("en-US", { type: "conjunction" }).format(items);
+  return new Intl.ListFormat(currentLocale(), { type: "conjunction" }).format(items);
 }
 
 /** The biggest item by `size`, or `undefined` in an empty list. */
@@ -198,7 +200,7 @@ export function most<T>(items: readonly T[], size: (item: T) => number) {
 
 /** A share as a percentage, or "No data" when there is nothing to divide by. */
 export function percent(part: number, whole: number) {
-  return whole === 0 ? NO_DATA : percentFmt.format(part / whole);
+  return whole === 0 ? t(NO_DATA) : percentFmt.format(part / whole);
 }
 
 /** Series past this many are counted in the title, not listed. */
@@ -217,7 +219,7 @@ export function describeSeries(input: SeriesInput): ChartDescription {
   const rowName = (index: number) => formatRow(data[index]?.[rowKey]);
   const cell = (index: number, key: string) => {
     const value = numberAt(data[index], key);
-    return value === null ? NO_DATA : formatValue(value);
+    return value === null ? t(NO_DATA) : formatValue(value);
   };
 
   const indices = sampleIndices(
@@ -227,13 +229,19 @@ export function describeSeries(input: SeriesInput): ChartDescription {
   );
   const title =
     columns.length > 0 && columns.length <= MAX_TITLE_SERIES
-      ? `${kind} of ${listOf(columns.map((column) => column.label))}`
-      : `${kind} of ${plural(columns.length, "series", "series")}`;
+      ? t("{kind} of {what}", { kind, what: listOf(columns.map((column) => column.label)) })
+      : t("{kind} of {what}", { kind, what: plural(columns.length, "series", "series") });
   const sentences =
     data.length === 0
-      ? [`${kind} with no data.`]
+      ? [t("{kind} with no data.", { kind })]
       : [
-          `${title} by ${rowLabel.toLowerCase()}, ${rowName(0)} to ${rowName(data.length - 1)}, ${plural(data.length, "point")}.`,
+          t("{title} by {row}, {first} to {last}, {points}.", {
+            title,
+            row: rowLabel.toLowerCase(),
+            first: rowName(0),
+            last: rowName(data.length - 1),
+            points: plural(data.length, "point"),
+          }),
         ];
   if (input.details) {
     sentences.push(...input.details(formatRow));
@@ -242,7 +250,13 @@ export function describeSeries(input: SeriesInput): ChartDescription {
     const range = extremes(data, key);
     if (range) {
       sentences.push(
-        `${label}: lowest ${cell(range.low, key)} (${rowName(range.low)}), highest ${cell(range.high, key)} (${rowName(range.high)}).`
+        t("{label}: lowest {low} ({lowAt}), highest {high} ({highAt}).", {
+          label,
+          low: cell(range.low, key),
+          lowAt: rowName(range.low),
+          high: cell(range.high, key),
+          highAt: rowName(range.high),
+        })
       );
     }
   }
@@ -258,7 +272,10 @@ export function describeSeries(input: SeriesInput): ChartDescription {
     })),
     note:
       indices.length < data.length
-        ? `Showing ${countFmt.format(indices.length)} of ${countFmt.format(data.length)} rows: the first, last, lowest and highest points, and an even spread between them.`
+        ? t(
+            "Showing {shown} of {all} rows: the first, last, lowest and highest points, and an even spread between them.",
+            { shown: countFmt.format(indices.length), all: countFmt.format(data.length) }
+          )
         : null,
     summary: sentences.join(" "),
     pointCount: data.length,
@@ -291,7 +308,6 @@ export function describeRows(input: TableInput): ChartDescription {
     order.sort((a, b) => (sizes[b] ?? 0) - (sizes[a] ?? 0));
   }
   const kept = order.slice(0, maxRows).sort((a, b) => a - b);
-  const count = `${countFmt.format(kept.length)} of ${countFmt.format(rows.length)} ${noun}`;
   return {
     title,
     rowLabel,
@@ -303,7 +319,16 @@ export function describeRows(input: TableInput): ChartDescription {
     })),
     note:
       kept.length < rows.length
-        ? `Showing the ${sizes ? "largest" : "first"} ${count}.`
+        ? t(
+            sizes
+              ? "Showing the largest {shown} of {all} {noun}."
+              : "Showing the first {shown} of {all} {noun}.",
+            {
+              shown: countFmt.format(kept.length),
+              all: countFmt.format(rows.length),
+              noun: tl(noun),
+            }
+          )
         : null,
     summary,
     pointCount: rows.length,

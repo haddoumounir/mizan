@@ -1,24 +1,42 @@
-export const shortDateFmt = new Intl.DateTimeFormat("en-US", {
+import { currentLocale } from "@workspace/ui/lib/language";
+
+/** A formatter in the language of the reader, made once for each. */
+export function inLocale<T>(make: (locale: string) => { format: (value: T) => string }) {
+  const made = new Map<string, { format: (value: T) => string }>();
+  return {
+    format: (value: T) => {
+      const locale = currentLocale();
+      const known = made.get(locale) ?? make(locale);
+      made.set(locale, known);
+      return known.format(value);
+    },
+  };
+}
+const dates = (options: Intl.DateTimeFormatOptions) =>
+  inLocale<Date>((locale) => new Intl.DateTimeFormat(locale, options));
+const numbers = (options?: Intl.NumberFormatOptions) =>
+  inLocale<number>((locale) => new Intl.NumberFormat(locale, options));
+
+export const shortDateFmt = dates({
   month: "short",
   day: "numeric",
 });
 
-export const weekdayDateFmt = new Intl.DateTimeFormat("en-US", {
+export const weekdayDateFmt = dates({
   weekday: "short",
   month: "short",
   day: "numeric",
 });
 
-export const hmsTimeFmt = new Intl.DateTimeFormat("en-US", {
+export const hmsTimeFmt = dates({
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
   hour12: false,
 });
 
-// `Intl.NumberFormat.prototype.format` is a bound getter — safe to extract.
-export const intFmt = new Intl.NumberFormat("en-US").format;
-export const valueLabelFmt = new Intl.NumberFormat("en-US", {
+export const intFmt = numbers().format;
+export const valueLabelFmt = numbers({
   maximumFractionDigits: 0,
 }).format;
 

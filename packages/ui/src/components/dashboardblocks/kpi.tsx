@@ -1,5 +1,6 @@
 'use client'
 
+import { t } from '@workspace/ui/lib/language'
 import { AnimatedNumber } from '@workspace/ui/components/dashboardblocks/animated-number'
 import {
   BlockStateText,
@@ -160,7 +161,7 @@ function KPIChange({
 
   const good = goodDirection === 'down' ? change < 0 : change > 0
   const against = comparison.replace(/^(in|on|at|by) /, '')
-  const rest = against ? ` vs ${against}` : null
+  const rest = against ? t(' vs {against}', { against }) : null
 
   const Element = inline ? 'span' : 'p'
   const amount =

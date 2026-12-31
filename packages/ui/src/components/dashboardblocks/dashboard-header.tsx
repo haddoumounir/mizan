@@ -1,4 +1,5 @@
 'use client'
+import { t, tl } from '@workspace/ui/lib/language'
 import { formatDateRange } from '@workspace/ui/lib/dashboardblocks/format'
 import type { ReactNode } from 'react'
 
@@ -91,7 +92,7 @@ function DateRangePicker({
   const chevron = (
     <HugeiconsIcon icon={ArrowDownIcon} strokeWidth={2} className='text-muted-foreground ms-auto' />
   )
-  const label = getPreset(value).label
+  const label = tl(getPreset(value).label)
   return (
     <DropdownMenu>
       {variant === 'inline' ? (
@@ -100,7 +101,7 @@ function DateRangePicker({
             <button
               type='button'
               className={cn(inlineTrigger, className)}
-              aria-label={`Date range: ${label}`}
+              aria-label={t('Date range: {label}', { label })}
             />
           }
         >
@@ -114,7 +115,7 @@ function DateRangePicker({
               variant='outline'
               size={size}
               className={cn('justify-start', className)}
-              aria-label={`Date range: ${label}`}
+              aria-label={t('Date range: {label}', { label })}
             />
           }
         >
@@ -125,7 +126,7 @@ function DateRangePicker({
       )}
       <DropdownMenuContent align='start' className='w-auto min-w-56'>
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Date range</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('Date range')}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={value}
             onValueChange={(next) => onValueChange(next as DateRangePreset)}
@@ -133,7 +134,7 @@ function DateRangePicker({
             {options.map((preset) => (
               <DropdownMenuRadioItem key={preset.value} closeOnClick value={preset.value}>
                 <span className='flex flex-1 items-center justify-between gap-4'>
-                  {preset.label}
+                  {tl(preset.label)}
                   <span className='text-muted-foreground text-xs'>
                     {formatDateRange(getDateRange(preset.value, today))}
                   </span>

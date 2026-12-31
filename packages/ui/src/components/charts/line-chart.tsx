@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language";
 import type { Transition } from "motion/react";
 import { domAnimation, LazyMotion } from "motion/react";
 import {
@@ -221,7 +222,7 @@ export function LineChart({
 
   const describe = useCallback(
     (text: ChartText) =>
-      describeAxisChart({ data, kind: "Line chart", lines, xDataKey }, text),
+      describeAxisChart({ data, kind: t("Line chart"), lines, xDataKey }, text),
     [data, lines, xDataKey]
   );
   const a11y = useChartAccessibility({

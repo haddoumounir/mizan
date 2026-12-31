@@ -1,3 +1,4 @@
+import { t } from "@workspace/ui/lib/language";
 import {
   type ChartDescription,
   type ChartText,
@@ -45,18 +46,18 @@ function flatten(node: Branch, depth = 1): FlatBranch[] {
 export function describeHierarchy(
   kind: string,
   data: Branch,
-  { formatValue, maxRows, rowLabel = "Name", valueLabel = "Value" }: ChartText
+  { formatValue, maxRows, rowLabel = t("Name"), valueLabel = t("Value") }: ChartText
 ): ChartDescription {
   const nodes = flatten(data);
   const groups = nodes.filter(({ depth }) => depth === 1);
   const largest = most(groups, ({ value }) => value);
   return describeRows({
-    title: `${kind} of ${data.name}`,
+    title: t("{kind} of {what}", { kind, what: data.name }),
     rowLabel,
     columns: [
-      { key: "parent", label: "Part of" },
+      { key: "parent", label: t("Part of") },
       { key: "value", label: valueLabel },
-      { key: "share", label: "Share of parent" },
+      { key: "share", label: t("Share of parent") },
     ],
     rows: nodes.map((node) => ({
       header: node.name,
@@ -67,8 +68,14 @@ export function describeHierarchy(
       ],
     })),
     summary: largest
-      ? `${kind} of ${data.name}, ${formatValue(branchTotal(data))} in total, ${plural(groups.length, "top-level group")}. Largest, ${largest.name} ${formatValue(largest.value)} (${percent(largest.value, largest.parentValue)}).`
-      : `${kind} with no data.`,
+      ? t("{kind} of {what}, {total} in total, {groups}. Largest, {largest}.", {
+          kind,
+          what: data.name,
+          total: formatValue(branchTotal(data)),
+          groups: plural(groups.length, "top-level group"),
+          largest: `${largest.name} ${formatValue(largest.value)} (${percent(largest.value, largest.parentValue)})`,
+        })
+      : t("{kind} with no data.", { kind }),
     noun: "nodes",
     maxRows,
     sizes: nodes.map(({ value }) => value),

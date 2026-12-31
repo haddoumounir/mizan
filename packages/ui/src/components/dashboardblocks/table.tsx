@@ -1,5 +1,6 @@
 'use client'
 
+import { t } from '@workspace/ui/lib/language'
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role -- explicit roles keep the table's semantics when a class changes its display */
 
 import {
@@ -434,7 +435,7 @@ function DataTableStateRows({
           column === 0 ? (
             <DataTableCell key={column}>
               <span className={cn('flex flex-col', bar)}>
-                {index === 0 && <span className='sr-only'>Loading</span>}
+                {index === 0 && <span className='sr-only'>{t('Loading')}</span>}
                 <span className='text-sm'>
                   <SkeletonText className='w-32' />
                 </span>
@@ -461,7 +462,7 @@ function DataTableStateRows({
     <DataTableRow key={index} aria-hidden={index > 0 || undefined}>
       <DataTableCell colSpan={colSpan}>
         <span className='flex w-full items-center gap-4'>
-          {index === 0 && <span className='sr-only'>Loading</span>}
+          {index === 0 && <span className='sr-only'>{t('Loading')}</span>}
           <SkeletonText className='w-1/4' />
           <SkeletonText className='ms-auto w-16' />
           <SkeletonText className='w-16' />

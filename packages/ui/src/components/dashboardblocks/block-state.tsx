@@ -1,4 +1,5 @@
 'use client'
+import { t } from '@workspace/ui/lib/language'
 import {
   type ComponentProps,
   type ReactNode,
@@ -117,7 +118,7 @@ function BlockStateText({
     return (
       <span data-slot='block-state-text' className={cn('block', className)}>
         <SkeletonText className={variant === 'short' ? 'w-16' : 'w-48'} />
-        <span className='sr-only'>Loading</span>
+        <span className='sr-only'>{t('Loading')}</span>
       </span>
     )
   }
@@ -196,7 +197,7 @@ function BlockStateRows({
   if (skeleton) {
     return (
       <div data-slot='block-state-rows'>
-        <span className='sr-only'>Loading</span>
+        <span className='sr-only'>{t('Loading')}</span>
         <div aria-hidden>{skeleton}</div>
       </div>
     )
@@ -204,7 +205,7 @@ function BlockStateRows({
 
   return (
     <div data-slot='block-state-rows' className={className}>
-      <span className='sr-only'>Loading</span>
+      <span className='sr-only'>{t('Loading')}</span>
       <ul aria-hidden className='flex flex-col'>
         {Array.from({ length: rows }, (_, index) => (
           <li

@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language";
 import {
   AnimatePresence,
   animate as animateValue,
@@ -458,26 +459,26 @@ function SparklineFrame<T>({
       return {
         ...describeSeries({
           ...text,
-          kind: "Sparkline",
+          kind: t("Sparkline"),
           // No axis to name a point after, so it is counted unless `rowKey` says.
           data: values.map((value, index) => ({
             row: rowKey
               ? (data[index] as Record<string, unknown>)[rowKey]
-              : `Point ${index + 1}`,
+              : `${t("Point")} ${index + 1}`,
             value,
           })),
           rowKey: "row",
-          rowLabel: text.rowLabel ?? (rowKey ? humanizeKey(rowKey) : "Point"),
+          rowLabel: text.rowLabel ?? (rowKey ? humanizeKey(rowKey) : t("Point")),
           columns: [
             {
               key: "value",
               label:
                 text.valueLabel ??
-                (typeof dataKey === "string" ? humanizeKey(dataKey) : "Value"),
+                (typeof dataKey === "string" ? humanizeKey(dataKey) : t("Value")),
             },
           ],
         }),
-        summary: `Sparkline of ${describeSparkline(values)}.`,
+        summary: `${t("{kind} of {what}", { kind: t("Sparkline"), what: describeSparkline(values) })}.`,
       };
     },
     [data, dataKey, values]

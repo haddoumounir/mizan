@@ -1,3 +1,4 @@
+import { t } from "@workspace/ui/lib/language";
 import type { LineConfig } from "./chart-context";
 import {
   type ChartDescription,
@@ -39,26 +40,29 @@ function describeSteps(
   const sentences =
     first && last
       ? [
-          `Waterfall chart from ${first.name} ${formatValue(first.end)} to ${last.name} ${formatValue(last.end)}.`,
+          t("Waterfall chart from {first} to {last}.", {
+            first: `${first.name} ${formatValue(first.end)}`,
+            last: `${last.name} ${formatValue(last.end)}`,
+          }),
         ]
-      : ["Waterfall chart with no data."];
+      : [t("{kind} with no data.", { kind: t("Waterfall chart") })];
   if (rise && rise.change > 0) {
-    sentences.push(`Largest increase, ${rise.name} ${signed(rise.change)}.`);
+    sentences.push(t("Largest increase, {name}.", { name: `${rise.name} ${signed(rise.change)}` }));
   }
   if (fall && fall.change < 0) {
-    sentences.push(`Largest decrease, ${fall.name} ${signed(fall.change)}.`);
+    sentences.push(t("Largest decrease, {name}.", { name: `${fall.name} ${signed(fall.change)}` }));
   }
   return describeRows({
-    title: "Waterfall chart",
+    title: t("Waterfall chart"),
     rowLabel,
     columns: [
-      { key: "change", label: "Change" },
-      { key: "total", label: "Running total" },
+      { key: "change", label: t("Change") },
+      { key: "total", label: t("Running total") },
     ],
     rows: data.map((step) => ({
       header: step.name,
       cells: [
-        step.isTotal ? "Total" : signed(step.end - step.start),
+        step.isTotal ? t("Total") : signed(step.end - step.start),
         formatValue(step.end),
       ],
     })),
@@ -208,5 +212,5 @@ export function describeBarChart(
       named
     );
   }
-  return describeAxisChart({ data, kind: "Bar chart", lines, xDataKey }, text);
+  return describeAxisChart({ data, kind: t("Bar chart"), lines, xDataKey }, text);
 }

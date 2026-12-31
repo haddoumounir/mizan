@@ -1,3 +1,4 @@
+import { t, tl } from "@workspace/ui/lib/language";
 import {
   type ChartDescription,
   type ChartText,
@@ -12,7 +13,7 @@ interface Flow {
 
 export function describeFlow(
   { links, nodes }: Flow,
-  { formatValue, maxRows, valueLabel = "Value" }: ChartText
+  { formatValue, maxRows, valueLabel = t("Value") }: ChartText
 ): ChartDescription {
   const nodeName = (index: number) => nodes[index]?.name ?? `Node ${index + 1}`;
   const value = (index: number) => formatValue(links[index]?.value ?? 0);
@@ -24,20 +25,28 @@ export function describeFlow(
   const describePoint = (index: number) => {
     const link = links[index];
     return link
-      ? `${nodeName(link.source)} to ${nodeName(link.target)}: ${value(index)} ${valueLabel.toLowerCase()}`
+      ? t("{from} to {to}: {value}", {
+          from: nodeName(link.source),
+          to: nodeName(link.target),
+          value: `${value(index)} ${valueLabel.toLowerCase()}`,
+        })
       : "";
   };
 
   const summary =
     largest === undefined
-      ? "Sankey diagram with no data."
-      : `Sankey diagram with ${plural(nodes.length, "node")} and ${plural(links.length, "link")}. Largest link, ${describePoint(largest)}.`;
+      ? t("{kind} with no data.", { kind: t("Sankey diagram") })
+      : t("Sankey diagram with {nodes} and {links}. Largest link, {largest}.", {
+          nodes: plural(nodes.length, "node"),
+          links: plural(links.length, "link"),
+          largest: describePoint(largest),
+        });
 
   return {
-    title: "Sankey diagram",
-    rowLabel: "From",
+    title: t("Sankey diagram"),
+    rowLabel: t("From"),
     columns: [
-      { key: "target", label: "To" },
+      { key: "target", label: t("To") },
       { key: "value", label: valueLabel },
     ],
     rows: indices.map((index) => ({
@@ -47,7 +56,11 @@ export function describeFlow(
     })),
     note:
       indices.length < links.length
-        ? `Showing the largest ${countFmt.format(indices.length)} of ${countFmt.format(links.length)} links.`
+        ? t("Showing the largest {shown} of {all} {noun}.", {
+            shown: countFmt.format(indices.length),
+            all: countFmt.format(links.length),
+            noun: tl("links"),
+          })
         : null,
     summary,
     pointCount: links.length,

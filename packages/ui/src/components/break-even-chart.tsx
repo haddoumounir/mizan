@@ -1,5 +1,7 @@
 "use client"
 
+import { t } from "@workspace/ui/lib/language";
+import {  } from "@workspace/ui/lib/language"
 import {
   ChartTooltipFrame,
   ChartTooltipItem,
@@ -44,6 +46,7 @@ export function BreakEvenChart({
   current,
   breakEven,
   cases,
+  saved = 0,
   hovered = null,
   onHoverChange,
 }: {
@@ -51,13 +54,15 @@ export function BreakEvenChart({
   /** The change in units that leaves profit where it is, as a ratio. Null when there is none. */
   breakEven: number | null
   cases: (Amounts & { label: string; color: string })[]
+  /** Costs that go away whatever is sold. They are part of the profit of each case. */
+  saved?: number
   /** The label of the case to light up. */
   hovered?: string | null
   onHoverChange?: (label: string | null) => void
 }) {
   const [first] = cases
   if (!first) return null
-  const profitPerUnit = first.profit / first.units
+  const profitPerUnit = (first.profit - saved) / first.units
   const dots = cases.map(({ label, color, units, profit }) => ({
     label,
     color,
@@ -73,7 +78,7 @@ export function BreakEvenChart({
   const to = ticks.at(-1) ?? 0
   const line = Array.from({ length: 61 }, (_, index) => {
     const change = from + ((to - from) * index) / 60
-    return { change, profit: current.units * (1 + change) * profitPerUnit - current.profit }
+    return { change, profit: current.units * (1 + change) * profitPerUnit + saved - current.profit }
   })
   const profitTicks = chartAlignedTicks(
     line.map(({ profit }) => profit),
@@ -84,16 +89,16 @@ export function BreakEvenChart({
     <>
       <ChartPanelLegend
         items={[
-          ...(shown === null ? [] : [{ label: "Break-even", color: breakEvenColor }]),
+          ...(shown === null ? [] : [{ label: t("Break-even"), color: breakEvenColor }]),
           ...cases.map(({ label, color }) => ({ label, color })),
         ]}
       />
       <ChartPanelFigure className="h-64 md:h-chart">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
-            aria-label="Change in gross profit for each change in units"
+            aria-label={t("Change in gross profit for each change in units")}
             data={line}
-            margin={{ top: 8, right: 16, bottom: 16, left: 0 }}
+            margin={{ top: 8, right: 16, bottom: 16, left: 8 }}
             onMouseMove={({ activeLabel }) => {
               const place = Number(activeLabel)
               const near = dots
@@ -114,7 +119,7 @@ export function BreakEvenChart({
               tickFormatter={percent}
               label={{
                 ...chartReferenceLabel,
-                value: "Change in units sold",
+                value: t("Change in units sold"),
                 position: "insideBottom",
                 offset: -12,
               }}
@@ -129,7 +134,7 @@ export function BreakEvenChart({
             <ReferenceLine
               {...chartReferenceProps}
               y={0}
-              label={{ ...chartReferenceLabel, value: "Profit today", position: "insideTopRight" }}
+              label={{ ...chartReferenceLabel, value: t("Profit today"), position: "insideTopRight" }}
             />
             <Tooltip
               cursor={chartLineCursor}
@@ -156,7 +161,7 @@ export function BreakEvenChart({
               ...dots,
               ...(shown === null
                 ? []
-                : [{ label: "Break-even", color: breakEvenColor, change: shown, profit: 0 }]),
+                : [{ label: t("Break-even"), color: breakEvenColor, change: shown, profit: 0 }]),
             ].map(({ label, color, change, profit }) => (
               <ReferenceDot
                 key={label}

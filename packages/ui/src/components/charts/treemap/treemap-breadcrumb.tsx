@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language";
 import NumberFlow from "@number-flow/react";
 import { memo, type ReactNode, useMemo } from "react";
 import { cn } from "@workspace/ui/lib/utils";
@@ -95,7 +96,7 @@ export const TreemapBreadcrumb = memo(function TreemapBreadcrumb({
 }: TreemapBreadcrumbProps) {
   return (
     <nav
-      aria-label="Drill-down path"
+      aria-label={t("Where you are")}
       className={cn(
         "mb-3 flex min-h-6 items-baseline justify-between gap-4 text-sm",
         className

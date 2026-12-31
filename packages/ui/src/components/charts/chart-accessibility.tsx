@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language"
+import { inLocale } from "./chart-formatters"
 import {
   type KeyboardEvent,
   memo,
@@ -120,7 +122,9 @@ export function useChartPointAt(
   }, [pointAtRef, pointAt]);
 }
 
-const numberFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const numberFmt = inLocale<number>(
+  (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
+);
 const formatNumber = (value: number) => numberFmt.format(value);
 const DEFAULT_MAX_ROWS = 100;
 
@@ -404,7 +408,7 @@ function PointExplorer({
   return (
     <>
       <input
-        aria-label={`Explore ${label}`}
+        aria-label={t("Explore the chart: {label}", { label })}
         aria-valuetext={text}
         className="sr-only top-0 start-0"
         data-slot="chart-explorer"
@@ -458,13 +462,13 @@ function TableToggle({
         onClick={() => setIsOpen((open) => !open)}
         type="button"
       >
-        {isOpen ? "Hide table" : "View as table"}
+        {isOpen ? t("Hide table") : t("View as table")}
       </button>
       {isOpen ? (
         <ScrollArea
           className="mt-3 flex max-h-80 flex-col rounded-lg border"
           id={id}
-          viewport={{ "aria-label": `${label}, data table`, role: "region" }}
+          viewport={{ "aria-label": t("{label}, data table", { label }), role: "region" }}
         >
           {children}
         </ScrollArea>

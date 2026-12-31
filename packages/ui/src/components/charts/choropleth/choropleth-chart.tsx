@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language";
 import type { FeatureCollection, GeoJSON, Geometry } from "geojson";
 import type { Transition } from "motion/react";
 import { domAnimation, LazyMotion } from "motion/react";
@@ -804,7 +805,7 @@ export function ChoroplethChart({
     [children, data]
   );
   const describe = useCallback(
-    (text: ChartText) => describeRegions("Map", map, text),
+    (text: ChartText) => describeRegions(t("Map"), map, text),
     [map]
   );
   const a11y = useChartAccessibility({

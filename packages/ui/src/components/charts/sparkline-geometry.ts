@@ -1,3 +1,4 @@
+import { currentLocale, t as translate } from "@workspace/ui/lib/language";
 import {
   type CurveFactory,
   curveLinear,
@@ -260,7 +261,7 @@ export function sparklineIndexAtX(
 }
 
 function formatCompact(value: number): string {
-  return new Intl.NumberFormat("en", {
+  return new Intl.NumberFormat(currentLocale(), {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(value);
@@ -270,15 +271,19 @@ function formatCompact(value: number): string {
 export function describeSparkline(values: readonly number[]): string {
   const finite = values.filter(Number.isFinite);
   if (finite.length === 0) {
-    return "No data";
+    return translate("No data");
   }
   const first = finite[0] as number;
   const last = finite.at(-1) as number;
-  let summary = `${finite.length} points, from ${formatCompact(first)} to ${formatCompact(last)}`;
+  const summary = translate("{count} points, from {first} to {last}", {
+    count: finite.length,
+    first: formatCompact(first),
+    last: formatCompact(last),
+  });
   if (first !== 0) {
     const change = ((last - first) / Math.abs(first)) * 100;
-    const direction = change >= 0 ? "up" : "down";
-    summary += `, ${direction} ${Math.abs(Math.round(change))}%`;
+    const text = change >= 0 ? "{summary}, up {change}%" : "{summary}, down {change}%";
+    return translate(text, { summary, change: Math.abs(Math.round(change)) });
   }
   return summary;
 }

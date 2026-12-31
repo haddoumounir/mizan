@@ -1,4 +1,5 @@
 'use client'
+import { t } from '@workspace/ui/lib/language'
 import type { ComponentProps } from 'react'
 
 import { cn } from '@workspace/ui/lib/utils'
@@ -33,7 +34,7 @@ function ChangeAmount({ change, children, className, ...props }: ChangeAmountPro
       ) : (
         <HugeiconsIcon icon={ArrowDownIcon} strokeWidth={2} aria-hidden />
       )}
-      <span className='sr-only'>{change > 0 ? 'Up' : 'Down'} </span>
+      <span className='sr-only'>{change > 0 ? t('Up') : t('Down')} </span>
       {children}
     </span>
   )

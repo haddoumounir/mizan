@@ -1,3 +1,4 @@
+import { t } from "@workspace/ui/lib/language";
 import type { Feature } from "geojson";
 import type { ReactNode } from "react";
 import { forEachChartChild } from "./chart-child-passthrough";
@@ -66,19 +67,25 @@ export function describeRegions(
   const {
     formatValue,
     maxRows,
-    rowLabel = "Region",
-    valueLabel = reader.valueLabel ?? "Value",
+    rowLabel = t("Region"),
+    valueLabel = reader.valueLabel ?? t("Value"),
   } = text;
   const format = (value = 0) => formatValue(value);
   const hasValues = regions[0]?.value !== undefined;
   const named = ({ name, value }: Region) => `${name} ${format(value)}`;
-  const title = hasValues ? `${kind} of ${valueLabel.toLowerCase()}` : kind;
+  const title = hasValues ? t("{kind} of {what}", { kind, what: valueLabel.toLowerCase() }) : kind;
   const last = regions.at(-1);
-  let summary = `${kind} of ${plural(regions.length, "region")}.`;
+  let summary = `${t("{kind} of {what}", { kind, what: plural(regions.length, "region") })}.`;
   if (regions.length === 0) {
-    summary = `${kind} with no data.`;
+    summary = t("{kind} with no data.", { kind });
   } else if (hasValues && last) {
-    summary = `${title} by ${rowLabel.toLowerCase()}, ${plural(regions.length, "region")} with data. Highest: ${listOf(regions.slice(0, 3).map(named))}. Lowest: ${named(last)}.`;
+    summary = t("{title} by {row}, {regions} with data. Highest: {highest}. Lowest: {lowest}.", {
+      title,
+      row: rowLabel.toLowerCase(),
+      regions: plural(regions.length, "region"),
+      highest: listOf(regions.slice(0, 3).map(named)),
+      lowest: named(last),
+    });
   }
   return describeRows({
     title,

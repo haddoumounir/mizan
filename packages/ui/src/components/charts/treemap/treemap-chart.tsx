@@ -1,5 +1,6 @@
 "use client";
 
+import { currentLocale, t } from "@workspace/ui/lib/language";
 import {
   type CSSProperties,
   Fragment,
@@ -256,22 +257,11 @@ function useFormat(
   prefix: string,
   suffix: string
 ) {
+  const locale = currentLocale();
   return useMemo(() => {
-    const { format } = new Intl.NumberFormat(undefined, options);
+    const { format } = new Intl.NumberFormat(locale, options);
     return (value: number) => `${prefix}${format(value)}${suffix}`;
-  }, [options, prefix, suffix]);
-}
-
-/** `useFormat` in a fixed locale, so the server and the browser agree. */
-function useServerFormat(
-  options: ChartStatFlowFormat,
-  prefix: string,
-  suffix: string
-) {
-  return useMemo(() => {
-    const { format } = new Intl.NumberFormat("en-US", options);
-    return (value: number) => `${prefix}${format(value)}${suffix}`;
-  }, [options, prefix, suffix]);
+  }, [locale, options, prefix, suffix]);
 }
 
 interface Shown {
@@ -358,13 +348,13 @@ const TreemapChartCore = memo(function TreemapChartCore({
   const layers = useMemo(() => readLayers(children), [children]);
 
   const describe = useCallback(
-    (text: ChartText) => describeHierarchy("Treemap", data, text),
+    (text: ChartText) => describeHierarchy(t("Treemap"), data, text),
     [data]
   );
   const a11y = useChartAccessibility({
     accessibility,
     describe,
-    formatValue: useServerFormat(formatOptions, prefix, suffix),
+    formatValue: format,
     // Its cells take focus, arrows and Enter.
     hasOwnExplorer: true,
   });
@@ -656,7 +646,7 @@ const TreemapChartCore = memo(function TreemapChartCore({
         >
           {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveElementInteractions: SVG cannot be a fieldset; handlers are delegated from the focusable cells */}
           <svg
-            aria-label={`Treemap of ${root.name}`}
+            aria-label={t("{kind} of {what}", { kind: t("Treemap"), what: root.name })}
             // Out of flow, so the drawing never decides the size it is drawn at.
             className="absolute inset-0 block size-full touch-manipulation select-none overflow-visible outline-none"
             onBlur={() => pointTo(null)}
@@ -807,7 +797,7 @@ function markCells(svg: SVGSVGElement | null, scene: Scene) {
     cell.setAttribute("role", opens ? "button" : "img");
     cell.setAttribute(
       "aria-label",
-      `${node.name}, ${format(node.value)}, ${share}% of ${parent.name}`
+      t("{name}, {value}, {share}% of {parent}", { name: node.name, value: format(node.value), share, parent: parent.name })
     );
     cell.setAttribute("tabindex", visible && !stop ? "0" : "-1");
     cell.style.cursor = opens ? "pointer" : "";

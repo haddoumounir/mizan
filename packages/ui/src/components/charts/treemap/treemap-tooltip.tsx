@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language"
+import { percentFmt } from "../chart-description"
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { TooltipBox } from "../tooltip/tooltip-box";
 import { TooltipHeader } from "../tooltip/tooltip-content";
@@ -23,16 +25,16 @@ export interface TreemapTooltipProps {
 
 const percent = (share: number) => {
   const value = share * 100;
-  return `${value.toFixed(value < 10 ? 1 : 0)}%`;
+  return percentFmt.format(value < 10 ? share : Math.round(value) / 100);
 };
 
 function DefaultContent({ info }: { info: TreemapHoverInfo }) {
   const { trail, shareOfParent, parentName } = info;
-  const rows = [["Value", info.formattedValue]];
+  const rows = [[t("Value"), info.formattedValue]];
   if (shareOfParent !== null) {
-    rows.push([`Share of ${parentName}`, percent(shareOfParent)]);
+    rows.push([t("Share of {name}", { name: parentName ?? "" }), percent(shareOfParent)]);
   }
-  rows.push(["Share of total", percent(info.shareOfTotal)]);
+  rows.push([t("Share of the total"), percent(info.shareOfTotal)]);
   return (
     <>
       <TooltipHeader className="flex items-center gap-2">
