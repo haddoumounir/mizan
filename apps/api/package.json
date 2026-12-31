@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
-    "auth:schema": "node --env-file=.env.development node_modules/auth/dist/index.mjs generate --config auth.config.ts --output src/schema.ts --yes && biome check --write src/schema.ts"
+    "auth:schema": "node --env-file=.env.development node_modules/auth/dist/index.mjs generate --config auth.config.ts --output src/schema.ts --yes && biome check --write src/schema.ts",
+    "evals": "pnpm build && node --env-file=.env.development dist/evals/run.js",
+    "speed": "SPEED=1 vitest run src/speed.test.ts"
   },
   "devDependencies": {
     "@better-auth/utils": "^0.5.3",

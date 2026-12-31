@@ -49,3 +49,5 @@ next-env.d.ts
 
 # playwright
 test-results/
+eval-results-*.json
+speed-results.md
