@@ -20,14 +20,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
+import { DatePicker } from "@workspace/ui/components/date-picker";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
 import { formatDateRange } from "@workspace/ui/lib/dashboardblocks/format";
 import { t, tl } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
+import { Choice } from "@/components/choice";
 import { MetricAnswer } from "@/components/metric-answer";
 import { downloadCsv } from "@/lib/download";
 import { toSearch } from "@/lib/sales-query";
@@ -163,7 +164,7 @@ export function Explorer({
   }
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="grid items-start gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <Card>
         <CardHeader>
           <CardTitle>
@@ -175,21 +176,13 @@ export function Explorer({
             {menus.map(({ key, label, empty, value, options, resets }) => (
               <Field key={key}>
                 <FieldLabel htmlFor={key}>{label}</FieldLabel>
-                <NativeSelect
+                <Choice<string | null>
                   id={key}
                   className="w-full"
-                  value={value ?? ""}
-                  onChange={(event) =>
-                    change({ ...resets, [key]: event.target.value || undefined })
-                  }
-                >
-                  {empty && <NativeSelectOption value="">{empty}</NativeSelectOption>}
-                  {options.map((option) => (
-                    <NativeSelectOption key={option.value} value={option.value}>
-                      {option.label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                  items={[...(empty ? [{ value: null, label: empty }] : []), ...options]}
+                  value={value ?? null}
+                  onValueChange={(next) => change({ ...resets, [key]: next ?? undefined })}
+                />
               </Field>
             ))}
             <Field>
@@ -208,23 +201,14 @@ export function Explorer({
               />
             </Field>
             {(["from", "to"] as const).map((end) => (
-              <Field key={`${end}${asked[end]}`}>
-                <FieldLabel htmlFor={end}>
-                  {end === "from" ? t("First day") : t("Last day")}
-                </FieldLabel>
-                <Input
+              <Field key={end}>
+                <DatePicker
                   id={end}
-                  type="date"
-                  min={end === "from" ? days.first : asked.from}
-                  max={end === "from" ? asked.to : days.last}
-                  defaultValue={asked[end]}
-                  // Not while typing: a year is not finished after its first digit.
-                  onBlur={({ target }) =>
-                    target.value &&
-                    target.validity.valid &&
-                    target.value !== asked[end] &&
-                    change({ [end]: target.value })
-                  }
+                  label={end === "from" ? t("First day") : t("Last day")}
+                  value={asked[end]}
+                  first={end === "from" ? days.first : asked.from}
+                  last={end === "from" ? asked.to : days.last}
+                  onValueChange={(day) => change({ [end]: day })}
                 />
               </Field>
             ))}

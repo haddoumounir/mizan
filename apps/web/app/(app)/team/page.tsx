@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { t, tl } from "@workspace/ui/lib/language";
+import type { GivenRole } from "@/components/role-select";
 import { roleNames } from "@/lib/roles";
 import { requireCompany } from "@/lib/session";
 import { InviteForm } from "./invite-form";
@@ -55,7 +56,7 @@ export default async function TeamPage() {
               </TableCell>
               <TableCell>
                 {manages && id !== me.id && role !== "owner" ? (
-                  <MemberActions memberId={id} role={role as CompanyRole} name={user.name} />
+                  <MemberActions memberId={id} role={role as GivenRole} name={user.name} />
                 ) : (
                   tl(roleNames[role as CompanyRole])
                 )}

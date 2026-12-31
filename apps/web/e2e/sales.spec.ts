@@ -32,8 +32,8 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   };
   for (const outcome of [/2 rows new, 0 changed, 0 already/, /0 rows new, 0 changed, 2 already/]) {
     await page.locator('input[type="file"]').setInputFiles(file);
-    await expect(page.getByLabel("Price paid per unit")).toHaveValue("Net price");
-    await expect(page.getByLabel("Dates are written as")).toHaveValue("DD/MM/YYYY");
+    await expect(page.getByLabel("Price paid per unit")).toHaveText("Net price");
+    await expect(page.getByLabel("Dates are written as")).toHaveText("DD/MM/YYYY");
     await expect(page.getByText("Row 4: Date is not DD/MM/YYYY: 31/02/2026")).toBeVisible();
     await page.getByRole("button", { name: "Import 2 rows" }).click();
     await expect(page.getByRole("status").getByText(outcome)).toBeVisible();

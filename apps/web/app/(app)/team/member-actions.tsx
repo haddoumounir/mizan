@@ -3,7 +3,6 @@
 import { ConfirmButton } from "@workspace/app/components/confirm-button";
 import { authClient } from "@workspace/app/lib/auth-client";
 import { useSubmit } from "@workspace/app/lib/use-submit";
-import type { CompanyRole } from "@workspace/contracts";
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
@@ -17,7 +16,7 @@ export function MemberActions({
   name,
 }: {
   memberId: string;
-  role: CompanyRole;
+  role: GivenRole;
   name: string;
 }) {
   const { pending, error, submit } = useSubmit();
@@ -27,8 +26,7 @@ export function MemberActions({
         aria-label={t("Role of {name}", { name })}
         value={role}
         disabled={pending}
-        onChange={(event) => {
-          const next = event.target.value as GivenRole;
+        onValueChange={(next) =>
           submit(
             () => authClient.organization.updateMemberRole({ memberId, role: next }),
             () =>
@@ -36,8 +34,8 @@ export function MemberActions({
                 title: t("{name} is now {value}", { name, value: tl(roleNames[next]) }),
                 type: "success",
               }),
-          );
-        }}
+          )
+        }
       />
       <FieldError>{error}</FieldError>
       <ConfirmButton

@@ -16,7 +16,6 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@workspace/ui/components/item";
-import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
 import {
   Sheet,
   SheetContent,
@@ -27,6 +26,7 @@ import {
 } from "@workspace/ui/components/sheet";
 import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
 import { t } from "@workspace/ui/lib/language";
+import { Choice } from "@/components/choice";
 
 const oneDecimal = { maximumFractionDigits: 1 };
 
@@ -68,14 +68,16 @@ export function MarginLimits({
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="limit-category">{t("For")}</FieldLabel>
-                <NativeSelect id="limit-category" name="category" className="w-full">
-                  <NativeSelectOption value="">{t("All sales")}</NativeSelectOption>
-                  {categories.map(({ name }) => (
-                    <NativeSelectOption key={name} value={name}>
-                      {name}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                <Choice
+                  id="limit-category"
+                  name="category"
+                  className="w-full"
+                  items={[
+                    { value: null, label: t("All sales") },
+                    ...categories.map(({ name }) => ({ value: name, label: name })),
+                  ]}
+                  defaultValue={null}
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor="lowest">{t("Lowest margin, in %")}</FieldLabel>

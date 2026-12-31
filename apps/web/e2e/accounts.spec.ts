@@ -28,7 +28,8 @@ test("a team gets started, and its owner turns on two-factor", async ({ page, br
 
   await page.getByRole("link", { name: "Team" }).click();
   await page.getByLabel("Email").fill(guest);
-  await page.getByLabel("Role", { exact: true }).selectOption("Analyst");
+  await page.getByLabel("Role", { exact: true }).click();
+  await page.getByRole("option", { name: "Analyst" }).click();
   await page.getByRole("button", { name: "Send invitation" }).click();
   await expect(page.getByText("Invited", { exact: true })).toBeVisible();
 

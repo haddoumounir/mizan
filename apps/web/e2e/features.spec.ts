@@ -21,10 +21,22 @@ test("a visitor explores, forecasts, sets a limit and closes a store, then reads
   await expect(page.getByText("The margin of the last 30 days is below your limit")).toBeVisible();
 
   await page.getByRole("link", { name: "Explore" }).click();
-  await page.getByLabel("Number").selectOption({ label: "Margin" });
-  await page.getByLabel("Split by").selectOption({ label: "Country" });
+  await page.getByLabel("Number").click();
+  await page.getByRole("option", { name: "Margin", exact: true }).click();
+  await page.getByLabel("Split by").click();
+  await page.getByRole("option", { name: "Country" }).click();
   const margins = page.getByRole("table", { name: "Margin by country" });
   await expect(margins.getByRole("row", { name: /^France/ })).toBeVisible();
+  // The calendar opens on the chosen day, and has no days without sales.
+  const firstDay = page.getByRole("button", { name: /^First day/ });
+  const before = await firstDay.innerText();
+  await firstDay.click();
+  await page.getByRole("button", { name: "Go to the Next Month" }).click();
+  await page.getByRole("gridcell").getByRole("button", { name: /15th/ }).click();
+  await expect(page.getByRole("grid")).toBeHidden();
+  await expect(firstDay).toContainText(" 15, ");
+  expect(await firstDay.innerText()).not.toBe(before);
+  await expect(page).toHaveURL(/from=\d{4}-\d{2}-15/);
   const saved = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
   expect(await readFile(await (await saved).path(), "utf8")).toContain("Country,Margin");

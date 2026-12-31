@@ -22,7 +22,6 @@ import {
 } from "@workspace/ui/components/card";
 import { FileDropzone } from "@workspace/ui/components/dashboardblocks/files";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field";
-import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
 import { Progress, ProgressLabel, ProgressValue } from "@workspace/ui/components/progress";
 import {
   Table,
@@ -36,6 +35,7 @@ import {
 import { formatCount } from "@workspace/ui/lib/dashboardblocks/format";
 import { t, tl } from "@workspace/ui/lib/language";
 import { useMemo, useState } from "react";
+import { Choice } from "@/components/choice";
 import {
   type ColumnChoice,
   nameColumns,
@@ -167,56 +167,47 @@ function CheckFile({
                   {tl(label)}
                   {!required && <span className="text-muted-foreground">{t(" (optional)")}</span>}
                 </FieldLabel>
-                <NativeSelect
+                <Choice
                   id={key}
                   className="w-full"
                   aria-invalid={required && !columns[key]}
                   disabled={pending}
-                  value={columns[key] ?? ""}
-                  onChange={({ target }) =>
-                    setColumns({ ...columns, [key]: target.value || undefined })
+                  items={[
+                    { value: null, label: t("Not in this file") },
+                    ...file.headings.map((heading) => ({ value: heading, label: heading })),
+                  ]}
+                  value={columns[key] ?? null}
+                  onValueChange={(heading) =>
+                    setColumns({ ...columns, [key]: heading ?? undefined })
                   }
-                >
-                  <NativeSelectOption value="">{t("Not in this file")}</NativeSelectOption>
-                  {file.headings.map((heading) => (
-                    <NativeSelectOption key={heading} value={heading}>
-                      {heading}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                />
               </Field>
             );
           })}
           <Field>
             <FieldLabel htmlFor="date-format">{t("Dates are written as")}</FieldLabel>
-            <NativeSelect
+            <Choice
               id="date-format"
               className="w-full"
               disabled={pending}
               value={format.date}
-              onChange={({ target }) =>
-                setFormat({ ...format, date: target.value as SalesFormat["date"] })
-              }
-            >
-              {dateFormats.map((option) => (
-                <NativeSelectOption key={option}>{option}</NativeSelectOption>
-              ))}
-            </NativeSelect>
+              items={dateFormats.map((option) => ({ value: option, label: option }))}
+              onValueChange={(date) => setFormat({ ...format, date })}
+            />
           </Field>
           <Field>
             <FieldLabel htmlFor="decimal">{t("Amounts are written as")}</FieldLabel>
-            <NativeSelect
+            <Choice
               id="decimal"
               className="w-full"
               disabled={pending}
               value={format.decimal}
-              onChange={({ target }) =>
-                setFormat({ ...format, decimal: target.value as SalesFormat["decimal"] })
-              }
-            >
-              <NativeSelectOption value=".">1,234.50</NativeSelectOption>
-              <NativeSelectOption value=",">1.234,50</NativeSelectOption>
-            </NativeSelect>
+              items={[
+                { value: ".", label: "1,234.50" },
+                { value: ",", label: "1.234,50" },
+              ]}
+              onValueChange={(decimal) => setFormat({ ...format, decimal })}
+            />
           </Field>
         </FieldGroup>
 

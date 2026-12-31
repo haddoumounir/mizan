@@ -1,18 +1,15 @@
-import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
 import { tl } from "@workspace/ui/lib/language";
 import type { ComponentProps } from "react";
 import { givenRoles, roleNames } from "@/lib/roles";
+import { Choice } from "./choice";
 
 export type GivenRole = (typeof givenRoles)[number];
 
-export function RoleSelect(props: ComponentProps<typeof NativeSelect>) {
+export function RoleSelect(props: Omit<ComponentProps<typeof Choice<GivenRole>>, "items">) {
   return (
-    <NativeSelect {...props}>
-      {givenRoles.map((role) => (
-        <NativeSelectOption key={role} value={role}>
-          {tl(roleNames[role])}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
+    <Choice
+      items={givenRoles.map((role) => ({ value: role, label: tl(roleNames[role]) }))}
+      {...props}
+    />
   );
 }

@@ -19,9 +19,9 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
 import { t, tl } from "@workspace/ui/lib/language";
 import { useState } from "react";
+import { Choice } from "@/components/choice";
 import { type LoginServerKind, loginServers } from "@/lib/login-servers";
 import { RedirectAddress } from "./redirect-address";
 
@@ -63,17 +63,15 @@ export function WorkSignInForm({ companyId }: { companyId: string }) {
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="kind">{t("Your login system")}</FieldLabel>
-              <NativeSelect
+              <Choice
                 id="kind"
+                items={Object.entries(loginServers).map(([value, { name }]) => ({
+                  value: value as LoginServerKind,
+                  label: name,
+                }))}
                 value={kind}
-                onChange={(event) => setKind(event.target.value as LoginServerKind)}
-              >
-                {Object.entries(loginServers).map(([value, { name }]) => (
-                  <NativeSelectOption key={value} value={value}>
-                    {name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+                onValueChange={setKind}
+              />
             </Field>
             <RedirectAddress companyId={companyId} />
             <Field>
