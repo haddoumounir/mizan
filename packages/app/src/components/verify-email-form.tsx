@@ -3,6 +3,7 @@
 import { Button } from "@workspace/ui/components/button";
 import { FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
+import { t } from "@workspace/ui/lib/language";
 import { authClient } from "../lib/auth-client";
 import { onSubmit } from "../lib/on-submit";
 import { useSubmit } from "../lib/use-submit";
@@ -22,20 +23,20 @@ export function VerifyEmailForm({ email, goTo }: { email: string; goTo: string }
       )}
     >
       <FieldGroup>
-        <CodeField label="Code" />
+        <CodeField label={t("Code")} />
         <FieldError>{error}</FieldError>
-        <SubmitButton pending={pending}>Confirm email</SubmitButton>
+        <SubmitButton pending={pending}>{t("Confirm email")}</SubmitButton>
         <Button
           variant="link"
           disabled={pending}
           onClick={() =>
             submit(
               () => authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" }),
-              () => toast.add({ title: "New code sent", type: "success" }),
+              () => toast.add({ title: t("New code sent"), type: "success" }),
             )
           }
         >
-          Send a new code
+          {t("Send a new code")}
         </Button>
       </FieldGroup>
     </form>

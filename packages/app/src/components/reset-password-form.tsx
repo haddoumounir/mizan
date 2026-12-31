@@ -9,6 +9,7 @@ import {
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
 import { toast } from "@workspace/ui/components/toast";
+import { t } from "@workspace/ui/lib/language";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -30,10 +31,10 @@ export function ResetPasswordForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <AuthHeader title="Reset your password">
+      <AuthHeader title={t("Reset your password")}>
         {sent
-          ? `If ${email} has an account, a 6-digit code is on its way.`
-          : "Enter your email below and we will send you a code"}
+          ? t("If {email} has an account, a 6-digit code is on its way.", { email })
+          : t("Enter your email below and we will send you a code")}
       </AuthHeader>
       {sent ? (
         <form
@@ -46,17 +47,17 @@ export function ResetPasswordForm() {
                   password: String(form.get("password")),
                 }),
               () => {
-                toast.add({ title: "Password changed. Sign in with it.", type: "success" });
+                toast.add({ title: t("Password changed. Sign in with it."), type: "success" });
                 router.push("/sign-in");
               },
             ),
           )}
         >
           <FieldGroup>
-            <CodeField label="Code" />
-            <PasswordField id="password" label="New password" isNew />
+            <CodeField label={t("Code")} />
+            <PasswordField id="password" label={t("New password")} isNew />
             <FieldError>{error}</FieldError>
-            <SubmitButton pending={pending}>Change password</SubmitButton>
+            <SubmitButton pending={pending}>{t("Change password")}</SubmitButton>
           </FieldGroup>
         </form>
       ) : (
@@ -70,7 +71,7 @@ export function ResetPasswordForm() {
         >
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <FieldLabel htmlFor="email">{t("Email")}</FieldLabel>
               <Input
                 id="email"
                 type="email"
@@ -81,12 +82,12 @@ export function ResetPasswordForm() {
               />
             </Field>
             <FieldError>{error}</FieldError>
-            <SubmitButton pending={pending}>Send code</SubmitButton>
+            <SubmitButton pending={pending}>{t("Send code")}</SubmitButton>
           </FieldGroup>
         </form>
       )}
       <FieldDescription className="text-center">
-        <Link href="/sign-in">Back to sign in</Link>
+        <Link href="/sign-in">{t("Back to sign in")}</Link>
       </FieldDescription>
     </div>
   );

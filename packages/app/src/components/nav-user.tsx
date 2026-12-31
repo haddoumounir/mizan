@@ -1,6 +1,11 @@
 "use client";
 
-import { LogoutIcon, UnfoldMoreIcon, UserCircleIcon } from "@hugeicons/core-free-icons";
+import {
+  LanguageCircleIcon,
+  LogoutIcon,
+  UnfoldMoreIcon,
+  UserCircleIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar";
 import {
@@ -16,7 +21,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@workspace/ui/components/sidebar";
+import { t, tl } from "@workspace/ui/lib/language";
 import Link from "next/link";
+import { changeLanguage, otherLanguage } from "./language-choice";
 import { signOut } from "./sign-out-button";
 
 export function NavUser({
@@ -45,7 +52,7 @@ export function NavUser({
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
             <span className="grid flex-1 text-start text-sm leading-tight">
-              <span className="truncate font-medium">{name}</span>
+              <span className="truncate font-medium">{tl(name)}</span>
               <span className="truncate text-xs">{email}</span>
             </span>
             <HugeiconsIcon icon={UnfoldMoreIcon} className="ms-auto" aria-hidden />
@@ -57,12 +64,16 @@ export function NavUser({
                   render={<Link href={accountHref} onClick={() => setOpenMobile(false)} />}
                 >
                   <HugeiconsIcon icon={UserCircleIcon} aria-hidden />
-                  Your account
+                  {t("Your account")}
                 </DropdownMenuItem>
               )}
+              <DropdownMenuItem onClick={changeLanguage}>
+                <HugeiconsIcon icon={LanguageCircleIcon} aria-hidden />
+                <span lang={otherLanguage().lang}>{otherLanguage().name}</span>
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={signOut}>
                 <HugeiconsIcon icon={LogoutIcon} aria-hidden />
-                Sign out
+                {t("Sign out")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

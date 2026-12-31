@@ -10,6 +10,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/input-group";
+import { t, tl } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 import { useState } from "react";
 import { useTyped } from "../lib/use-typed";
@@ -52,7 +53,7 @@ export function PasswordField({ id, label, isNew = false, hint }: Props) {
           type={visible ? "text" : "password"}
           autoComplete={isNew ? "new-password" : "current-password"}
           pattern={isNew ? allRules : undefined}
-          title={isNew ? "Meet every requirement in the list" : undefined}
+          title={isNew ? t("Meet every requirement in the list") : undefined}
           aria-describedby={isNew ? `${id}-strength` : undefined}
           required
           {...field}
@@ -60,7 +61,7 @@ export function PasswordField({ id, label, isNew = false, hint }: Props) {
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label="Show password"
+            aria-label={t("Show password")}
             aria-pressed={visible}
             aria-controls={id}
             onClick={() => setVisible(!visible)}
@@ -84,11 +85,11 @@ function PasswordStrength({ id, password }: { id: string; password: string }) {
       <div
         className="h-1 w-full overflow-hidden rounded-full bg-border"
         role="progressbar"
-        aria-label="Password strength"
+        aria-label={t("Password strength")}
         aria-valuenow={score}
         aria-valuemin={0}
         aria-valuemax={rules.length}
-        aria-valuetext={strength?.text}
+        aria-valuetext={tl(strength?.text ?? "")}
       >
         <div
           className={cn("h-full transition-all duration-500 ease-out", strength?.color)}
@@ -96,9 +97,9 @@ function PasswordStrength({ id, password }: { id: string; password: string }) {
         />
       </div>
       <p id={id} className="text-sm font-medium">
-        {strength?.text}. Must contain:
+        {t("{text}. Must contain:", { text: tl(strength?.text ?? "") })}
       </p>
-      <ul className="flex flex-col gap-1.5" aria-label="Password requirements">
+      <ul className="flex flex-col gap-1.5" aria-label={t("Password requirements")}>
         {rules.map(({ text, met }) => (
           <li key={text} className="flex items-center gap-2">
             <HugeiconsIcon
@@ -113,9 +114,9 @@ function PasswordStrength({ id, password }: { id: string; password: string }) {
                 met ? "text-emerald-600 dark:text-emerald-500" : "text-muted-foreground",
               )}
             >
-              {text}
+              {tl(text)}
               <span className="sr-only">
-                {met ? " - Requirement met" : " - Requirement not met"}
+                {met ? t(" - Requirement met") : t(" - Requirement not met")}
               </span>
             </span>
           </li>

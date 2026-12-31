@@ -7,6 +7,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@workspace/ui/components/sidebar";
+import { t } from "@workspace/ui/lib/language";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -18,7 +19,7 @@ export function NavMain({
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   return (
-    <nav aria-label="Main">
+    <nav aria-label={t("Main")}>
       <SidebarGroup>
         <SidebarMenu>
           {items.map(({ title, href, icon }) => {

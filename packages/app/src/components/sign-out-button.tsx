@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@workspace/ui/components/button";
+import { t } from "@workspace/ui/lib/language";
 import type { ComponentProps } from "react";
 import { authClient } from "../lib/auth-client";
 
@@ -12,7 +13,7 @@ export async function signOut() {
 export function SignOutButton(props: ComponentProps<typeof Button>) {
   return (
     <Button {...props} onClick={signOut}>
-      Sign out
+      {t("Sign out")}
     </Button>
   );
 }

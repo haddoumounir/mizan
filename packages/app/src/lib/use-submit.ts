@@ -1,5 +1,6 @@
 "use client";
 
+import { t, tl } from "@workspace/ui/lib/language";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
@@ -28,8 +29,8 @@ export function useSubmit() {
         if (result.error) {
           setError(
             result.error.status === 429
-              ? "Too many attempts. Wait a minute, then try again."
-              : (result.error.message ?? "Something went wrong. Try again."),
+              ? t("Too many attempts. Wait a minute, then try again.")
+              : tl(result.error.message ?? "Something went wrong. Try again."),
           );
           return;
         }
@@ -37,7 +38,7 @@ export function useSubmit() {
         // Safari cancels this when the page is leaving, and Next.js then loads the old page again.
         if (!leaving.current) router.refresh();
       } catch {
-        setError("Mizan could not be reached. Check your connection and try again.");
+        setError(t("Mizan could not be reached. Check your connection and try again."));
       }
     });
   }

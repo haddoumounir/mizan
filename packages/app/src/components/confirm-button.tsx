@@ -12,6 +12,7 @@ import {
 } from "@workspace/ui/components/alert-dialog";
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
+import { t } from "@workspace/ui/lib/language";
 import { useState } from "react";
 import { useSubmit } from "../lib/use-submit";
 import { SubmitButton } from "./submit-button";
@@ -46,7 +47,7 @@ export function ConfirmButton<T extends { error?: { message?: string; status?: n
         </AlertDialogHeader>
         <FieldError>{error}</FieldError>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t("Cancel")}</AlertDialogCancel>
           <SubmitButton
             type="button"
             variant="destructive"
