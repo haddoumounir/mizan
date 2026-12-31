@@ -1,16 +1,18 @@
 import { PageHeader } from "@workspace/app/components/page-header";
+import { loadLanguage, pageTitle } from "@workspace/app/lib/language";
 import { canSimulate, OverviewQuery } from "@workspace/contracts";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@workspace/ui/components/empty";
-import type { Metadata } from "next";
+import { t } from "@workspace/ui/lib/language";
 import { NoSales } from "@/components/no-sales";
 import { SalesFilters } from "@/components/sales-filters";
 import { getFilterChoices, getProfitChange, listScenarios, requireCompany } from "@/lib/session";
 import { SavedScenarios } from "./saved-scenarios";
 import { Simulator } from "./simulator";
 
-export const metadata: Metadata = { title: "Scenarios" };
+export const generateMetadata = pageTitle("Scenarios");
 
 export default async function ScenariosPage({ searchParams }: PageProps<"/scenarios">) {
+  await loadLanguage();
   const { can } = await requireCompany();
   const query = OverviewQuery.safeParse(await searchParams).data ?? OverviewQuery.parse({});
   const [sales, choices, scenarios] = await Promise.all([
@@ -22,8 +24,10 @@ export default async function ScenariosPage({ searchParams }: PageProps<"/scenar
   return (
     <>
       <PageHeader
-        title="Scenarios"
-        description="Try a new price, cost or discount, and see what it would do to gross profit."
+        title={t("Scenarios")}
+        description={t(
+          "Try a new price, cost or discount, and see what it would do to gross profit.",
+        )}
       />
       {sales ? (
         <>
@@ -33,8 +37,8 @@ export default async function ScenariosPage({ searchParams }: PageProps<"/scenar
           ) : (
             <Empty className="border">
               <EmptyHeader>
-                <EmptyTitle>Nothing was sold here</EmptyTitle>
-                <EmptyDescription>Choose a longer period or other filters.</EmptyDescription>
+                <EmptyTitle>{t("Nothing was sold here")}</EmptyTitle>
+                <EmptyDescription>{t("Choose a longer period or other filters.")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           )}

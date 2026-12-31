@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import { FieldDescription, FieldError, FieldGroup } from "@workspace/ui/components/field";
+import { t } from "@workspace/ui/lib/language";
 import { useState } from "react";
 import { CopyValue } from "@/components/copy-value";
 import { RedirectAddress } from "./redirect-address";
@@ -38,15 +39,19 @@ export function WorkSignIn({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          Work sign-in
+          {" "}
+          {t("Work sign-in")}
           <Badge variant={verified ? "secondary" : "outline"}>
-            {verified ? "On" : "Waiting for your domain"}
+            {verified ? t("On") : t("Waiting for your domain")}
           </Badge>
         </CardTitle>
         <CardDescription>
           {verified
-            ? `People with an @${domain} address can sign in through ${issuer}.`
-            : `Nobody can use it until you prove that your company owns ${domain}.`}
+            ? t("People with an @{domain} address can sign in through {issuer}.", {
+                domain,
+                issuer,
+              })
+            : t("Nobody can use it until you prove that your company owns {domain}.", { domain })}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -63,17 +68,19 @@ export function WorkSignIn({
                 )
               }
             >
-              Verify {domain}
+              {t("Verify {domain}", { domain })}
             </Button>
           )}
           {!verified && token && (
             <>
               <FieldDescription>
-                Add this TXT record where {domain} is managed, then check it. New records can take a
-                few minutes to appear.
+                {t(
+                  "Add this TXT record where {domain} is managed, then check it. New records can take a few minutes to appear.",
+                  { domain },
+                )}
               </FieldDescription>
-              <CopyValue label="Record name" value={`_mizan-${providerId}.${domain}`} />
-              <CopyValue label="Record value" value={token} />
+              <CopyValue label={t("Record name")} value={`_mizan-${providerId}.${domain}`} />
+              <CopyValue label={t("Record value")} value={token} />
               <SubmitButton
                 type="button"
                 className="self-start"
@@ -82,12 +89,12 @@ export function WorkSignIn({
                   submit(async () => {
                     const result = await authClient.sso.verifyDomain({ providerId });
                     return result.error?.status === 502
-                      ? { error: { message: "The record was not found yet. Try again soon." } }
+                      ? { error: { message: t("The record was not found yet. Try again soon.") } }
                       : result;
                   })
                 }
               >
-                Check the record
+                {t("Check the record")}
               </SubmitButton>
             </>
           )}
@@ -96,9 +103,11 @@ export function WorkSignIn({
       </CardContent>
       <CardFooter>
         <ConfirmButton
-          label="Remove work sign-in"
-          title="Remove work sign-in?"
-          description="Your staff can no longer use their work account. They keep their access and can sign in with a code sent by email."
+          label={t("Remove work sign-in")}
+          title={t("Remove work sign-in?")}
+          description={t(
+            "Your staff can no longer use their work account. They keep their access and can sign in with a code sent by email.",
+          )}
           request={() => authClient.sso.deleteProvider({ providerId })}
         />
       </CardFooter>

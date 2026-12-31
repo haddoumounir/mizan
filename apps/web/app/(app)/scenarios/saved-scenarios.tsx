@@ -2,7 +2,7 @@
 
 import { ConfirmButton } from "@workspace/app/components/confirm-button";
 import { api } from "@workspace/app/lib/api";
-import { caseLabels, caseNames, type Scenario, scenarioScope } from "@workspace/contracts";
+import { caseLabels, caseNames, type Scenario } from "@workspace/contracts";
 import {
   Card,
   CardContent,
@@ -23,7 +23,9 @@ import {
   formatPercent,
   formatSigned,
 } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoney } from "@workspace/ui/lib/money";
+import { scenarioScope } from "@/lib/words";
 import { WriteDecisionButton } from "./write-decision-button";
 
 const gain = (value: number) => formatSigned(Math.round(value), formatMoney);
@@ -39,26 +41,27 @@ export function SavedScenarios({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Saved scenarios</CardTitle>
+        <CardTitle>{t("Saved scenarios")}</CardTitle>
         <CardDescription>
-          Side by side, with the numbers from the day they were saved. The last three columns say
-          how much gross profit would change.
+          {t(
+            "Side by side, with the numbers from the day they were saved. The last three columns say how much gross profit would change.",
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <DataTable caption="Saved scenarios">
+        <DataTable caption={t("Saved scenarios")}>
           <DataTableHeader>
             <DataTableRow>
-              <DataTableHead>Scenario</DataTableHead>
-              <DataTableHead align="end">Break-even units</DataTableHead>
+              <DataTableHead>{t("Scenario")}</DataTableHead>
+              <DataTableHead align="end">{t("Break-even units")}</DataTableHead>
               {caseNames.map((name) => (
                 <DataTableHead key={name} align="end">
-                  {caseLabels[name]}
+                  {tl(caseLabels[name])}
                 </DataTableHead>
               ))}
               {canWrite && (
                 <DataTableHead>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("Actions")}</span>
                 </DataTableHead>
               )}
             </DataTableRow>
@@ -79,7 +82,7 @@ export function SavedScenarios({
                   </DataTableCell>
                   <DataTableCell align="end">
                     {result.breakEven === null
-                      ? "None"
+                      ? t("None")
                       : formatSigned(result.breakEven, (value) =>
                           formatPercent(value, { maximumFractionDigits: 1 }),
                         )}
@@ -94,10 +97,12 @@ export function SavedScenarios({
                       <div className="flex flex-wrap items-center justify-end gap-2">
                         <WriteDecisionButton scenarioId={id} variant="outline" />
                         <ConfirmButton
-                          label="Delete"
+                          label={t("Delete")}
                           size="sm"
-                          title={`Delete “${name}”?`}
-                          description="The scenario and its numbers are gone for good. Sales are not touched."
+                          title={t("Delete “{name}”?", { name })}
+                          description={t(
+                            "The scenario and its numbers are gone for good. Sales are not touched.",
+                          )}
                           request={() => api("DELETE", `/scenarios/${id}`)}
                         />
                       </div>

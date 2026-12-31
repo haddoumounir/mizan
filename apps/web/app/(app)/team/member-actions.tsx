@@ -7,6 +7,7 @@ import type { CompanyRole } from "@workspace/contracts";
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
+import { t, tl } from "@workspace/ui/lib/language";
 import { type GivenRole, RoleSelect } from "@/components/role-select";
 import { roleNames } from "@/lib/roles";
 
@@ -23,23 +24,29 @@ export function MemberActions({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <RoleSelect
-        aria-label={`Role of ${name}`}
+        aria-label={t("Role of {name}", { name })}
         value={role}
         disabled={pending}
         onChange={(event) => {
           const next = event.target.value as GivenRole;
           submit(
             () => authClient.organization.updateMemberRole({ memberId, role: next }),
-            () => toast.add({ title: `${name} is now ${roleNames[next]}`, type: "success" }),
+            () =>
+              toast.add({
+                title: t("{name} is now {value}", { name, value: tl(roleNames[next]) }),
+                type: "success",
+              }),
           );
         }}
       />
       <FieldError>{error}</FieldError>
       <ConfirmButton
         size="sm"
-        label="Remove"
-        title={`Remove ${name}?`}
-        description="They lose access to this company's data at once. Their Mizan account stays."
+        label={t("Remove")}
+        title={t("Remove {name}?", { name })}
+        description={t(
+          "They lose access to this company's data at once. Their Mizan account stays.",
+        )}
         request={() => authClient.organization.removeMember({ memberIdOrEmail: memberId })}
       />
     </div>
@@ -55,10 +62,10 @@ export function CancelInvitation({ invitationId, email }: { invitationId: string
         variant="outline"
         size="sm"
         disabled={pending}
-        aria-label={`Cancel the invitation for ${email}`}
+        aria-label={t("Cancel the invitation for {email}", { email })}
         onClick={() => submit(() => authClient.organization.cancelInvitation({ invitationId }))}
       >
-        Cancel
+        {t("Cancel")}
       </Button>
     </div>
   );

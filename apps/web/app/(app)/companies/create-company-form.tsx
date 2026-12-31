@@ -6,6 +6,7 @@ import { onSubmit } from "@workspace/app/lib/on-submit";
 import { useSubmit } from "@workspace/app/lib/use-submit";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
+import { t } from "@workspace/ui/lib/language";
 import { useRouter } from "next/navigation";
 
 export function CreateCompanyForm() {
@@ -28,12 +29,12 @@ export function CreateCompanyForm() {
     >
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="name">Company name</FieldLabel>
+          <FieldLabel htmlFor="name">{t("Company name")}</FieldLabel>
           <Input id="name" name="name" autoComplete="organization" required pattern=".*\S.*" />
         </Field>
         <FieldError>{error}</FieldError>
         <SubmitButton pending={pending} className="self-start">
-          Create company
+          {t("Create company")}
         </SubmitButton>
       </FieldGroup>
     </form>

@@ -22,6 +22,7 @@ import {
 import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-group";
 import { formatDateRange, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -86,7 +87,7 @@ export function ProfitReport({
   const [causeHovered, setCauseHovered] = useState<string | null>(null);
   const [groupsHovered, setGroupsHovered] = useState<(string | null)[]>([]);
   const { current, previous, groups } = change;
-  const split = splits[query.by].toLowerCase();
+  const split = tl(splits[query.by]).toLowerCase();
   const now = formatDateRange({ start: new Date(change.from), end: new Date(change.to) });
   const before = formatDateRange({
     start: new Date(change.previousFrom),
@@ -107,8 +108,8 @@ export function ProfitReport({
     <LinkProvider component={InPlaceLink}>
       <div className="flex flex-col gap-4">
         <QuestionCard
-          title="What changed your profit"
-          question={`${now}, compared with ${before}.`}
+          title={t("What changed your profit")}
+          question={t("{now}, compared with {before}.", { now, before })}
         >
           <div className="grid gap-4 @3xl:grid-cols-5 @3xl:gap-8">
             <div className="flex min-w-0 flex-col gap-4 @3xl:col-span-3">
@@ -117,22 +118,22 @@ export function ProfitReport({
                 <KPIChange
                   value={current.profit}
                   previous={previous.profit}
-                  comparison="the period before"
+                  comparison={t("the period before")}
                 />
               </div>
               <ProfitFlow change={change} hovered={causeHovered} onHoverChange={setCauseHovered} />
             </div>
             <div className="min-w-0 @3xl:col-span-2">
               <DataTable
-                caption="What changed gross profit"
+                caption={t("What changed gross profit")}
                 className="md:[--data-table-cell-py:0.375rem]"
                 density="compact"
               >
                 <DataTableHeader>
                   <DataTableRow>
-                    <DataTableHead>Cause</DataTableHead>
-                    <DataTableHead align="end">Change</DataTableHead>
-                    <DataTableHead>What it means</DataTableHead>
+                    <DataTableHead>{t("Cause")}</DataTableHead>
+                    <DataTableHead align="end">{t("Change")}</DataTableHead>
+                    <DataTableHead>{t("What it means")}</DataTableHead>
                   </DataTableRow>
                 </DataTableHeader>
                 <DataTableBody>
@@ -140,18 +141,18 @@ export function ProfitReport({
                     <DataTableRow
                       key={part}
                       className={lit}
-                      highlighted={causes[part].label === causeHovered}
-                      onMouseEnter={() => setCauseHovered(causes[part].label)}
+                      highlighted={tl(causes[part].label) === causeHovered}
+                      onMouseEnter={() => setCauseHovered(tl(causes[part].label))}
                       onMouseLeave={() => setCauseHovered(null)}
                     >
                       <DataTableRowHead className="whitespace-nowrap" primary>
-                        {causes[part].label}
+                        {tl(causes[part].label)}
                       </DataTableRowHead>
                       <DataTableCell align="end">
                         {Math.round(change.parts[part]) === 0 ? "—" : signed(change.parts[part])}
                       </DataTableCell>
                       <DataTableCell className="w-full whitespace-normal text-muted-foreground">
-                        {causes[part].meaning}
+                        {tl(causes[part].meaning)}
                       </DataTableCell>
                     </DataTableRow>
                   ))}
@@ -167,14 +168,16 @@ export function ProfitReport({
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <h2 className="font-semibold tracking-tight">Look closer</h2>
+            <h2 className="font-semibold tracking-tight">{t("Look closer")}</h2>
             <p className="text-muted-foreground text-sm">
-              The split decides what counts as mix, new and dropped. The total stays the same.
+              {t(
+                "The split decides what counts as mix, new and dropped. The total stays the same.",
+              )}
             </p>
           </div>
           <ScrollArea className="max-w-full">
             <ToggleGroup
-              aria-label="Split by"
+              aria-label={t("Split by")}
               variant="outline"
               size="sm"
               spacing={0}
@@ -189,7 +192,7 @@ export function ProfitReport({
             >
               {Object.entries(splits).map(([value, label]) => (
                 <ToggleGroupItem key={value} value={value}>
-                  {label}
+                  {tl(label)}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -205,28 +208,31 @@ export function ProfitReport({
           />
           <QuestionCard
             className="[--data-table-surface:var(--color-card)] xl:col-span-2"
-            title="The full picture"
+            title={t("The full picture")}
             question={
               query.by === "product"
-                ? "What each cause did to every product."
-                : "Choose a name to look inside it."
+                ? t("What each cause did to every product.")
+                : t("Choose a name to look inside it.")
             }
           >
             <DataTable
-              caption={`Every cause by ${split}`}
+              caption={t("Every cause by {split}", { split })}
               className="[--data-table-cell-py:0.375rem]"
               density="compact"
             >
               <DataTableHeader className="border-0">
                 <DataTableRow className="border-0">
-                  <DataTableHead sticky>{splits[query.by]}</DataTableHead>
-                  {["Before", "Now", "Change", ...moved.map((part) => causes[part].label)].map(
-                    (label) => (
-                      <DataTableHead key={label} align="end">
-                        {label}
-                      </DataTableHead>
-                    ),
-                  )}
+                  <DataTableHead sticky>{tl(splits[query.by])}</DataTableHead>
+                  {[
+                    t("Before"),
+                    t("Now"),
+                    t("Change"),
+                    ...moved.map((part) => tl(causes[part].label)),
+                  ].map((label) => (
+                    <DataTableHead key={label} align="end">
+                      {label}
+                    </DataTableHead>
+                  ))}
                 </DataTableRow>
               </DataTableHeader>
               <DataTableBody>

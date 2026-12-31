@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import { FieldDescription, FieldError, FieldGroup } from "@workspace/ui/components/field";
+import { t } from "@workspace/ui/lib/language";
 import { useState } from "react";
 import { CopyValue } from "@/components/copy-value";
 
@@ -30,13 +31,14 @@ export function DirectorySettings({ directory }: { directory: Directory }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          Staff directory
-          {connection && <Badge variant="secondary">On</Badge>}
+          {" "}
+          {t("Staff directory")}
+          {connection && <Badge variant="secondary">{t("On")}</Badge>}
         </CardTitle>
         <CardDescription>
-          Let your IT system add and remove people automatically (SCIM). People in the group “Mizan
-          Admins” become Admin, those in “Mizan Analysts” become Analyst, and everyone else becomes
-          Viewer.
+          {t(
+            "Let your IT system add and remove people automatically (SCIM). People in the group “Mizan Admins” become Admin, those in “Mizan Analysts” become Analyst, and everyone else becomes Viewer.",
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -44,24 +46,27 @@ export function DirectorySettings({ directory }: { directory: Directory }) {
           {token && (
             <>
               <FieldDescription>
-                Paste both into your directory now. The token is not shown again.
+                {t("Paste both into your directory now. The token is not shown again.")}
               </FieldDescription>
-              <CopyValue label="Address" value={token.url} />
-              <CopyValue label="Token" value={token.token} />
+              <CopyValue label={t("Address")} value={token.url} />
+              <CopyValue label={t("Token")} value={token.token} />
             </>
           )}
           {connection && (
             <FieldDescription>
               {connection.lastUsedAt
-                ? `Your directory last connected on ${day(connection.lastUsedAt)}.`
-                : "Your directory has not connected yet."}{" "}
-              The token stops working on {day(connection.expiresAt)}.
+                ? t("Your directory last connected on {lastUsedAt}.", {
+                    lastUsedAt: day(connection.lastUsedAt),
+                  })
+                : t("Your directory has not connected yet.")}{" "}
+              {t("The token stops working on {day}.", { day: day(connection.expiresAt) })}
             </FieldDescription>
           )}
           {!connection && !verifiedDomains.length && (
             <FieldDescription>
-              Set up work sign-in and verify your domain first. A directory can only manage people
-              on a domain you own.
+              {t(
+                "Set up work sign-in and verify your domain first. A directory can only manage people on a domain you own.",
+              )}
             </FieldDescription>
           )}
           <FieldError>{error}</FieldError>
@@ -74,7 +79,7 @@ export function DirectorySettings({ directory }: { directory: Directory }) {
                 submit(() => api("POST", "/directory", { answer: DirectoryToken }), showToken)
               }
             >
-              Connect a directory
+              {t("Connect a directory")}
             </SubmitButton>
           )}
         </FieldGroup>
@@ -82,16 +87,20 @@ export function DirectorySettings({ directory }: { directory: Directory }) {
       {connection && (
         <CardFooter className="flex flex-wrap gap-2">
           <ConfirmButton
-            label="Replace token"
-            title="Replace the token?"
-            description="The current token stops working at once, so your directory cannot update people until you give it the new one."
+            label={t("Replace token")}
+            title={t("Replace the token?")}
+            description={t(
+              "The current token stops working at once, so your directory cannot update people until you give it the new one.",
+            )}
             request={() => api("POST", "/directory/token", { answer: DirectoryToken })}
             onDone={showToken}
           />
           <ConfirmButton
-            label="Disconnect"
-            title="Disconnect the directory?"
-            description="Everyone it manages loses access to this company at once, except owners. You would have to invite them again."
+            label={t("Disconnect")}
+            title={t("Disconnect the directory?")}
+            description={t(
+              "Everyone it manages loses access to this company at once, except owners. You would have to invite them again.",
+            )}
             request={() => api("DELETE", "/directory")}
             onDone={() => setToken(undefined)}
           />

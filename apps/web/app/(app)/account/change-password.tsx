@@ -8,6 +8,7 @@ import { useSubmit } from "@workspace/app/lib/use-submit";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
+import { t } from "@workspace/ui/lib/language";
 import { useState } from "react";
 
 export function ChangePassword() {
@@ -16,7 +17,7 @@ export function ChangePassword() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Password</CardTitle>
+        <CardTitle>{t("Password")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form
@@ -32,7 +33,7 @@ export function ChangePassword() {
               () => {
                 setChanges(changes + 1);
                 toast.add({
-                  title: "Password changed. Your other devices were signed out.",
+                  title: t("Password changed. Your other devices were signed out."),
                   type: "success",
                 });
               },
@@ -40,11 +41,11 @@ export function ChangePassword() {
           )}
         >
           <FieldGroup key={changes}>
-            <PasswordField id="current" label="Current password" />
-            <PasswordField id="new" label="New password" isNew />
+            <PasswordField id="current" label={t("Current password")} />
+            <PasswordField id="new" label={t("New password")} isNew />
             <FieldError>{error}</FieldError>
             <SubmitButton pending={pending} className="self-start">
-              Change password
+              {t("Change password")}
             </SubmitButton>
           </FieldGroup>
         </form>

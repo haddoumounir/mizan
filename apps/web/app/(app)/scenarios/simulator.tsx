@@ -9,7 +9,6 @@ import {
   type ProfitChange,
   Scenario,
   type ScenarioChanges,
-  scenarioScope,
   simulate,
 } from "@workspace/contracts";
 import {
@@ -21,6 +20,7 @@ import {
 } from "@workspace/ui/components/card";
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -35,9 +35,16 @@ import {
   ItemTitle,
 } from "@workspace/ui/components/item";
 import { Slider } from "@workspace/ui/components/slider";
-import { formatPercent, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-group";
+import {
+  formatNumber,
+  formatPercent,
+  formatSigned,
+} from "@workspace/ui/lib/dashboardblocks/format";
+import { t } from "@workspace/ui/lib/language";
 import { useState } from "react";
 import { ScenarioOutcome } from "@/components/scenario-outcome";
+import { scenarioScope } from "@/lib/words";
 import { WriteDecisionButton } from "./write-decision-button";
 
 const oneDecimal = { maximumFractionDigits: 1 };
@@ -61,23 +68,49 @@ export function Simulator({
   const [typedName, setTypedName] = useState<string>();
   const [saved, setSaved] = useState<Pick<Scenario, "id" | "name">>();
   const { pending, error, submit } = useSubmit();
-  const result = simulate(sales, changes);
+  const [closing, setClosing] = useState<ScenarioChanges["closing"]>();
+  const [lastClosing, setLastClosing] = useState({ costs: 0, lost: 50 });
+  // Other filters lead to other sales, in which there may be no store to close.
+  const plan: ScenarioChanges =
+    closing && query.store ? { price: 0, cost: 0, discount: 0, sensitivity: 0, closing } : changes;
+  const result = simulate(sales, plan);
 
-  const parts = [
-    changes.price && `Price ${inPercent(changes.price)}`,
-    changes.cost && `Unit cost ${inPercent(changes.cost)}`,
-    changes.discount && `Discount ${formatSigned(changes.discount, String)} points`,
-  ].filter(Boolean);
+  const parts = plan.closing
+    ? [plan.closing.costs > 0 && t("Close the store")].filter(Boolean)
+    : [
+        changes.price && t("Price {price}", { price: inPercent(changes.price) }),
+        changes.cost && t("Unit cost {cost}", { cost: inPercent(changes.cost) }),
+        changes.discount &&
+          t("Discount {discount} points", {
+            discount: formatSigned(changes.discount, formatNumber),
+          }),
+      ].filter(Boolean);
   const scope = scenarioScope({ query });
-  const suggestedName = [parts.join(", ") || "No change", ...(scope === "All sales" ? [] : [scope])]
+  const suggestedName = [
+    parts.join(", ") || t("No change"),
+    ...(scope === t("All sales") ? [] : [scope]),
+  ]
     .join(": ")
     .slice(0, 100);
 
+  function changeClosing(part: Partial<typeof lastClosing>) {
+    const next = { ...lastClosing, ...part };
+    setLastClosing(next);
+    setClosing(next);
+  }
+
   const controls = [
-    { key: "price", label: "Price", min: -20, max: 20, step: 0.5, shown: inPercent(changes.price) },
+    {
+      key: "price",
+      label: t("Price"),
+      min: -20,
+      max: 20,
+      step: 0.5,
+      shown: inPercent(changes.price),
+    },
     {
       key: "cost",
-      label: "Unit cost",
+      label: t("Unit cost"),
       min: -20,
       max: 20,
       step: 0.5,
@@ -85,7 +118,7 @@ export function Simulator({
     },
     {
       key: "discount",
-      label: "Average discount",
+      label: t("Average discount"),
       min: -Math.min(20, Math.ceil(sales.discount * 100)),
       max: 20,
       step: 0.5,
@@ -93,11 +126,11 @@ export function Simulator({
     },
     {
       key: "sensitivity",
-      label: "If customers pay 1% more, they buy",
+      label: t("If customers pay 1% more, they buy"),
       min: 0,
       max: 4,
       step: 0.1,
-      shown: `${changes.sensitivity}% less`,
+      shown: t("{share} less", { share: formatPercent(changes.sensitivity / 100, oneDecimal) }),
     },
   ] as const;
 
@@ -105,9 +138,13 @@ export function Simulator({
     <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <Card>
         <CardHeader>
-          <CardTitle>What would you change?</CardTitle>
+          <CardTitle>{t("What would you change?")}</CardTitle>
           <CardDescription>
-            How customers react is your guess: Mizan cannot know it from past sales.
+            {query.store
+              ? t("How customers react is your guess: Mizan cannot know it from past sales.")
+              : t(
+                  "How customers react is your guess. Choose a store above to see what closing it would do.",
+                )}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -116,7 +153,7 @@ export function Simulator({
               submit(
                 () =>
                   api("POST", "/scenarios", {
-                    body: { name: form.get("name"), query, changes },
+                    body: { name: form.get("name"), query, changes: plan },
                     answer: Scenario.pick({ id: true, name: true }),
                   }),
                 ({ data }) => {
@@ -127,30 +164,90 @@ export function Simulator({
             )}
           >
             <FieldGroup>
-              {controls.map(({ key, label, min, max, step, shown }) => (
-                <Field key={key}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <FieldTitle id={`${key}-label`}>{label}</FieldTitle>
-                    <output className="text-sm font-medium whitespace-nowrap tabular-nums">
-                      {shown}
-                    </output>
-                  </div>
-                  <Slider
-                    aria-labelledby={`${key}-label`}
-                    min={min}
-                    max={max}
-                    step={step}
-                    value={[changes[key]]}
-                    onValueChange={(value) =>
-                      setChanges({ ...changes, [key]: Array.isArray(value) ? value[0] : value })
-                    }
-                  />
-                </Field>
-              ))}
+              {query.store && (
+                <ToggleGroup
+                  aria-label={t("What to try")}
+                  variant="outline"
+                  size="sm"
+                  value={[plan.closing ? "close" : "change"]}
+                  onValueChange={([choice]) =>
+                    choice && setClosing(choice === "close" ? lastClosing : undefined)
+                  }
+                >
+                  <ToggleGroupItem value="change">{t("Change prices")}</ToggleGroupItem>
+                  <ToggleGroupItem value="close">{t("Close the store")}</ToggleGroupItem>
+                </ToggleGroup>
+              )}
+              {plan.closing && (
+                <>
+                  <Field>
+                    <FieldLabel htmlFor="costs">
+                      {t("What it costs to run in this period, in €")}
+                    </FieldLabel>
+                    <Input
+                      id="costs"
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      max={1_000_000_000}
+                      step="any"
+                      value={plan.closing.costs || ""}
+                      placeholder="0"
+                      onChange={({ target }) =>
+                        changeClosing({ costs: Math.max(0, target.valueAsNumber || 0) })
+                      }
+                    />
+                    <FieldDescription>
+                      {t("Rent, salaries and energy. Sales files do not have these costs.")}
+                    </FieldDescription>
+                  </Field>
+                  <Field>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <FieldTitle id="lost-label">
+                        {t("Sales lost, not moved to other stores")}
+                      </FieldTitle>
+                      <output className="text-sm font-medium whitespace-nowrap tabular-nums">
+                        {plan.closing.lost}%
+                      </output>
+                    </div>
+                    <Slider
+                      aria-labelledby="lost-label"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={[plan.closing.lost]}
+                      onValueChange={(value) =>
+                        changeClosing({ lost: Number(Array.isArray(value) ? value[0] : value) })
+                      }
+                    />
+                  </Field>
+                </>
+              )}
+              {!plan.closing &&
+                controls.map(({ key, label, min, max, step, shown }) => (
+                  <Field key={key}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <FieldTitle id={`${key}-label`}>{label}</FieldTitle>
+                      <output className="text-sm font-medium whitespace-nowrap tabular-nums">
+                        {shown}
+                      </output>
+                    </div>
+                    <Slider
+                      aria-labelledby={`${key}-label`}
+                      min={min}
+                      max={max}
+                      step={step}
+                      value={[changes[key]]}
+                      onValueChange={(value) =>
+                        setChanges({ ...changes, [key]: Array.isArray(value) ? value[0] : value })
+                      }
+                    />
+                  </Field>
+                ))}
               {canSave && (
                 <>
                   <Field>
-                    <FieldLabel htmlFor="name">Name</FieldLabel>
+                    <FieldLabel htmlFor="name">{t("Name")}</FieldLabel>
                     <Input
                       id="name"
                       name="name"
@@ -162,15 +259,17 @@ export function Simulator({
                   </Field>
                   <FieldError>{error}</FieldError>
                   <SubmitButton pending={pending} disabled={pending || !parts.length}>
-                    Save scenario
+                    {t("Save scenario")}
                   </SubmitButton>
                   <div role="status">
                     {saved && (
                       <Item variant="muted">
                         <ItemContent className="basis-full">
-                          <ItemTitle>Scenario saved</ItemTitle>
+                          <ItemTitle>{t("Scenario saved")}</ItemTitle>
                           <ItemDescription className="line-clamp-none">
-                            Next, write a decision from “{saved.name}”, or save more to compare.
+                            {t("Next, write a decision from “{name}”, or save more to compare.", {
+                              name: saved.name,
+                            })}
                           </ItemDescription>
                         </ItemContent>
                         <ItemActions className="flex-wrap">

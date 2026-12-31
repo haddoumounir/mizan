@@ -20,6 +20,7 @@ import {
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select";
+import { t, tl } from "@workspace/ui/lib/language";
 import { useState } from "react";
 import { type LoginServerKind, loginServers } from "@/lib/login-servers";
 import { RedirectAddress } from "./redirect-address";
@@ -52,16 +53,16 @@ export function WorkSignInForm({ companyId }: { companyId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Work sign-in</CardTitle>
+        <CardTitle>{t("Work sign-in")}</CardTitle>
         <CardDescription>
-          Let your staff sign in with their work account. New people join as Viewer.
+          {t("Let your staff sign in with their work account. New people join as Viewer.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form className="max-w-lg" onSubmit={onSubmit(connect)}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="kind">Your login system</FieldLabel>
+              <FieldLabel htmlFor="kind">{t("Your login system")}</FieldLabel>
               <NativeSelect
                 id="kind"
                 value={kind}
@@ -76,24 +77,24 @@ export function WorkSignInForm({ companyId }: { companyId: string }) {
             </Field>
             <RedirectAddress companyId={companyId} />
             <Field>
-              <FieldLabel htmlFor="address">{server.field}</FieldLabel>
+              <FieldLabel htmlFor="address">{tl(server.field)}</FieldLabel>
               <Input
                 key={kind}
                 id="address"
                 name="address"
                 placeholder={server.placeholder}
                 pattern={server.pattern}
-                title={`Looks like ${server.placeholder}`}
+                title={t("Looks like {placeholder}", { placeholder: server.placeholder })}
                 autoComplete="off"
                 required
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="clientId">Client ID</FieldLabel>
+              <FieldLabel htmlFor="clientId">{t("Client ID")}</FieldLabel>
               <Input id="clientId" name="clientId" autoComplete="off" required />
             </Field>
             <Field>
-              <FieldLabel htmlFor="clientSecret">Client secret</FieldLabel>
+              <FieldLabel htmlFor="clientSecret">{t("Client secret")}</FieldLabel>
               <Input
                 id="clientSecret"
                 name="clientSecret"
@@ -103,23 +104,23 @@ export function WorkSignInForm({ companyId }: { companyId: string }) {
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="domain">Email domain</FieldLabel>
+              <FieldLabel htmlFor="domain">{t("Email domain")}</FieldLabel>
               <Input
                 id="domain"
                 name="domain"
                 placeholder="acme.com"
                 pattern="[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
-                title="Looks like acme.com"
+                title={t("Looks like acme.com")}
                 autoComplete="off"
                 required
               />
               <FieldDescription>
-                You will prove that your company owns it in the next step.
+                {t("You will prove that your company owns it in the next step.")}
               </FieldDescription>
             </Field>
             <FieldError>{error}</FieldError>
             <SubmitButton pending={pending} className="self-start">
-              Connect
+              {t("Connect")}
             </SubmitButton>
           </FieldGroup>
         </form>

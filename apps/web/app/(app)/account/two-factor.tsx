@@ -15,6 +15,7 @@ import {
 } from "@workspace/ui/components/card";
 import { FieldDescription, FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { toast } from "@workspace/ui/components/toast";
+import { t } from "@workspace/ui/lib/language";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { CopyValue } from "@/components/copy-value";
@@ -23,8 +24,9 @@ function BackupCodes({ codes }: { codes: string[] }) {
   return (
     <FieldGroup>
       <FieldDescription>
-        Save these codes somewhere safe. Each one signs you in once if you lose your phone. They are
-        not shown again.
+        {t(
+          "Save these codes somewhere safe. Each one signs you in once if you lose your phone. They are not shown again.",
+        )}
       </FieldDescription>
       <ul className="grid max-w-sm grid-cols-2 gap-2 font-mono" dir="ltr">
         {codes.map((code) => (
@@ -43,11 +45,11 @@ export function TwoFactor({ enabled }: { enabled: boolean }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Two-factor sign-in</CardTitle>
+        <CardTitle>{t("Two-factor sign-in")}</CardTitle>
         <CardDescription>
           {enabled
-            ? "On. Signing in needs your password and a code from your phone."
-            : "Off. Turn it on to also ask for a code from your phone when you sign in."}
+            ? t("On. Signing in needs your password and a code from your phone.")
+            : t("Off. Turn it on to also ask for a code from your phone when you sign in.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -62,25 +64,25 @@ export function TwoFactor({ enabled }: { enabled: boolean }) {
                 () => {
                   setSavedCodes(setup.backupCodes);
                   setSetup(undefined);
-                  toast.add({ title: "Two-factor is on", type: "success" });
+                  toast.add({ title: t("Two-factor is on"), type: "success" });
                 },
               ),
             )}
           >
             <FieldGroup>
               <FieldDescription>
-                Scan this with an authenticator app, then enter the code it shows.
+                {t("Scan this with an authenticator app, then enter the code it shows.")}
               </FieldDescription>
               {/* A white border, because phones cannot read it on a dark background. */}
-              <QRCodeSVG value={setup.totpURI} size={176} marginSize={2} title="Setup code" />
+              <QRCodeSVG value={setup.totpURI} size={176} marginSize={2} title={t("Setup code")} />
               <CopyValue
-                label="Or type this key"
+                label={t("Or type this key")}
                 value={new URL(setup.totpURI).searchParams.get("secret") ?? ""}
               />
-              <CodeField label="Code from the app" />
+              <CodeField label={t("Code from the app")} />
               <FieldError>{error}</FieldError>
               <SubmitButton pending={pending} className="self-start">
-                Turn on
+                {t("Turn on")}
               </SubmitButton>
             </FieldGroup>
           </form>
@@ -99,10 +101,10 @@ export function TwoFactor({ enabled }: { enabled: boolean }) {
             )}
           >
             <FieldGroup>
-              <PasswordField id="password" label="Your password" />
+              <PasswordField id="password" label={t("Your password")} />
               <FieldError>{error}</FieldError>
               <SubmitButton pending={pending} className="self-start">
-                Set up two-factor
+                {t("Set up two-factor")}
               </SubmitButton>
             </FieldGroup>
           </form>
@@ -123,21 +125,21 @@ export function TwoFactor({ enabled }: { enabled: boolean }) {
                   () => authClient.twoFactor.disable({ password }),
                   () => {
                     setSavedCodes(undefined);
-                    toast.add({ title: "Two-factor is off", type: "success" });
+                    toast.add({ title: t("Two-factor is off"), type: "success" });
                   },
                 );
               }
             })}
           >
             <FieldGroup>
-              <PasswordField id="password" label="Your password" />
+              <PasswordField id="password" label={t("Your password")} />
               <FieldError>{error}</FieldError>
               <div className="flex flex-wrap gap-2">
                 <SubmitButton pending={pending} variant="outline" name="action" value="codes">
-                  New backup codes
+                  {t("New backup codes")}
                 </SubmitButton>
                 <SubmitButton pending={pending} variant="destructive" name="action" value="off">
-                  Turn off
+                  {t("Turn off")}
                 </SubmitButton>
               </div>
             </FieldGroup>

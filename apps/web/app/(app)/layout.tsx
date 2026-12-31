@@ -1,22 +1,30 @@
 import {
+  BubbleChatQuestionIcon,
   ChartBarIncreasingIcon,
+  ChartLineData01Icon,
   DashboardSquare01Icon,
   DatabaseImportIcon,
   FileValidationIcon,
+  Search01Icon,
   Settings01Icon,
   SlidersHorizontalIcon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AppShell } from "@workspace/app/components/app-shell";
+import { loadLanguage } from "@workspace/app/lib/language";
 import { requireSession } from "@workspace/app/lib/session";
+import { t, tl } from "@workspace/ui/lib/language";
 import { CompanySwitcher } from "@/components/company-switcher";
 import { DemoNotice } from "@/components/demo-notice";
-import { listCompanies } from "@/lib/session";
+import { getFeatures, listCompanies } from "@/lib/session";
 
 const items = [
   { title: "Overview", href: "/overview", icon: DashboardSquare01Icon },
   { title: "Profit change", href: "/profit", icon: ChartBarIncreasingIcon },
+  { title: "Explore", href: "/explore", icon: Search01Icon },
+  { title: "Ask", href: "/ask", icon: BubbleChatQuestionIcon },
+  { title: "Forecast", href: "/forecast", icon: ChartLineData01Icon },
   { title: "Scenarios", href: "/scenarios", icon: SlidersHorizontalIcon },
   { title: "Decisions", href: "/decisions", icon: FileValidationIcon },
   { title: "Data", href: "/data", icon: DatabaseImportIcon },
@@ -25,7 +33,10 @@ const items = [
 ].map((item) => ({ ...item, icon: <HugeiconsIcon icon={item.icon} aria-hidden /> }));
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  await loadLanguage();
   const [{ user, session }, all] = await Promise.all([requireSession(), listCompanies()]);
+  // Without an AI model, Ask still says what to use instead. A forecast has nothing to show.
+  const { forecast } = session.activeOrganizationId ? await getFeatures() : { forecast: false };
   const companies = all.map(({ id, name }) => ({ id, name }));
   return (
     <AppShell
@@ -36,9 +47,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           open={companies.find(({ id }) => id === session.activeOrganizationId)}
         />
       }
-      items={items}
+      items={items
+        .filter(({ href }) => forecast || href !== "/forecast")
+        .map((item) => ({ ...item, title: tl(item.title) }))}
       name={user.name}
-      email={user.isAnonymous ? "No account" : user.email}
+      email={user.isAnonymous ? t("No account") : user.email}
       accountHref={user.isAnonymous ? undefined : "/account"}
     >
       {children}

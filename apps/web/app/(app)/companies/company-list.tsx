@@ -6,6 +6,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { FieldError } from "@workspace/ui/components/field";
 import { Table, TableBody, TableCell, TableRow } from "@workspace/ui/components/table";
+import { t } from "@workspace/ui/lib/language";
 import { useRouter } from "next/navigation";
 
 export function CompanyList({
@@ -27,13 +28,13 @@ export function CompanyList({
               <TableCell>{name}</TableCell>
               <TableCell className="text-end">
                 {id === openId ? (
-                  <Badge variant="secondary">Open</Badge>
+                  <Badge variant="secondary">{t("Open")}</Badge>
                 ) : (
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={pending}
-                    aria-label={`Open ${name}`}
+                    aria-label={t("Open {name}", { name })}
                     onClick={() =>
                       submit(
                         () => authClient.organization.setActive({ organizationId: id }),
@@ -41,7 +42,7 @@ export function CompanyList({
                       )
                     }
                   >
-                    Open
+                    {t("Open")}
                   </Button>
                 )}
               </TableCell>

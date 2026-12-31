@@ -24,6 +24,7 @@ import { TooltipContent } from "@workspace/ui/components/charts/tooltip/tooltip-
 import { XAxis } from "@workspace/ui/components/charts/x-axis";
 import { YAxis } from "@workspace/ui/components/charts/y-axis";
 import { formatPercent, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import { useMemo, useState } from "react";
 import { ChartLegend } from "@/components/chart-legend";
@@ -54,7 +55,9 @@ export function ProfitFlow({
   if (!flow) {
     return (
       <p className="text-sm text-muted-foreground">
-        There is no profit to follow from one period to the other, so only the numbers are shown.
+        {t(
+          "There is no profit to follow from one period to the other, so only the numbers are shown.",
+        )}
       </p>
     );
   }
@@ -64,7 +67,7 @@ export function ProfitFlow({
   };
   const changeOf = new Map(
     (Object.keys(causes) as (keyof ProfitParts)[]).map((part) => [
-      causes[part].label,
+      tl(causes[part].label),
       change.parts[part],
     ]),
   );
@@ -76,8 +79,8 @@ export function ProfitFlow({
   return (
     <SankeyChart
       accessibility={{
-        label: "From profit before to profit now",
-        valueLabel: "Gross profit",
+        label: t("From profit before to profit now"),
+        valueLabel: t("Gross profit"),
         formatValue: formatMoney,
       }}
       aspectRatio="auto"
@@ -112,7 +115,7 @@ export function ProfitFlow({
               rows={[
                 {
                   color: color(node),
-                  label: part === undefined ? "Gross profit" : "Change",
+                  label: part === undefined ? t("Gross profit") : t("Change"),
                   value: part === undefined ? formatMoney(node.value ?? 0) : signedCount(part),
                 },
               ]}
@@ -166,15 +169,15 @@ export function SellingAndEarningChart(totals: Pick<ProfitChange, "current" | "p
     <>
       <ChartLegend
         items={[
-          { label: "Now", color: nowColor },
-          { label: "Before", color: beforeColor },
+          { label: t("Now"), color: nowColor },
+          { label: t("Before"), color: beforeColor },
         ]}
       />
       <div className="flex flex-col gap-4 @lg:flex-row @lg:items-center">
         {/* The list beside it says the same, and more. */}
         <div
           aria-hidden
-          className="mx-auto aspect-square w-full max-w-72 -my-3 shrink-0 md:max-w-60"
+          className="mx-auto aspect-square w-full max-w-72 -my-3 @lg:mx-6 shrink-0 md:max-w-60"
           data-slot="radar"
           // The nearest corner, by the direction from the middle. The first one points up.
           onMouseMove={({ currentTarget, clientX, clientY }) => {
@@ -188,8 +191,8 @@ export function SellingAndEarningChart(totals: Pick<ProfitChange, "current" | "p
           <RadarChart
             accessibility={false}
             data={[
-              { label: "Before", color: beforeColor, values: values(() => 100) },
-              { label: "Now", color: nowColor, values: values(({ index }) => index) },
+              { label: t("Before"), color: beforeColor, values: values(() => 100) },
+              { label: t("Now"), color: nowColor, values: values(({ index }) => index) },
             ]}
             levels={4}
             margin={50}
@@ -205,7 +208,7 @@ export function SellingAndEarningChart(totals: Pick<ProfitChange, "current" | "p
         </div>
         <div className="min-w-0 flex-1">
           <ChartList
-            label="Each measure, and what it was before"
+            label={t("Each measure, and what it was before")}
             items={measures.map(({ label, before, now, index, format }, at) => ({
               name: label,
               value: formatSigned(index / 100 - 1, (value) =>
@@ -229,10 +232,10 @@ export function SellingAndEarning(totals: Pick<ProfitChange, "current" | "previo
     <QuestionCard
       title={
         totals.current.profit < totals.previous.profit
-          ? "Selling less, or earning less?"
-          : "Selling more, or earning more?"
+          ? t("Selling less, or earning less?")
+          : t("Selling more, or earning more?")
       }
-      question="How much you sell, and what you earn on each unit."
+      question={t("How much you sell, and what you earn on each unit.")}
     >
       <SellingAndEarningChart {...totals} />
     </QuestionCard>
@@ -244,13 +247,13 @@ export function ProfitDifference({ overTime }: Pick<Overview, "overTime">) {
   const color = (value: unknown) => (Number(value) < 0 ? down : up);
   return (
     <QuestionCard
-      title="When it happened"
-      question="Gross profit above or below the same days of the period before."
+      title={t("When it happened")}
+      question={t("Gross profit above or below the same days of the period before.")}
     >
       <LineChart
         accessibility={{
-          label: "Difference in gross profit over time",
-          names: { difference: "Difference" },
+          label: t("Difference in gross profit over time"),
+          names: { difference: t("Difference") },
           formatValue: signedCount,
           table: "toggle",
         }}
@@ -285,7 +288,7 @@ export function ProfitDifference({ overTime }: Pick<Overview, "overTime">) {
           rows={(point) => [
             {
               color: color(point.difference),
-              label: "Difference",
+              label: t("Difference"),
               value: signedCount(Number(point.difference)),
             },
           ]}
@@ -316,7 +319,7 @@ function sliceGroups(groups: Group[], total: number) {
     ...(rest.length > 0
       ? [
           {
-            name: `${rest.length} others`,
+            name: t("{count} others", { count: rest.length }),
             change: sum(rest),
             href: undefined,
             keys: rest.map(({ key }) => key),
@@ -368,11 +371,13 @@ export function ChangeByGroup({
   const against = sum(groups) - whole;
   return (
     <QuestionCard
-      title={fell ? "Where profit was lost" : "Where profit was gained"}
-      question={`Which ${split} ${fell ? "lost" : "gained"} the most?`}
+      title={fell ? t("Where profit was lost") : t("Where profit was gained")}
+      question={t(fell ? "Which {split} lost the most?" : "Which {split} gained the most?", {
+        split: tl(split),
+      })}
     >
       {slices.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nothing changed here.</p>
+        <p className="text-sm text-muted-foreground">{t("Nothing changed here.")}</p>
       ) : (
         <>
           {/* The list below says the same, and more. */}
@@ -402,7 +407,7 @@ export function ChangeByGroup({
                         {signedCompact(fell ? -value : value)}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {isHovered ? label : fell ? "lost" : "gained"}
+                        {isHovered ? label : fell ? t("lost") : t("gained")}
                       </span>
                     </div>
                   )}
@@ -411,7 +416,7 @@ export function ChangeByGroup({
             </div>
             <div className="min-w-0 flex-1">
               <ChartList
-                label={`Change by ${split}`}
+                label={t("Change by {split}", { split: tl(split) })}
                 items={slices.map(({ name, change, color, href }, index) => ({
                   name,
                   color,
@@ -426,8 +431,12 @@ export function ChangeByGroup({
           </div>
           {Math.round(against) !== 0 && (
             <p className="text-xs text-muted-foreground">
-              Not in this chart: the others {fell ? "gained" : "lost"}{" "}
-              {formatMoneyCompact(Math.abs(against))}.
+              {t(
+                fell
+                  ? "Not in this chart: the others gained {amount}."
+                  : "Not in this chart: the others lost {amount}.",
+                { amount: formatMoneyCompact(Math.abs(against)) },
+              )}
             </p>
           )}
         </>

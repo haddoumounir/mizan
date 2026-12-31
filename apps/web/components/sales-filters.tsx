@@ -2,11 +2,17 @@
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { FilterChoices, OverviewQuery, OverviewRange } from "@workspace/contracts";
+import type {
+  FilterChoices,
+  SalesFilters as Filters,
+  OverviewQuery,
+  OverviewRange,
+} from "@workspace/contracts";
 import {
   DateRangePicker,
   FilterMenu,
 } from "@workspace/ui/components/dashboardblocks/dashboard-header";
+import { t } from "@workspace/ui/lib/language";
 import { usePathname, useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { toSearch } from "@/lib/sales-query";
@@ -17,9 +23,10 @@ export function SalesFilters({
   choices,
   lastDay,
 }: {
-  query: OverviewQuery;
+  /** Without a range, the days cannot be chosen. */
+  query: Filters & { range?: OverviewRange };
   choices: FilterChoices;
-  lastDay: string;
+  lastDay?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -40,23 +47,23 @@ export function SalesFilters({
   const category = choices.categories.find(({ name }) => name === query.category);
   const menus = [
     {
-      label: "Country",
-      allLabel: "All countries",
+      label: t("Country"),
+      allLabel: t("All countries"),
       options: choices.countries,
       value: query.country,
       choose: (country?: string) => change({ country, store: undefined }),
     },
     {
-      label: "Store",
-      allLabel: "All stores",
+      label: t("Store"),
+      allLabel: t("All stores"),
       options: stores.map(({ label }) => label),
       value: stores.find(({ code }) => code === query.store)?.label ?? query.store,
       choose: (label?: string) =>
         change({ store: stores.find((store) => store.label === label)?.code }),
     },
     {
-      label: "Category",
-      allLabel: "All categories",
+      label: t("Category"),
+      allLabel: t("All categories"),
       options: choices.categories.map(({ name }) => name),
       value: query.category,
       choose: (name?: string) => change({ category: name, subcategory: undefined }),
@@ -64,8 +71,8 @@ export function SalesFilters({
     ...(category || query.subcategory
       ? [
           {
-            label: "Subcategory",
-            allLabel: "All subcategories",
+            label: t("Subcategory"),
+            allLabel: t("All subcategories"),
             options: category?.subcategories ?? [],
             value: query.subcategory,
             choose: (subcategory?: string) => change({ subcategory }),
@@ -76,13 +83,15 @@ export function SalesFilters({
 
   return (
     <search className="flex flex-wrap items-center gap-2">
-      <DateRangePicker
-        size="sm"
-        presets={["30d", "90d", "12m"] satisfies OverviewRange[]}
-        today={new Date(lastDay)}
-        value={query.range}
-        onValueChange={(range) => change({ range: range as OverviewRange })}
-      />
+      {query.range && lastDay && (
+        <DateRangePicker
+          size="sm"
+          presets={["30d", "90d", "12m"] satisfies OverviewRange[]}
+          today={new Date(lastDay)}
+          value={query.range}
+          onValueChange={(range) => change({ range: range as OverviewRange })}
+        />
+      )}
       {menus.map(({ choose, value, ...menu }) => (
         <FilterMenu
           key={menu.label}

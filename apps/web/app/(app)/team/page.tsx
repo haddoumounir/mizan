@@ -1,4 +1,5 @@
 import { PageHeader } from "@workspace/app/components/page-header";
+import { loadLanguage, pageTitle } from "@workspace/app/lib/language";
 import type { CompanyRole } from "@workspace/contracts";
 import { Badge } from "@workspace/ui/components/badge";
 import {
@@ -16,15 +17,16 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
-import type { Metadata } from "next";
+import { t, tl } from "@workspace/ui/lib/language";
 import { roleNames } from "@/lib/roles";
 import { requireCompany } from "@/lib/session";
 import { InviteForm } from "./invite-form";
 import { CancelInvitation, MemberActions } from "./member-actions";
 
-export const metadata: Metadata = { title: "Team" };
+export const generateMetadata = pageTitle("Team");
 
 export default async function TeamPage() {
+  await loadLanguage();
   const { company, member: me, can } = await requireCompany();
   const manages = can({ member: ["update"] }).success;
   const waiting = company.invitations.filter(
@@ -33,12 +35,15 @@ export default async function TeamPage() {
 
   return (
     <>
-      <PageHeader title="Team" description={`Who can see ${company.name}'s data.`} />
+      <PageHeader
+        title={t("Team")}
+        description={t("Who can see {name}'s data.", { name: company.name })}
+      />
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Person</TableHead>
-            <TableHead>Role</TableHead>
+            <TableHead>{t("Person")}</TableHead>
+            <TableHead>{t("Role")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -52,7 +57,7 @@ export default async function TeamPage() {
                 {manages && id !== me.id && role !== "owner" ? (
                   <MemberActions memberId={id} role={role as CompanyRole} name={user.name} />
                 ) : (
-                  roleNames[role as CompanyRole]
+                  tl(roleNames[role as CompanyRole])
                 )}
               </TableCell>
             </TableRow>
@@ -62,12 +67,12 @@ export default async function TeamPage() {
               <TableRow key={id}>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    {email} <Badge variant="outline">Invited</Badge>
+                    {email} <Badge variant="outline">{t("Invited")}</Badge>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center justify-between gap-2">
-                    {roleNames[role as CompanyRole]}
+                    {tl(roleNames[role as CompanyRole])}
                     <CancelInvitation invitationId={id} email={email} />
                   </div>
                 </TableCell>
@@ -78,10 +83,11 @@ export default async function TeamPage() {
       {manages && (
         <Card>
           <CardHeader>
-            <CardTitle>Invite someone</CardTitle>
+            <CardTitle>{t("Invite someone")}</CardTitle>
             <CardDescription>
-              Viewers read everything. Analysts also import sales and write decisions. Admins also
-              approve decisions, and manage the team and settings.
+              {t(
+                "Viewers read everything. Analysts also import sales and write decisions. Admins also approve decisions, and manage the team and settings.",
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>

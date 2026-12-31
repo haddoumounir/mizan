@@ -6,6 +6,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@workspace/ui/components/empty";
+import { t } from "@workspace/ui/lib/language";
 import Link from "next/link";
 import { DemoButton } from "./demo-button";
 
@@ -13,18 +14,18 @@ export function NoSales({ canImport }: { canImport: boolean }) {
   return (
     <Empty className="border">
       <EmptyHeader>
-        <EmptyTitle>No sales data yet</EmptyTitle>
+        <EmptyTitle>{t("No sales data yet")}</EmptyTitle>
         <EmptyDescription>
           {canImport
-            ? "Import a sales file, or look around with two years of made-up sales first."
-            : "An admin or analyst will import your company's sales here."}
+            ? t("Import a sales file, or look around with two years of made-up sales first.")
+            : t("An admin or analyst will import your company's sales here.")}
         </EmptyDescription>
       </EmptyHeader>
       {canImport && (
         <EmptyContent>
           <div className="flex flex-wrap justify-center gap-2">
             <Link href="/data" className={buttonVariants()}>
-              Import sales
+              {t("Import sales")}
             </Link>
             <DemoButton />
           </div>

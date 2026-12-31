@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language";
 import { useSyncExternalStore } from "react";
 import { CopyValue } from "@/components/copy-value";
 
@@ -14,7 +15,7 @@ export function RedirectAddress({ companyId }: { companyId: string }) {
   );
   return (
     <CopyValue
-      label="Redirect address to add in your login system"
+      label={t("Redirect address to add in your login system")}
       value={`${origin}/api/auth/sso/callback/${companyId}`}
     />
   );
