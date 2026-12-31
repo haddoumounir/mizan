@@ -1,5 +1,7 @@
 "use client";
 
+import { Download04Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { SubmitButton } from "@workspace/app/components/submit-button";
 import { useSubmit } from "@workspace/app/lib/use-submit";
 import {
@@ -14,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/al
 import { Button } from "@workspace/ui/components/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -36,6 +39,7 @@ import { formatCount } from "@workspace/ui/lib/dashboardblocks/format";
 import { t, tl } from "@workspace/ui/lib/language";
 import { useMemo, useState } from "react";
 import { Choice } from "@/components/choice";
+import { downloadCsv } from "@/lib/download";
 import {
   type ColumnChoice,
   nameColumns,
@@ -47,6 +51,16 @@ import { parseSalesRow } from "@/lib/words";
 
 const count = (rows: number) =>
   rows === 1 ? t("1 row") : t("{rows} rows", { rows: formatCount(rows) });
+
+/** One order with two lines, then one of its products returned. */
+const example = [
+  salesColumns.map(({ label }) => label),
+  ...`1001,1,2026-01-31,TEA-01,Ceramic teapot,Home,Kitchen,PAR,Paris,France,2,48.00,45.00,19.00
+1001,2,2026-01-31,BAG-07,Backpack,Accessories,Bags,PAR,Paris,France,1,69.00,69.00,29.00
+1002,1,2026-02-03,TEA-01,Ceramic teapot,Home,Kitchen,PAR,Paris,France,-1,48.00,45.00,19.00`
+    .split("\n")
+    .map((line) => line.split(",")),
+];
 
 export function ImportSales() {
   const [file, setFile] = useState<SalesFile>();
@@ -84,6 +98,16 @@ export function ImportSales() {
             "A CSV file with one row per order line: order, date, product, store, quantity, price and cost. You check the columns before anything is saved.",
           )}
         </CardDescription>
+        <CardAction>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => downloadCsv("sales-example.csv", example)}
+          >
+            <HugeiconsIcon icon={Download04Icon} aria-hidden data-icon="inline-start" />
+            {t("Example file")}
+          </Button>
+        </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {result && (

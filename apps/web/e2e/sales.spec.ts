@@ -24,6 +24,17 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await page.getByRole("button", { name: "Create company" }).click();
   await page.getByRole("link", { name: "Import sales" }).click();
 
+  // The example file is one that Mizan reads without help.
+  const example = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Example file" }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: (await example).suggestedFilename(),
+    mimeType: "text/csv",
+    buffer: await readFile(await (await example).path()),
+  });
+  await expect(page.getByRole("button", { name: "Import 3 rows" })).toBeEnabled();
+  await page.reload();
+
   // In the encoding Excel uses, twice: the second time must change nothing.
   const file = {
     name: "sales.csv",
