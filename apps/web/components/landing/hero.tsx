@@ -1,5 +1,6 @@
 "use client";
 
+import { t, tr } from "@workspace/ui/lib/language";
 import { m } from "motion/react";
 import { Instrument_Serif } from "next/font/google";
 import { LiveApp } from "./live-app";
@@ -26,7 +27,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
               animate={{ y: 0 }}
               transition={{ duration: 0.8, ease }}
             >
-              See why your{" "}
+              {t("See why your")}
             </m.span>
             <m.span
               className={line}
@@ -34,7 +35,9 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
               animate={{ y: 0 }}
               transition={{ duration: 0.8, delay: 0.05, ease }}
             >
-              profit <span className={`${serif.className} font-normal`}>changed</span>
+              {tr("profit <changed>changed</changed>", {
+                changed: (text) => <span className={`${serif.className} font-normal`}>{text}</span>,
+              })}
             </m.span>
           </h1>
           <m.p
@@ -43,8 +46,9 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
             animate={{ y: 0 }}
             transition={{ duration: 0.7, delay: 0.15, ease }}
           >
-            Mizan is for shops and retail chains. It finds what moved your profit, and tests what to
-            do about it.
+            {t(
+              "Mizan is for shops and retail chains. It finds what moved your profit, and tests what to do about it.",
+            )}
           </m.p>
         </div>
         <m.div
@@ -55,8 +59,8 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
         >
           <p className="px-4 py-3 text-start text-base leading-tight font-medium tracking-[-0.02em] sm:py-0">
             {signedIn
-              ? "Welcome back. Your numbers are waiting."
-              : "No account needed. Two years of made-up sales."}
+              ? t("Welcome back. Your numbers are waiting.")
+              : t("No account needed. Two years of made-up sales.")}
           </p>
           <StartButton
             signedIn={signedIn}

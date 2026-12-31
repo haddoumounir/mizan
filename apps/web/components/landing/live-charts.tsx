@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  breakEvenText,
   caseLabels,
   caseNames,
   type ProfitParts,
@@ -12,6 +11,7 @@ import { BreakEvenChart } from "@workspace/ui/components/break-even-chart";
 import { Field, FieldTitle } from "@workspace/ui/components/field";
 import { Slider } from "@workspace/ui/components/slider";
 import { formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoney } from "@workspace/ui/lib/money";
 import { useId, useState } from "react";
 import { KpiList } from "@/app/(app)/overview/kpi-list";
@@ -21,7 +21,8 @@ import { ProfitFlow } from "@/app/(app)/profit/profit-charts";
 import { ChartList } from "@/components/chart-list";
 import { caseColors } from "@/components/scenario-outcome";
 import { causes } from "@/lib/causes";
-import { change, overview } from "./shop";
+import { breakEvenText } from "@/lib/words";
+import { change, inWords, overview } from "./shop";
 
 const signed = (value: number) => formatSigned(Math.round(value), formatMoney);
 const colorOf = (value: number) => (value < 0 ? "var(--chart-negative)" : "var(--chart-positive)");
@@ -48,23 +49,23 @@ export function LiveCauses() {
         <ProfitFlow change={change} hovered={hovered} onHoverChange={setHovered} />
       </div>
       <ChartList
-        label="What changed gross profit"
+        label={t("What changed gross profit")}
         items={moved.map((part) => ({
-          name: causes[part].label,
+          name: tl(causes[part].label),
           color: colorOf(change.parts[part]),
           value: signed(change.parts[part]),
-          isHovered: hovered === causes[part].label,
+          isHovered: hovered === tl(causes[part].label),
         }))}
         onHoverChange={(index) => {
           const part = index === null ? undefined : moved[index];
-          setHovered(part ? causes[part].label : null);
+          setHovered(part ? tl(causes[part].label) : null);
         }}
       />
     </>
   );
 }
 
-export const LiveSellers = () => <ProductTreemap products={overview.products} />;
+export const LiveSellers = () => <ProductTreemap products={inWords(overview.products)} />;
 
 export const testPrice = (price: number) =>
   simulate(change, { price, cost: 0, discount: 0, sensitivity: 1.5 });
@@ -80,7 +81,7 @@ export function PriceSlider({
   return (
     <Field>
       <div className="flex items-baseline justify-between gap-3">
-        <FieldTitle id={id}>Move the price</FieldTitle>
+        <FieldTitle id={id}>{t("Move the price")}</FieldTitle>
         <output className="text-2xl font-medium tabular-nums">
           {formatSigned(price, String)}%
         </output>
@@ -108,7 +109,7 @@ export const PriceChart = ({ result, ...hover }: { result: ScenarioResult } & Ho
     breakEven={result.breakEven}
     {...hover}
     cases={caseNames.map((name) => ({
-      label: caseLabels[name],
+      label: tl(caseLabels[name]),
       color: caseColors[name],
       ...result.cases[name],
     }))}
@@ -121,16 +122,16 @@ export const PriceCases = ({
   onHoverChange,
 }: { result: ScenarioResult } & Hover) => (
   <ChartList
-    label="Change in gross profit"
+    label={t("Change in gross profit")}
     items={caseNames.map((name) => ({
-      name: caseLabels[name],
+      name: tl(caseLabels[name]),
       color: caseColors[name],
       value: signed(result.cases[name].profit - change.current.profit),
-      isHovered: hovered === caseLabels[name],
+      isHovered: hovered === tl(caseLabels[name]),
     }))}
     onHoverChange={(index) => {
       const name = index === null ? undefined : caseNames[index];
-      onHoverChange(name ? caseLabels[name] : null);
+      onHoverChange(name ? tl(caseLabels[name]) : null);
     }}
   />
 );

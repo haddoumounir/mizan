@@ -2,6 +2,7 @@
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { t, tl, tr } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 import { AnimatePresence, m } from "motion/react";
 import { useId, useState } from "react";
@@ -34,12 +35,14 @@ export function Decisions() {
     >
       <div className="flex w-full max-w-[720px] flex-col items-start gap-6 lg:flex-row lg:gap-[60px]">
         <Reveal className="inline-flex h-9 shrink-0 items-center rounded-2xl bg-white/10 px-3 text-sm font-medium">
-          Decisions
+          {t("Decisions")}
         </Reveal>
         <Reveal>
           <h2 className="text-[26px] leading-[1.15] font-medium tracking-[-0.02em] text-white/60 sm:text-[32px]">
-            <span className="text-white">A chart is not a decision. </span>
-            Write down what you will do and why, and let the right person approve it.
+            {tr(
+              "<strong>A chart is not a decision.</strong> Write down what you will do and why, and let the right person approve it.",
+              { strong: (text) => <span className="text-white">{text}</span> },
+            )}
           </h2>
         </Reveal>
       </div>
@@ -57,7 +60,7 @@ export function Decisions() {
                   onClick={() => setOpen(index)}
                   className="flex w-full items-center justify-between gap-5 rounded-2xl px-6 py-5 text-start text-[20px] leading-[1.15] font-medium tracking-[-0.03em] outline-none focus-visible:ring-3 focus-visible:ring-white/50"
                 >
-                  {title}
+                  {tl(title)}
                   <span
                     aria-hidden
                     className={cn(
@@ -78,7 +81,7 @@ export function Decisions() {
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.4, ease }}
                       >
-                        <span className="block pb-6">{text}</span>
+                        <span className="block pb-6">{tl(text)}</span>
                       </m.p>
                     )}
                   </AnimatePresence>

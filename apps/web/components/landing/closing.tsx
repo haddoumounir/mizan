@@ -1,3 +1,4 @@
+import { t, tl } from "@workspace/ui/lib/language";
 import Link from "next/link";
 import { Reveal } from "./motion";
 import { StartButton } from "./start-button";
@@ -14,7 +15,7 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
         <div className="flex flex-col items-end gap-6 lg:gap-10">
           <Reveal>
             <h2 className="max-w-[560px] text-end text-[40px] leading-none font-medium tracking-[-0.02em] sm:text-[56px] lg:text-[66px]">
-              For the month when the numbers make no sense.
+              {t("For the month when the numbers make no sense.")}
             </h2>
           </Reveal>
           <Reveal delay={0.08} className="flex flex-wrap justify-end gap-3">
@@ -23,7 +24,7 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
                 href="/sign-up"
                 className="inline-flex h-[42px] items-center rounded-2xl bg-black/5 px-5 font-medium tracking-[-0.02em] transition-colors hover:bg-black/10"
               >
-                Create an account
+                {t("Create an account")}
               </Link>
             )}
             <StartButton
@@ -34,7 +35,7 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
         </div>
         <div className="flex flex-col items-start gap-6 lg:gap-10">
           <Reveal className="max-w-[320px] text-[24px] leading-[1.1] font-medium sm:text-[32px]">
-            Choose your next step with the reasons in front of you
+            {t("Choose your next step with the reasons in front of you")}
           </Reveal>
           <ul className="flex max-w-[460px] flex-wrap gap-2.5">
             {tags.map((tag, index) => (
@@ -43,7 +44,7 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
                   delay={0.1 + index * 0.06}
                   className="flex h-[42px] items-center rounded-2xl bg-black/5 px-3 text-sm font-medium"
                 >
-                  {tag}
+                  {tl(tag)}
                 </Reveal>
               </li>
             ))}

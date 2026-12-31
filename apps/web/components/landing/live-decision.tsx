@@ -12,6 +12,7 @@ import {
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
+import { t, tl } from "@workspace/ui/lib/language";
 import { useRef, useState } from "react";
 import { DecisionHistory } from "@/app/(app)/decisions/[id]/decision-history";
 import { DecisionStages } from "@/app/(app)/decisions/[id]/decision-stages";
@@ -25,6 +26,12 @@ export const example = {
   assumptions:
     "Suppliers keep their prices. Go back to the old price if units fall by more than 6.5%.",
 };
+/** In the language of the reader. People can then change it, so it is not translated again. */
+const translated = () => ({
+  title: tl(example.title),
+  recommendation: tl(example.recommendation),
+  assumptions: tl(example.assumptions),
+});
 const labels = {
   recommendation: "Recommendation",
   assumptions: "Risks and assumptions",
@@ -33,7 +40,7 @@ const labels = {
 export const event = (id: number, action: DecisionAction, comment: string | null = null) => ({
   id,
   at: new Date().toISOString(),
-  userName: "You",
+  userName: t("You"),
   action,
   comment,
   content: null,
@@ -47,7 +54,7 @@ export function LiveDecision({
   step: number;
   onStepChange: (step: number) => void;
 }) {
-  const [text, setText] = useState(example);
+  const [text, setText] = useState(translated);
   const [status, setStatus] = useState<DecisionStatus>("draft");
   const [history, setHistory] = useState<History>(() => [event(1, "created")]);
   const [comment, setComment] = useState("");
@@ -70,7 +77,7 @@ export function LiveDecision({
     goTo(1);
   };
   const answer = (approved: boolean) => {
-    if (!approved && !comment.trim()) return setError("Say why you reject it");
+    if (!approved && !comment.trim()) return setError(t("Say why you reject it"));
     record(
       approved ? "approved" : "rejected",
       approved ? "approved" : "rejected",
@@ -80,7 +87,7 @@ export function LiveDecision({
     goTo(2);
   };
   const again = () => {
-    setText(example);
+    setText(translated());
     setStatus("draft");
     setHistory([event(1, "created")]);
     goTo(0);
@@ -99,7 +106,7 @@ export function LiveDecision({
         >
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="landing-title">Title</FieldLabel>
+              <FieldLabel htmlFor="landing-title">{t("Title")}</FieldLabel>
               <Input
                 id="landing-title"
                 required
@@ -110,7 +117,7 @@ export function LiveDecision({
             </Field>
             {(["recommendation", "assumptions"] as const).map((key) => (
               <Field key={key}>
-                <FieldLabel htmlFor={`landing-${key}`}>{labels[key]}</FieldLabel>
+                <FieldLabel htmlFor={`landing-${key}`}>{tl(labels[key])}</FieldLabel>
                 <Textarea
                   id={`landing-${key}`}
                   rows={3}
@@ -122,7 +129,7 @@ export function LiveDecision({
               </Field>
             ))}
             <Button type="submit" className="w-fit">
-              Send for approval
+              {t("Send for approval")}
             </Button>
           </FieldGroup>
         </form>
@@ -140,7 +147,7 @@ export function LiveDecision({
           {status === "proposed" ? (
             <FieldGroup>
               <Field data-invalid={error ? true : undefined}>
-                <FieldLabel htmlFor="landing-comment">Comment (needed to reject)</FieldLabel>
+                <FieldLabel htmlFor="landing-comment">{t("Comment (needed to reject)")}</FieldLabel>
                 <Textarea
                   id="landing-comment"
                   rows={2}
@@ -152,19 +159,19 @@ export function LiveDecision({
                 <FieldError>{error}</FieldError>
               </Field>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => answer(true)}>Approve</Button>
+                <Button onClick={() => answer(true)}>{t("Approve")}</Button>
                 <Button variant="outline" onClick={() => answer(false)}>
-                  Reject
+                  {t("Reject")}
                 </Button>
               </div>
             </FieldGroup>
           ) : canWrite ? (
             <div className="flex flex-col items-start gap-3">
-              <FieldDescription>Nobody can answer before it is sent.</FieldDescription>
-              <Button onClick={send}>Send for approval</Button>
+              <FieldDescription>{t("Nobody can answer before it is sent.")}</FieldDescription>
+              <Button onClick={send}>{t("Send for approval")}</Button>
             </div>
           ) : (
-            <FieldDescription>It is approved, so nobody can change it.</FieldDescription>
+            <FieldDescription>{t("It is approved, so nobody can change it.")}</FieldDescription>
           )}
         </>
       )}
@@ -173,22 +180,22 @@ export function LiveDecision({
           <DecisionHistory history={history} />
           {status === "approved" && (
             <Button variant="outline" className="w-fit" onClick={again}>
-              Start again
+              {t("Start again")}
             </Button>
           )}
           {status === "rejected" && (
             <Button className="w-fit" onClick={() => goTo(0)}>
-              Change it
+              {t("Change it")}
             </Button>
           )}
           {status === "draft" && (
             <Button className="w-fit" onClick={send}>
-              Send for approval
+              {t("Send for approval")}
             </Button>
           )}
           {status === "proposed" && (
             <Button className="w-fit" onClick={() => goTo(1)}>
-              Answer it
+              {t("Answer it")}
             </Button>
           )}
         </>

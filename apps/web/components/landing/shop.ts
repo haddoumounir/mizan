@@ -1,4 +1,5 @@
 import type { Overview, ScenarioBaseline } from "@workspace/contracts";
+import { tl } from "@workspace/ui/lib/language";
 
 /** A made-up shop that does well, only for the home page. The one a visitor opens in the app is another. */
 export const overview: Overview = {
@@ -129,3 +130,11 @@ export const change: ScenarioBaseline = {
   discount: 0.07920949759233864,
   parts: { price: 25406, cost: 17115, volume: 37818, mix: 6000, new: 0, dropped: 0 },
 };
+
+/** The example speaks the language of the visitor. Names in a real company stay as its files have them. */
+export const inWords = <T extends { name: string; category?: string | null }>(items: T[]) =>
+  items.map((item) => ({
+    ...item,
+    name: tl(item.name),
+    ...(item.category && { category: tl(item.category) }),
+  }));

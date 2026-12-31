@@ -5,6 +5,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { margin, type Totals } from "@workspace/contracts";
+import { t, tl, tr } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 import { Live } from "./live";
 import { LiveOverview } from "./live-charts";
@@ -43,23 +44,29 @@ export function Shift() {
       <div className="flex w-full max-w-[1320px] flex-col items-center gap-10 lg:gap-[60px]">
         <div className="flex flex-col items-center gap-6 text-center text-[24px] leading-[1.15] font-medium tracking-[-0.02em] sm:text-[32px]">
           <Reveal className="inline-flex h-9 items-center rounded-2xl bg-black/5 px-3 text-sm tracking-normal">
-            Built for retailers
+            {t("Built for retailers")}
           </Reveal>
           <Reveal className="flex max-w-[660px] flex-col gap-8">
             <p>
-              Stop guessing at reports. Start{" "}
-              <mark className={`${mark} bg-blue-600`}>explaining</mark> them.
+              {tr("Stop guessing at reports. Start <mark>explaining</mark> them.", {
+                mark: (text) => <mark className={`${mark} bg-blue-600`}>{text}</mark>,
+              })}
             </p>
             <p className="leading-[1.3] text-black/60">
-              Selling more is only half of the story.{" "}
-              <mark className={`${mark} bg-emerald-700`}>Mizan</mark> shows where the money came
-              from, <mark className={`${mark} bg-violet-600`}>cause by cause</mark>, down to a
-              single product.
+              {tr(
+                "Selling more is only half of the story. <name>Mizan</name> shows where the money came from, <mark>cause by cause</mark>, down to a single product.",
+                {
+                  name: (text) => <mark className={`${mark} bg-emerald-700`}>{text}</mark>,
+                  mark: (text) => <mark className={`${mark} bg-violet-600`}>{text}</mark>,
+                },
+              )}
             </p>
           </Reveal>
           <Reveal className="text-black/60">
-            Less <mark className={`${mark} bg-red-600`}>guessing</mark>, more{" "}
-            <mark className={cn(mark, "bg-yellow-400 text-black")}>deciding</mark>
+            {tr("Less <no>guessing</no>, more <yes>deciding</yes>", {
+              no: (text) => <mark className={`${mark} bg-red-600`}>{text}</mark>,
+              yes: (text) => <mark className={cn(mark, "bg-yellow-400 text-black")}>{text}</mark>,
+            })}
           </Reveal>
         </div>
 
@@ -67,15 +74,15 @@ export function Shift() {
           <Rise>
             <Live className="rounded-card bg-background/90 p-3 shadow-2xl shadow-black/40 sm:p-4">
               <div className="flex items-center justify-between gap-4 px-2 text-sm font-medium">
-                <p>Example shop</p>
-                <p className="text-muted-foreground">Last 12 months</p>
+                <p>{t("Example shop")}</p>
+                <p className="text-muted-foreground">{t("Last 12 months")}</p>
               </div>
               <LiveOverview />
             </Live>
           </Rise>
           <div className="mx-auto grid w-full max-w-[900px] gap-3 sm:grid-cols-2 sm:gap-4">
-            <MarginBar label="Margin before" value={percentOf(change.previous)} />
-            <MarginBar label="Margin now" value={percentOf(change.current)} />
+            <MarginBar label={t("Margin before")} value={percentOf(change.previous)} />
+            <MarginBar label={t("Margin now")} value={percentOf(change.current)} />
           </div>
         </Reveal>
       </div>
@@ -84,10 +91,10 @@ export function Shift() {
         <Reveal>
           <h2 className="flex flex-col gap-1">
             <span className="max-w-[424px] text-[28px] leading-[1.1] font-medium tracking-[-0.02em] text-black/60 sm:text-[32px]">
-              Most reports stop at what happened.{" "}
+              {t("Most reports stop at what happened. ")}
             </span>
             <span className="text-[56px] leading-[0.95] tracking-[-0.05em] sm:text-[80px] lg:text-[96px]">
-              Mizan shows why
+              {t("Mizan shows why")}
             </span>
           </h2>
         </Reveal>
@@ -100,8 +107,8 @@ export function Shift() {
               >
                 <HugeiconsIcon icon={icon} size={40} strokeWidth={1.4} aria-hidden />
                 <div className="flex flex-col gap-4 text-[20px] leading-[1.2] font-medium tracking-[-0.02em]">
-                  <h3>{title}</h3>
-                  <p className="text-black/60">{text}</p>
+                  <h3>{tl(title)}</h3>
+                  <p className="text-black/60">{tl(text)}</p>
                 </div>
               </Reveal>
             </li>

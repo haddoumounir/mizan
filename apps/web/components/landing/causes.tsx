@@ -1,19 +1,24 @@
 "use client";
 
 import { Skeleton } from "@workspace/ui/components/skeleton";
+import { t, tl } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 import dynamic from "next/dynamic";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Live } from "./live";
 import { LiveCauses, LivePrice, LiveSellers } from "./live-charts";
 import { Reveal, Rise, Words } from "./motion";
-import { overview } from "./shop";
+import { inWords, overview } from "./shop";
 import { StartButton } from "./start-button";
 
 /** Loaded apart, because the shapes of all countries are large. */
 const CountryMap = dynamic(() => import("@/app/(app)/overview/country-map"), {
   loading: () => <Skeleton className="aspect-3/2 w-full md:aspect-2/1" />,
 });
+
+const LiveMap = () => (
+  <CountryMap countries={inWords(overview.countries)} previous={overview.previous} />
+);
 
 const features: { title: string; text: string; chart: ReactNode }[] = [
   {
@@ -24,7 +29,7 @@ const features: { title: string; text: string; chart: ReactNode }[] = [
   {
     title: "Where it happened",
     text: "Go from all sales to one country, one store or one product. Point at a country and its row lights up too.",
-    chart: <CountryMap countries={overview.countries} previous={overview.previous} />,
+    chart: <LiveMap />,
   },
   {
     title: "What sells but keeps little",
@@ -70,7 +75,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
         <div className="flex flex-col gap-10 lg:sticky lg:top-[100px] lg:h-[calc(100svh-160px)] lg:flex-1 lg:justify-between">
           <div className="flex flex-col gap-10">
             <h2 className="max-w-[464px] text-balance text-[36px] leading-none tracking-[-0.03em] sm:text-[46px]">
-              <Words>Four questions every shop asks when profit changes</Words>
+              <Words>{t("Four questions every shop asks when profit changes")}</Words>
             </h2>
             {/* Says which card is being read. The cards have the same titles. */}
             <div aria-hidden className="hidden flex-col items-start gap-2 lg:flex">
@@ -84,7 +89,7 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
                         : "h-9 bg-black/5 text-black/55",
                     )}
                   >
-                    {title}
+                    {tl(title)}
                   </span>
                 </Reveal>
               ))}
@@ -93,8 +98,8 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
           <div className="flex flex-col items-start gap-3">
             <p className="max-w-[299px] leading-[1.25] font-medium tracking-[-0.02em]">
               {signedIn
-                ? "Your own numbers answer them too."
-                : "No setup. Mizan opens with two years of made-up sales."}
+                ? t("Your own numbers answer them too.")
+                : t("No setup. Mizan opens with two years of made-up sales.")}
             </p>
             <StartButton
               signedIn={signedIn}
@@ -106,18 +111,18 @@ export function Causes({ signedIn }: { signedIn: boolean }) {
         <div className="flex min-w-0 flex-col gap-3 lg:flex-[1.15] lg:gap-10">
           {features.map(({ title, text, chart }, index) => (
             <article
-              key={title}
+              key={tl(title)}
               ref={(card) => {
                 cards.current[index] = card;
               }}
             >
               <Rise className="flex flex-col gap-6 rounded-card border border-black/5 bg-white/60 p-6 lg:p-10">
                 <h3 className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em]">
-                  {title}
+                  {tl(title)}
                 </h3>
                 <Live className="rounded-card bg-card p-4 sm:p-6">{chart}</Live>
                 <p className="text-[18px] leading-[1.35] font-medium tracking-[-0.02em] text-black/60">
-                  {text}
+                  {tl(text)}
                 </p>
               </Rise>
             </article>

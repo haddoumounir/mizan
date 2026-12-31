@@ -4,6 +4,7 @@ import { SubmitButton } from "@workspace/app/components/submit-button";
 import { authClient } from "@workspace/app/lib/auth-client";
 import { useSubmit } from "@workspace/app/lib/use-submit";
 import { toast } from "@workspace/ui/components/toast";
+import { t } from "@workspace/ui/lib/language";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -28,7 +29,7 @@ export function TryDemoButton({ className }: { className?: string }) {
             return error?.status === 429
               ? {
                   error: {
-                    message: "You tried Mizan several times already. Try again in an hour.",
+                    message: t("You tried Mizan several times already. Try again in an hour."),
                   },
                 }
               : { error };
@@ -37,7 +38,7 @@ export function TryDemoButton({ className }: { className?: string }) {
         )
       }
     >
-      {pending ? "Opening Mizan…" : "Try Mizan"}
+      {pending ? t("Opening Mizan…") : t("Try Mizan")}
     </SubmitButton>
   );
 }

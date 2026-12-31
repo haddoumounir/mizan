@@ -9,10 +9,11 @@ import {
   SlidersHorizontalIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { breakEvenText, type DecisionStatus } from "@workspace/contracts";
+import type { DecisionStatus } from "@workspace/contracts";
 import { Button } from "@workspace/ui/components/button";
 import { RecordSection } from "@workspace/ui/components/dashboardblocks/record-detail";
 import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoneyCompact } from "@workspace/ui/lib/money";
 import { cn } from "@workspace/ui/lib/utils";
 import { m, useInView, useReducedMotion } from "motion/react";
@@ -22,10 +23,11 @@ import { DecisionStages } from "@/app/(app)/decisions/[id]/decision-stages";
 import { CausesChart, ProductMovers } from "@/app/(app)/overview/change-charts";
 import { ProfitDifference, SellingAndEarning } from "@/app/(app)/profit/profit-charts";
 import { QuestionCard } from "@/components/question-card";
+import { breakEvenText } from "@/lib/words";
 import { PriceCases, PriceChart, PriceSlider, testPrice } from "./live-charts";
 import { event, example } from "./live-decision";
 import { ease } from "./motion";
-import { change, overview } from "./shop";
+import { change, inWords, overview } from "./shop";
 
 const { current, previous } = change;
 const percent = (value: number) => formatPercent(value, { maximumFractionDigits: 1 });
@@ -35,22 +37,30 @@ const pages = {
   overview: {
     title: "Overview",
     icon: DashboardSquare01Icon,
-    text: `You earned ${formatMoneyCompact(current.profit)}, ${formatMoneyCompact(current.profit - previous.profit)} more than the year before.`,
+    text: () =>
+      t("You earned {profit}, {more} more than the year before.", {
+        profit: formatMoneyCompact(current.profit),
+        more: formatMoneyCompact(current.profit - previous.profit),
+      }),
   },
   profit: {
     title: "Profit change",
     icon: ChartBarIncreasingIcon,
-    text: `You sold ${percent(current.units / previous.units - 1)} more, and each unit earned ${percent(earnedPerUnit - 1)} more.`,
+    text: () =>
+      t("You sold {units} more, and each unit earned {perUnit} more.", {
+        units: percent(current.units / previous.units - 1),
+        perUnit: percent(earnedPerUnit - 1),
+      }),
   },
   scenarios: {
     title: "Scenarios",
     icon: SlidersHorizontalIcon,
-    text: "Try a new price before your customers see it.",
+    text: () => t("Try a new price before your customers see it."),
   },
   decisions: {
     title: "Decisions",
     icon: FileValidationIcon,
-    text: "Write down what to do, and get a clear yes or no.",
+    text: () => t("Write down what to do, and get a clear yes or no."),
   },
 };
 type PageName = keyof typeof pages;
@@ -100,13 +110,13 @@ function ScenariosPage({
   return (
     <div className={twoCards}>
       <div className={sideCard}>
-        <QuestionCard title="A new price" question="Nothing changes in your shop.">
+        <QuestionCard title={t("A new price")} question={t("Nothing changes in your shop.")}>
           <PriceSlider price={price} onPriceChange={onPriceChange} />
           <PriceCases result={result} hovered={hovered} onHoverChange={setHovered} />
         </QuestionCard>
       </div>
       <div className={mainCard}>
-        <QuestionCard title="Break-even" question={breakEvenText(result)}>
+        <QuestionCard title={t("Break-even")} question={breakEvenText(result)}>
           <div className="lg:hidden">
             <PriceSlider price={price} onPriceChange={onPriceChange} />
           </div>
@@ -124,22 +134,22 @@ function DecisionsPage({
   return (
     <div className={twoCards}>
       <div className={mainCard}>
-        <QuestionCard title={example.title} question="From the scenario you just tried.">
+        <QuestionCard title={tl(example.title)} question={t("From the scenario you just tried.")}>
           <DecisionStages status={status} />
-          <RecordSection title="Recommendation">
-            <p className="text-sm">{example.recommendation}</p>
+          <RecordSection title={t("Recommendation")}>
+            <p className="text-sm">{tl(example.recommendation)}</p>
           </RecordSection>
           <Button
             className="w-fit"
             variant={status === "approved" ? "outline" : "default"}
             onClick={() => onStatusChange(nextStatus[status])}
           >
-            {statusButton[status]}
+            {tl(statusButton[status])}
           </Button>
         </QuestionCard>
       </div>
       <div className={sideCard}>
-        <QuestionCard title="Who said what" question="Every step keeps a name.">
+        <QuestionCard title={t("Who said what")} question={t("Every step keeps a name.")}>
           <DecisionHistory
             history={actionsUntil[status].map((action, index) => event(index + 1, action))}
           />
@@ -180,7 +190,7 @@ export function LiveApp() {
   return (
     <section
       ref={box}
-      aria-label="Mizan, with an example shop"
+      aria-label={t("Mizan, with an example shop")}
       className="dark overflow-hidden rounded-card bg-background text-foreground shadow-2xl ring-1 shadow-black/30 ring-black/10"
     >
       <div className="grid h-11 grid-cols-[1fr_auto_1fr] items-center border-b bg-sidebar px-4">
@@ -194,7 +204,7 @@ export function LiveApp() {
           variant="ghost"
           size="icon-sm"
           className="justify-self-end"
-          aria-label={plays ? "Stop the tour" : "Play the tour"}
+          aria-label={plays ? t("Stop the tour") : t("Play the tour")}
           onClick={() => setWanted(!plays)}
         >
           <HugeiconsIcon icon={plays ? PauseIcon : PlayIcon} aria-hidden />
@@ -210,7 +220,7 @@ export function LiveApp() {
         }}
       >
         <div className="shrink-0 bg-sidebar p-2 text-sidebar-foreground max-sm:border-b sm:w-14 sm:border-e xl:w-44">
-          <nav aria-label="Pages of the example" className="flex gap-1 sm:flex-col">
+          <nav aria-label={t("Pages of the example")} className="flex gap-1 sm:flex-col">
             {pageNames.map((name) => {
               const isOpen = name === view.page;
               return (
@@ -223,7 +233,7 @@ export function LiveApp() {
                 >
                   <HugeiconsIcon icon={pages[name].icon} data-icon="inline-start" aria-hidden />
                   <span className={cn("sm:max-xl:sr-only", !isOpen && "max-sm:sr-only")}>
-                    {pages[name].title}
+                    {tl(pages[name].title)}
                   </span>
                 </Button>
               );
@@ -238,18 +248,18 @@ export function LiveApp() {
           transition={{ duration: 0.4, ease }}
         >
           <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-            <p className="text-sm text-muted-foreground">{text}</p>
+            <h2 className="text-xl font-semibold tracking-tight">{tl(title)}</h2>
+            <p className="text-sm text-muted-foreground">{text()}</p>
           </div>
           {view.page === "overview" && (
             <div className={twoCards}>
               <div className={mainCard}>
                 <QuestionCard
-                  title="What changed profit"
-                  question="Is it prices, costs or volume?"
+                  title={t("What changed profit")}
+                  question={t("Is it prices, costs or volume?")}
                   action={
                     <Button variant="outline" size="sm" onClick={() => open("profit")}>
-                      See the causes
+                      {t("See the causes")}
                     </Button>
                   }
                 >
@@ -257,7 +267,7 @@ export function LiveApp() {
                 </QuestionCard>
               </div>
               <div className={sideCard}>
-                <ProductMovers {...overview} />
+                <ProductMovers {...overview} movers={inWords(overview.movers)} />
               </div>
             </div>
           )}

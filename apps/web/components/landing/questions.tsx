@@ -2,6 +2,7 @@
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { t, tl, tr } from "@workspace/ui/lib/language";
 import { AnimatePresence, m } from "motion/react";
 import { useId, useState } from "react";
 import { Footer } from "./footer";
@@ -49,7 +50,7 @@ function Question({ question, answer }: (typeof questions)[number]) {
           onClick={() => setOpen(!open)}
           className="flex w-full items-center justify-between gap-4 rounded-card px-7 py-6 text-start text-[18px] leading-[1.2] font-medium tracking-[-0.02em] outline-none focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:ring-inset"
         >
-          {question}
+          {tl(question)}
           <span
             aria-hidden
             className="flex size-8 shrink-0 items-center justify-center rounded-full bg-black/10 text-black/60"
@@ -78,7 +79,7 @@ function Question({ question, answer }: (typeof questions)[number]) {
                 opacity: { duration: 0.2 },
               }}
             >
-              <span className="block pb-6">{answer}</span>
+              <span className="block pb-6">{tl(answer)}</span>
             </m.p>
           )}
         </AnimatePresence>
@@ -97,12 +98,14 @@ export function Questions({ signedIn }: { signedIn: boolean }) {
       <div className="flex w-full max-w-[720px] flex-col gap-[60px] px-2">
         <div className="flex flex-col items-start gap-6 lg:flex-row lg:gap-[60px]">
           <Reveal className="inline-flex h-9 shrink-0 items-center rounded-2xl bg-black/5 px-3 text-sm font-medium">
-            Questions
+            {t("Questions")}
           </Reveal>
           <Reveal>
             <h2 className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em] text-black/60 sm:text-[32px]">
-              <span className="text-black">Good questions first.</span> Trying it answers the rest
-              faster than we can.
+              {tr(
+                "<strong>Good questions first.</strong> Trying it answers the rest faster than we can.",
+                { strong: (text) => <span className="text-black">{text}</span> },
+              )}
             </h2>
           </Reveal>
         </div>
@@ -114,7 +117,7 @@ export function Questions({ signedIn }: { signedIn: boolean }) {
       </div>
       <div className="flex w-full flex-col items-center gap-10">
         <Reveal className="max-w-[900px] text-center text-[clamp(56px,11vw,120px)] leading-[0.88] font-medium tracking-[-0.04em] text-balance text-black/80">
-          Clear reasons for hard decisions
+          {t("Clear reasons for hard decisions")}
         </Reveal>
         <Footer signedIn={signedIn} />
       </div>

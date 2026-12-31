@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 import Link from "next/link";
 import { TryDemoButton } from "./try-demo-button";
@@ -11,7 +12,7 @@ const pill =
 export function StartButton({ signedIn, className }: { signedIn: boolean; className?: string }) {
   return signedIn ? (
     <Link href="/overview" className={cn(pill, className)}>
-      Open Mizan
+      {t("Open Mizan")}
     </Link>
   ) : (
     <TryDemoButton className={cn(pill, className)} />

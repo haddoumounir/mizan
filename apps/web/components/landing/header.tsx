@@ -1,6 +1,8 @@
 "use client";
 
 import { Brand } from "@workspace/app/components/brand";
+import { LanguageChoice } from "@workspace/app/components/language-choice";
+import { t, tl } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
@@ -62,15 +64,16 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
       <div className={cn(glass, "px-3 sm:px-4")}>
         <Brand />
       </div>
-      <nav aria-label="Main" className={glass}>
+      <nav aria-label={t("Main")} className={glass}>
         {links.map(({ label, href }) => (
           <a key={href} href={href} className={cn(link, "hidden md:inline-flex")}>
-            {label}
+            {tl(label)}
           </a>
         ))}
+        <LanguageChoice className={cn(link, "hover:text-current max-md:hidden")} />
         {!signedIn && (
           <Link href="/sign-in" className={link}>
-            Sign in
+            {t("Sign in")}
           </Link>
         )}
         <StartButton signedIn={signedIn} className="bg-black text-white hover:bg-black" />
