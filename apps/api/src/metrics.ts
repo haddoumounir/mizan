@@ -28,6 +28,40 @@ export const splits: Record<SplitBy, { key: SQL; name: SQL }> = {
   product: { key: sql.raw("p.sku"), name: sql.raw("coalesce(p.name, p.sku)") },
 };
 
+/** What a sale must have to belong to the chosen part of the sales. */
+export function chosenSales({
+  country,
+  store,
+  category,
+  subcategory,
+  product,
+}: SalesFilters & { product?: string | undefined }) {
+  const matching = (split: SplitBy, value: string | undefined) =>
+    value === undefined ? [] : [sql`${splits[split].key} = ${value}`];
+  const products = [...matching("category", category), ...matching("subcategory", subcategory)];
+  if (product !== undefined) {
+    products.push(sql`lower(${product}) in (lower(p.sku), lower(p.name))`);
+  }
+  const stores = [...matching("country", country), ...matching("store", store)];
+  const where: SQL[] = [];
+  if (products.length) {
+    where.push(sql`sku in (select p.sku from product p where ${sql.join(products, sql` and `)})`);
+  }
+  if (stores.length) {
+    where.push(
+      sql`store_code in (select t.code from store t where ${sql.join(stores, sql` and `)})`,
+    );
+  }
+  return where;
+}
+
+/**
+ * Postgres expects a filter on a category or country to match one row, and would then compare
+ * every sale with every product: over half a minute, not 50 ms, on a million sales.
+ */
+export const joinInBulk = (tx: Transaction) =>
+  tx.execute(sql`select set_config('enable_nestloop', 'off', true)`);
+
 /**
  * The company's sales in the chosen days and the same number of days before them, as `s`:
  * `period` is 1 or 0, and `day` counts from the start of its period. Null without any sales.
@@ -36,9 +70,7 @@ export async function salesInPeriods(
   tx: Transaction,
   { range, ...filters }: SalesFilters & { range: OverviewRange },
 ) {
-  // Postgres expects a filter on a category or country to match one row, and would then compare
-  // every sale with every product: over half a minute, not 50 ms, on a million sales.
-  await tx.execute(sql`select set_config('enable_nestloop', 'off', true)`);
+  await joinInBulk(tx);
   // Every filter ends on the same day, so that their numbers can be compared.
   const { rows } = await tx.execute<{ last: string | null }>(
     sql`select max(date)::text as last from sale`,
@@ -48,22 +80,7 @@ export async function salesInPeriods(
 
   const { days } = overviewRanges[range];
   const start = sql`(${last}::date - ${days - 1}::int)`;
-  const where = [sql`date > ${last}::date - ${days * 2}::int`];
-  const matching = (split: SplitBy, value: string | undefined) =>
-    value === undefined ? [] : [sql`${splits[split].key} = ${value}`];
-  const products = [
-    ...matching("category", filters.category),
-    ...matching("subcategory", filters.subcategory),
-  ];
-  const stores = [...matching("country", filters.country), ...matching("store", filters.store)];
-  if (products.length) {
-    where.push(sql`sku in (select p.sku from product p where ${sql.join(products, sql` and `)})`);
-  }
-  if (stores.length) {
-    where.push(
-      sql`store_code in (select t.code from store t where ${sql.join(stores, sql` and `)})`,
-    );
-  }
+  const where = [sql`date > ${last}::date - ${days * 2}::int`, ...chosenSales(filters)];
   const sales = sql`(
     select *, case when date >= ${start} then 1 else 0 end as period,
       case when date >= ${start} then date - ${start} else date - ${start} + ${days}::int end as day
