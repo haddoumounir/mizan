@@ -6,15 +6,15 @@ and which decision is worth the most.
 > **Status: all planned parts are built.** Read the [case study](docs/case-study.md) for one question
 > answered from start to end, or the [decision records](docs/decisions) for why it is built this way.
 
-| Question                        | Page          | What it does                                                          |
-| ------------------------------- | ------------- | --------------------------------------------------------------------- |
-| How is profit doing?            | Overview      | Six KPIs, each with a chart, and a warning below a margin limit       |
-| Why did it change?              | Profit change | Splits the change into price, cost, volume, mix, new and dropped      |
-| What about this one number?     | Explore       | Any number by month, product, country or store, and as a file         |
-| Can I just ask?                 | Ask           | Answers in words. Every number opens the query it came from           |
-| What happens next?              | Forecast      | The next 13 weeks, with how wrong such forecasts were before          |
-| What if we change it?           | Scenarios     | A new price, cost or discount, or closing a store, and the break-even |
-| Who decided what, and on which? | Decisions     | Draft, approval, history, a one-page PDF and PowerPoint slides        |
+| Question                        | Page          | What it does                                                        |
+| ------------------------------- | ------------- | ------------------------------------------------------------------- |
+| How is profit doing?            | Overview      | Six KPIs, each with a chart, and a warning below a margin limit     |
+| Why did it change?              | Profit change | Splits the change into price, cost, volume, mix, new and dropped    |
+| What about this one number?     | Explore       | Any number by month, product, country or store, and as a file       |
+| Can I just ask?                 | Ask           | Answers in words. Every number opens the query it came from         |
+| What happens next?              | Forecast      | The next 13 weeks, with how wrong such forecasts were before        |
+| What if we change it?           | Scenarios     | Which price to test first, and what a change or a closed store does |
+| Who decided what, and on which? | Decisions     | Draft, approval, history, PDF and slides, and whether it worked     |
 
 In English and French.
 
@@ -230,6 +230,9 @@ strongly they react, and sees three cases: half of that, exactly that, and one a
 new units = old units × (new price ÷ old price) ^ −sensitivity
 ```
 
+**Which price to test first** tries the same 3% rise on every product and lists those that would earn
+most, with the sales each one can lose before the rise costs money.
+
 **Closing a store** compares its gross profit with what it costs to run, which the person types in, as
 sales files do not have it. Part of its sales can move to other stores.
 
@@ -241,6 +244,11 @@ numbers it was made on after new sales arrive. A decision goes from draft to wai
 and an owner or admin approves or rejects it. Each step carries the version the person was looking at,
 so nobody approves a text that changed meanwhile. Postgres itself refuses to change a saved scenario
 or the history, and to delete a decision.
+
+**Did it work?** Once someone enters the day an approved change started, its page compares what was
+expected with what the sales say happened. "Without the change" is an estimate: the same days last
+year, with the growth, prices and costs of the 13 weeks before the change. The page says that it is a
+sign and not proof. [Why it works this way](docs/decisions/09-a-change-is-compared-with-the-same-season.md).
 
 **AI drafts are optional.** With an OpenRouter key, a button writes a first draft with the
 Vercel AI SDK. The AI gets the numbers on the page and nothing else. Its text is thrown away when it

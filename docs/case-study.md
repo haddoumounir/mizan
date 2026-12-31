@@ -27,6 +27,9 @@ the person says how strongly customers react and sees three cases.
 for approval, and out as a page or as slides. A year later it still shows the numbers it was approved
 on.
 
+**5. Whether it worked.** Someone enters the day the new price started. From then on the page shows what
+was expected next to what the sales say happened.
+
 ## What makes it trustworthy
 
 | Promise                             | How it is kept                                                                        |
@@ -43,4 +46,4 @@ on.
 - The forecast repeats the past. It does not see a new competitor coming.
 - How often the AI analyst is right has not been measured with a real model yet.
 
-The eight choices behind this, with what we decided against, are in [decisions](decisions).
+The nine choices behind this, with what we decided against, are in [decisions](decisions).
