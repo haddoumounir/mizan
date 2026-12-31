@@ -13,15 +13,18 @@ import {
 } from "@workspace/ui/components/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field";
 import { Textarea } from "@workspace/ui/components/textarea";
+import { t } from "@workspace/ui/lib/language";
 
 export function DecisionAnswerForm({ id, version }: { id: string; version: number }) {
   const { pending, error, submit } = useSubmit();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Do you approve this?</CardTitle>
+        <CardTitle>{t("Do you approve this?")}</CardTitle>
         <CardDescription>
-          Your name and answer go into the history. An approved decision can no longer change.
+          {t(
+            "Your name and answer go into the history. An approved decision can no longer change.",
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -40,16 +43,16 @@ export function DecisionAnswerForm({ id, version }: { id: string; version: numbe
         >
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="comment">Comment (needed to reject)</FieldLabel>
+              <FieldLabel htmlFor="comment">{t("Comment (needed to reject)")}</FieldLabel>
               <Textarea id="comment" name="comment" rows={2} maxLength={1000} />
             </Field>
             <FieldError>{error}</FieldError>
             <div className="flex flex-wrap gap-2">
               <SubmitButton name="answer" value="approve" pending={pending}>
-                Approve
+                {t("Approve")}
               </SubmitButton>
               <SubmitButton name="answer" value="reject" variant="outline" pending={pending}>
-                Reject
+                {t("Reject")}
               </SubmitButton>
             </div>
           </FieldGroup>

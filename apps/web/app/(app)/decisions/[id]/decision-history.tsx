@@ -16,6 +16,7 @@ import {
   type ActivityTone,
 } from "@workspace/ui/components/dashboardblocks/activity-feed";
 import { RecordSection } from "@workspace/ui/components/dashboardblocks/record-detail";
+import { t, tl } from "@workspace/ui/lib/language";
 
 const actions: Record<
   DecisionAction,
@@ -32,8 +33,8 @@ const actions: Record<
 export function DecisionHistory({ history }: Pick<Decision, "history">) {
   const now = new Date();
   return (
-    <RecordSection title="History">
-      <ActivityFeed aria-label="History of this decision">
+    <RecordSection title={t("History")}>
+      <ActivityFeed aria-label={t("History of this decision")}>
         {history.map(({ id, at, userName, action, comment, content }) => {
           const { icon, tone, words } = actions[action];
           return (
@@ -46,14 +47,14 @@ export function DecisionHistory({ history }: Pick<Decision, "history">) {
               <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5 text-sm">
                 <p>
                   <span className="font-medium">{userName}</span>{" "}
-                  <span className="text-muted-foreground">{words}</span>
+                  <span className="text-muted-foreground">{tl(words)}</span>
                 </p>
                 <ActivityTime date={new Date(at)} now={now} />
                 {comment && <blockquote className="border-s-2 ps-3">{comment}</blockquote>}
                 {action === "edited" && content && (
                   <details>
                     <summary className="cursor-pointer text-xs text-muted-foreground">
-                      See the text
+                      {t("See the text")}
                     </summary>
                     <div className="mt-1 flex flex-col gap-2 border-s-2 ps-3 whitespace-pre-line">
                       <p className="font-medium">{content.title}</p>

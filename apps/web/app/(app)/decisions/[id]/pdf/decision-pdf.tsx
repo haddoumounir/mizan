@@ -1,8 +1,10 @@
 import path from "node:path";
 import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { type Decision, decisionFacts, scenarioScope } from "@workspace/contracts";
+import type { Decision } from "@workspace/contracts";
 import { formatDateRange, formatDay } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { statusNames } from "@/lib/decisions";
+import { decisionFacts, scenarioScope } from "@/lib/words";
 
 // The fonts built into PDF readers have no minus sign, no Polish and no Arabic.
 const font = (file: string) => path.join(process.cwd(), "assets/fonts", file);
@@ -76,7 +78,13 @@ export function DecisionPdf({ decision, company }: { decision: Decision; company
       ? history.filter(({ action }) => action === status).at(-1)
       : undefined;
   const cases = [
-    { label: "", profit: "Gross profit", gain: "Change", units: "Units", revenue: "Revenue" },
+    {
+      label: "",
+      profit: facts.profitLabel,
+      gain: t("Change"),
+      units: t("Units"),
+      revenue: t("Revenue"),
+    },
     ...facts.cases,
   ];
 
@@ -86,7 +94,7 @@ export function DecisionPdf({ decision, company }: { decision: Decision; company
         <View style={styles.section}>
           <View style={styles.spread}>
             <Text style={styles.grey}>{company}</Text>
-            <Text style={styles.bold}>{statusNames[status]}</Text>
+            <Text style={styles.bold}>{tl(statusNames[status])}</Text>
           </View>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.grey}>
@@ -95,12 +103,12 @@ export function DecisionPdf({ decision, company }: { decision: Decision; company
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.heading}>Recommendation</Text>
-          <Text>{recommendation || "Nothing written yet."}</Text>
+          <Text style={styles.heading}>{t("Recommendation")}</Text>
+          <Text>{recommendation || t("Nothing written yet.")}</Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.heading}>What it would do</Text>
+          <Text style={styles.heading}>{t("What it would do")}</Text>
           <Text style={styles.callout}>{facts.breakEven}</Text>
           <View>
             {cases.map(({ label, profit, gain, units, revenue }, index) => (
@@ -116,32 +124,36 @@ export function DecisionPdf({ decision, company }: { decision: Decision; company
         </View>
 
         <View style={styles.columns}>
-          <Facts title="What is tested" facts={facts.tested} />
-          <Facts title="Why now" facts={facts.now} />
+          <Facts title={t("What is tested")} facts={facts.tested} />
+          <Facts title={t("Why now")} facts={facts.now} />
           {facts.causes.length > 0 && (
-            <Facts title="What moved gross profit" facts={facts.causes} />
+            <Facts title={t("What moved gross profit")} facts={facts.causes} />
           )}
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.heading}>Risks and assumptions</Text>
-          <Text>{assumptions || "Nothing written yet."}</Text>
+          <Text style={styles.heading}>{t("Risks and assumptions")}</Text>
+          <Text>{assumptions || t("Nothing written yet.")}</Text>
         </View>
 
         <View style={[styles.section, styles.footer]}>
           {answer && (
             <Text>
               <Text style={styles.bold}>
-                {statusNames[status]} by {answer.userName}
-              </Text>{" "}
-              on {formatDay(answer.at)}
+                {t("{status} by {userName} on {day}", {
+                  status: tl(statusNames[status]),
+                  userName: answer.userName,
+                  day: formatDay(answer.at),
+                })}
+              </Text>
               {answer.comment ? `: ${answer.comment}` : ""}
             </Text>
           )}
           <Text style={styles.grey}>
-            “Why now” compares with the same number of days before. How customers react is an
-            assumption, not a measurement. The numbers are those of {formatDay(scenario.createdAt)},
-            when the scenario was saved.
+            {t(
+              "“Why now” compares with the same number of days before. How customers react is an assumption, not a measurement. The numbers are those of {createdAt}, when the scenario was saved.",
+              { createdAt: formatDay(scenario.createdAt) },
+            )}
           </Text>
         </View>
       </Page>

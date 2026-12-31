@@ -18,6 +18,7 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/components/toast";
+import { t, tl } from "@workspace/ui/lib/language";
 import { useState } from "react";
 
 const fields = {
@@ -48,10 +49,12 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
 
   return (
     <RecordSection
-      title="Write the decision"
+      title={t("Write the decision")}
       description={
         canDraft
-          ? "Start from an AI draft or write it yourself. The AI only sees the numbers on this page."
+          ? t(
+              "Start from an AI draft or write it yourself. The AI only sees the numbers on this page.",
+            )
           : undefined
       }
       action={
@@ -72,7 +75,7 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
             {!writing.pending && (
               <HugeiconsIcon icon={AiMagicIcon} aria-hidden data-icon="inline-start" />
             )}
-            {writing.pending ? "Writing…" : "Draft with AI"}
+            {writing.pending ? t("Writing…") : t("Draft with AI")}
           </SubmitButton>
         )
       }
@@ -81,14 +84,14 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
         onSubmit={onSubmit(() =>
           saving.submit(
             () => api("POST", `/decisions/${id}/text`, { body: { ...text, version } }),
-            () => toast.add({ title: "Decision saved", type: "success" }),
+            () => toast.add({ title: t("Decision saved"), type: "success" }),
           ),
         )}
       >
         <FieldGroup>
           <FieldError>{writing.error}</FieldError>
           <Field>
-            <FieldLabel htmlFor="title">Title</FieldLabel>
+            <FieldLabel htmlFor="title">{t("Title")}</FieldLabel>
             <Input
               id="title"
               required
@@ -99,7 +102,7 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
           </Field>
           {(["recommendation", "assumptions"] as const).map((key) => (
             <Field key={key}>
-              <FieldLabel htmlFor={key}>{fields[key].label}</FieldLabel>
+              <FieldLabel htmlFor={key}>{tl(fields[key].label)}</FieldLabel>
               <Textarea
                 id={key}
                 rows={5}
@@ -109,13 +112,13 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
                 onChange={(event) => setText({ ...text, [key]: event.target.value })}
               />
               <FieldDescription id={`${key}-description`}>
-                {fields[key].description}
+                {tl(fields[key].description)}
               </FieldDescription>
             </Field>
           ))}
           {!ready && (
             <FieldDescription>
-              Write a recommendation and save it, then send it for approval.
+              {t("Write a recommendation and save it, then send it for approval.")}
             </FieldDescription>
           )}
           <FieldError>{saving.error ?? proposing.error}</FieldError>
@@ -125,7 +128,7 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
               pending={saving.pending}
               disabled={pending || !unsaved}
             >
-              Save
+              {t("Save")}
             </SubmitButton>
             <SubmitButton
               type="button"
@@ -138,7 +141,7 @@ export function DecisionEditor({ decision }: { decision: Decision }) {
                 )
               }
             >
-              Send for approval
+              {t("Send for approval")}
             </SubmitButton>
           </div>
         </FieldGroup>

@@ -1,7 +1,7 @@
 import { Download04Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PageHeader } from "@workspace/app/components/page-header";
-import { decisionFacts, scenarioScope } from "@workspace/contracts";
+import { loadLanguage, pageTitle } from "@workspace/app/lib/language";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -18,18 +18,20 @@ import {
   RecordSection,
 } from "@workspace/ui/components/dashboardblocks/record-detail";
 import { formatDateRange } from "@workspace/ui/lib/dashboardblocks/format";
-import type { Metadata } from "next";
+import { t } from "@workspace/ui/lib/language";
 import Link from "next/link";
 import { ScenarioOutcome } from "@/components/scenario-outcome";
 import { getDecision, requireCompany } from "@/lib/session";
+import { decisionFacts, scenarioScope } from "@/lib/words";
 import { DecisionAnswerForm } from "./decision-answer-form";
 import { DecisionEditor } from "./decision-editor";
 import { DecisionHistory } from "./decision-history";
 import { DecisionStages } from "./decision-stages";
 
-export const metadata: Metadata = { title: "Decision" };
+export const generateMetadata = pageTitle("Decision");
 
 export default async function DecisionPage({ params }: PageProps<"/decisions/[id]">) {
+  await loadLanguage();
   const { can } = await requireCompany();
   const decision = await getDecision((await params).id);
   const { id, title, status, version, recommendation, assumptions, scenario } = decision;
@@ -47,7 +49,9 @@ export default async function DecisionPage({ params }: PageProps<"/decisions/[id
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink render={<Link href="/decisions" />}>Decisions</BreadcrumbLink>
+                <BreadcrumbLink render={<Link href="/decisions" />}>
+                  {t("Decisions")}
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -60,30 +64,40 @@ export default async function DecisionPage({ params }: PageProps<"/decisions/[id
             description={`${scenarioScope(scenario)}, ${formatDateRange(period, { year: true })}`}
           />
         </div>
-        <a
-          href={`/decisions/${id}/pdf`}
-          download
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <HugeiconsIcon icon={Download04Icon} aria-hidden data-icon="inline-start" />
-          Download PDF
-        </a>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { label: t("Download PDF"), href: `/decisions/${id}/pdf` },
+            { label: t("Download slides"), href: `/decisions/${id}/pptx` },
+          ].map(({ label, href }) => (
+            <a
+              key={href}
+              href={href}
+              download
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <HugeiconsIcon icon={Download04Icon} aria-hidden data-icon="inline-start" />
+              {label}
+            </a>
+          ))}
+        </div>
       </div>
       <DecisionStages status={status} />
       <RecordLayout
         aside={
           <>
-            <RecordSection title="What is tested">
+            <RecordSection title={t("What is tested")}>
               <Facts facts={facts.tested} />
             </RecordSection>
             <RecordSection
-              title="Why now"
-              description="The sales it is based on, compared with the same number of days before."
+              title={t("Why now")}
+              description={t(
+                "The sales it is based on, compared with the same number of days before.",
+              )}
             >
               <Facts facts={facts.now} />
             </RecordSection>
             {facts.causes.length > 0 && (
-              <RecordSection title="What moved gross profit">
+              <RecordSection title={t("What moved gross profit")}>
                 <Facts facts={facts.causes} />
               </RecordSection>
             )}
@@ -96,8 +110,8 @@ export default async function DecisionPage({ params }: PageProps<"/decisions/[id
           <DecisionEditor key={version} decision={decision} />
         ) : (
           <>
-            <Text title="Recommendation" text={recommendation} />
-            <Text title="Risks and assumptions" text={assumptions} />
+            <Text title={t("Recommendation")} text={recommendation} />
+            <Text title={t("Risks and assumptions")} text={assumptions} />
           </>
         )}
         <ScenarioOutcome baseline={baseline} result={scenario.result} />
@@ -121,7 +135,7 @@ function Facts({ facts }: { facts: { label: string; value: string }[] }) {
 function Text({ title, text }: { title: string; text: string }) {
   return (
     <RecordSection title={title}>
-      <p className="max-w-prose whitespace-pre-line">{text || "Nothing written yet."}</p>
+      <p className="max-w-prose whitespace-pre-line">{text || t("Nothing written yet.")}</p>
     </RecordSection>
   );
 }

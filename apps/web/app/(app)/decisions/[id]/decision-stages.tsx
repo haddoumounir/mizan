@@ -1,5 +1,6 @@
 import type { DecisionStatus } from "@workspace/contracts";
 import { Stepper, StepperIndicator, StepperItem } from "@workspace/ui/components/reui/stepper";
+import { t, tl } from "@workspace/ui/lib/language";
 import { statusNames } from "@/lib/decisions";
 
 const steps = [1, 2, 3];
@@ -27,11 +28,11 @@ export function DecisionStages({ status }: { status: DecisionStatus }) {
       <div className="flex flex-col gap-1">
         <p className="font-medium tabular-nums">
           <span className="text-muted-foreground">
-            Step {step} of {steps.length}:
+            {t("Step {step} of {length}:", { step, length: steps.length })}
           </span>{" "}
-          {statusNames[status]}
+          {tl(statusNames[status])}
         </p>
-        <p className="text-xs text-muted-foreground">{next}</p>
+        <p className="text-xs text-muted-foreground">{tl(next)}</p>
       </div>
     </div>
   );

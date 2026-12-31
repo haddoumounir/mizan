@@ -1,4 +1,5 @@
 import { PageHeader } from "@workspace/app/components/page-header";
+import { loadLanguage, pageTitle } from "@workspace/app/lib/language";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { Card, CardContent } from "@workspace/ui/components/card";
 import {
@@ -17,33 +18,36 @@ import {
   EmptyTitle,
 } from "@workspace/ui/components/empty";
 import { formatDay, formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { t } from "@workspace/ui/lib/language";
 import { formatMoney } from "@workspace/ui/lib/money";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { DecisionStatusLabel } from "@/components/decision-status-label";
 import { listDecisions, requireCompany } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Decisions" };
+export const generateMetadata = pageTitle("Decisions");
 
 export default async function DecisionsPage() {
+  await loadLanguage();
   await requireCompany();
   const decisions = await listDecisions();
   return (
     <>
       <PageHeader
-        title="Decisions"
-        description="What your company decided to change, on which numbers, and who approved it."
+        title={t("Decisions")}
+        description={t(
+          "What your company decided to change, on which numbers, and who approved it.",
+        )}
       />
       {decisions.length ? (
         <Card>
           <CardContent>
-            <DataTable caption="Decisions">
+            <DataTable caption={t("Decisions")}>
               <DataTableHeader>
                 <DataTableRow>
-                  <DataTableHead>Decision</DataTableHead>
-                  <DataTableHead>Status</DataTableHead>
-                  <DataTableHead align="end">Expected change in profit</DataTableHead>
-                  <DataTableHead align="end">Last change</DataTableHead>
+                  <DataTableHead>{t("Decision")}</DataTableHead>
+                  <DataTableHead>{t("Status")}</DataTableHead>
+                  <DataTableHead align="end">{t("Expected change in profit")}</DataTableHead>
+                  <DataTableHead align="end">{t("Last change")}</DataTableHead>
                 </DataTableRow>
               </DataTableHeader>
               <DataTableBody>
@@ -78,14 +82,14 @@ export default async function DecisionsPage() {
       ) : (
         <Empty className="border">
           <EmptyHeader>
-            <EmptyTitle>No decisions yet</EmptyTitle>
+            <EmptyTitle>{t("No decisions yet")}</EmptyTitle>
             <EmptyDescription>
-              Try a change in Scenarios, save it, then choose “Write decision”.
+              {t("Try a change in Scenarios, save it, then choose “Write decision”.")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Link href="/scenarios" className={buttonVariants()}>
-              Open scenarios
+              {t("Open scenarios")}
             </Link>
           </EmptyContent>
         </Empty>
