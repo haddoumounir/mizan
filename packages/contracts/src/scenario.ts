@@ -8,6 +8,15 @@ export const ScenarioChanges = z.object({
   discount: z.number().min(-50).max(50),
   /** How many percent of units are lost when customers pay 1% more. A guess, not a measurement. */
   sensitivity: z.number().min(0).max(5),
+  /** Closes the store that the query is about, in place of any other change. */
+  closing: z
+    .object({
+      /** What running the store cost in these days. Sales files do not have it, so people type it. */
+      costs: z.number().min(0).max(1_000_000_000),
+      /** The percent of its units nobody would buy in another store. A guess, like the above. */
+      lost: z.number().min(0).max(100),
+    })
+    .optional(),
 });
 export type ScenarioChanges = z.infer<typeof ScenarioChanges>;
 
@@ -29,6 +38,8 @@ export const ScenarioResult = z.object({
    * more must be sold. Null when no number of units does. It needs no guess about customers.
    */
   breakEven: z.number().nullable(),
+  /** The running costs that closing a store saves. They are counted in the profit of each case. */
+  saved: z.number().optional(),
 });
 export type ScenarioResult = z.infer<typeof ScenarioResult>;
 
@@ -44,6 +55,7 @@ export function simulate(
   { current, discount }: Pick<ScenarioBaseline, "current" | "discount">,
   changes: ScenarioChanges,
 ): ScenarioResult {
+  if (changes.closing) return closeStore({ current, discount }, changes.closing);
   const price = current.revenue / current.units;
   const cost = (current.revenue - current.profit) / current.units;
   // A discount cannot go below nothing, and something must still be paid.
@@ -70,14 +82,43 @@ export function simulate(
   };
 }
 
-export const NewScenario = z.object({
-  name: z.string().trim().min(1, "Give the scenario a name").max(100),
-  query: OverviewQuery,
-  changes: ScenarioChanges.refine(
-    ({ price, cost, discount }) => price !== 0 || cost !== 0 || discount !== 0,
-    "Change a price, a cost or a discount first",
-  ),
-});
+/** The sales that move to other stores keep their profit per unit, and the running costs are saved. */
+function closeStore(
+  { current, discount }: Pick<ScenarioBaseline, "current" | "discount">,
+  { costs, lost }: NonNullable<ScenarioChanges["closing"]>,
+): ScenarioResult {
+  const scenarioCase = (share: number) => {
+    const kept = 1 - Math.min(1, share / 100);
+    return {
+      sensitivity: 0,
+      units: current.units * kept,
+      revenue: current.revenue * kept,
+      profit: current.profit * kept + costs,
+    };
+  };
+  return {
+    discount,
+    cases: {
+      low: scenarioCase(lost * 0.5),
+      middle: scenarioCase(lost),
+      high: scenarioCase(lost * 1.5),
+    },
+    breakEven: current.profit > 0 ? -costs / current.profit : null,
+    saved: costs,
+  };
+}
+
+export const NewScenario = z
+  .object({
+    name: z.string().trim().min(1, "Give the scenario a name").max(100),
+    query: OverviewQuery,
+    changes: ScenarioChanges.refine(
+      ({ price, cost, discount, closing }) =>
+        closing || price !== 0 || cost !== 0 || discount !== 0,
+      "Change a price, a cost or a discount first",
+    ),
+  })
+  .refine(({ query, changes }) => !changes.closing || query.store, "Choose the store to close");
 export type NewScenario = z.infer<typeof NewScenario>;
 
 export const Scenario = z.object({

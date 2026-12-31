@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { english } from "./numbers.js";
 
 /** What a sales file can hold: one row per order line. `names` are the headings we recognise. */
 export const salesColumns = [
@@ -88,32 +89,42 @@ function readDate(text: string, format: SalesFormat["date"]) {
 export function parseSalesRow(
   raw: RawSalesRow,
   format: SalesFormat,
+  { t } = english,
 ): { row: SalesRow; problems?: undefined } | { row?: undefined; problems: string[] } {
   const problems: string[] = [];
   const text = (key: SalesColumn) => raw[key]?.trim() || null;
-  const label = (key: SalesColumn) => salesColumns.find((column) => column.key === key)?.label;
+  const label = (key: SalesColumn) =>
+    t(salesColumns.find((column) => column.key === key)?.label ?? key);
 
-  for (const key of requiredKeys) if (!text(key)) problems.push(`${label(key)} is missing`);
+  for (const key of requiredKeys)
+    if (!text(key)) problems.push(t("{column} is missing", { column: label(key) }));
   for (const key of columnKeys) {
     if ((text(key)?.length ?? 0) > 200)
-      problems.push(`${label(key)} is longer than 200 characters`);
+      problems.push(t("{column} is longer than 200 characters", { column: label(key) }));
   }
 
   function number(key: SalesColumn, { allowNegative = false } = {}) {
     const value = text(key);
     if (value === null) return null;
     const result = readNumber(value, format.decimal);
-    if (result === undefined) problems.push(`${label(key)} is not a number: ${value.slice(0, 40)}`);
-    else if (!allowNegative && Number(result) < 0) problems.push(`${label(key)} is negative`);
+    if (result === undefined)
+      problems.push(
+        t("{column} is not a number: {value}", { column: label(key), value: value.slice(0, 40) }),
+      );
+    else if (!allowNegative && Number(result) < 0)
+      problems.push(t("{column} is negative", { column: label(key) }));
     return result ?? null;
   }
 
   const written = text("date");
   const date = written && readDate(written, format.date);
-  if (written && !date) problems.push(`Date is not ${format.date}: ${written.slice(0, 40)}`);
+  if (written && !date)
+    problems.push(
+      t("Date is not {format}: {value}", { format: format.date, value: written.slice(0, 40) }),
+    );
   // Returned goods are sold in negative quantities.
   const quantity = number("quantity", { allowNegative: true });
-  if (quantity !== null && Number(quantity) === 0) problems.push("Quantity is zero");
+  if (quantity !== null && Number(quantity) === 0) problems.push(t("Quantity is zero"));
   const listPrice = number("listPrice");
   const price = number("price");
   const cost = number("cost");

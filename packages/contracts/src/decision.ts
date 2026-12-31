@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { english, signed, type Writer } from "./numbers.js";
 import { Scenario } from "./scenario.js";
 
 export const DecisionText = z.object({
@@ -60,41 +61,48 @@ export const DecisionAnswer = seen
   .refine(({ approved, comment }) => approved || comment, "Say why you reject it");
 export type DecisionAnswer = z.infer<typeof DecisionAnswer>;
 
-const whole = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
-const oneDecimal = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
-const amount = (value: number) => whole.format(value).replace("-0", "0").replace("-", "−");
-/** All amounts are in euros, as in the app. */
-const money = (value: number) => amount(value).replace(/\d/, "€$&");
-const percent = (ratio: number) => `${oneDecimal.format(Math.abs(ratio) * 100)}%`;
-const signed = (value: number, text: string) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${text}`;
-
 /** "+3%", for a change that is already in percent. */
-const percentChange = (value: number) => signed(value, percent(value / 100));
+const percentChange = (value: number, { percent }: Writer) => signed(value, percent(value / 100));
 
-function comparison(now: number, before: number, write = money) {
+function comparison(now: number, before: number, { percent }: Writer, write: Writer["money"]) {
   if (before <= 0) return write(now);
   const change = now / before - 1;
   return `${write(now)} (${signed(change, percent(change))})`;
 }
 
 /** Which sales a scenario is about. */
-export function scenarioScope({ query }: Pick<Scenario, "query">) {
+export function scenarioScope({ query }: Pick<Scenario, "query">, { t } = english) {
   const { country, store, category, subcategory } = query;
-  const what = [category, subcategory].filter(Boolean).join(", ") || "All sales";
-  return `${what}${country ? ` in ${country}` : ""}${store ? `, store ${store}` : ""}`;
+  const what = [category, subcategory].filter(Boolean).join(", ") || t("All sales");
+  return `${what}${country ? t(" in {country}", { country }) : ""}${store ? t(", store {store}", { store }) : ""}`;
 }
 
+/** Closing a store also saves its running costs, which are not part of gross profit. */
+export const profitLabel = ({ saved }: Scenario["result"], { t } = english) =>
+  t(saved === undefined ? "Gross profit" : "Gross profit and saved costs");
+
 /** What the break-even point means, in words. */
-export function breakEvenText({ breakEven, cases }: Scenario["result"]) {
+export function breakEvenText(
+  { breakEven, cases, saved }: Scenario["result"],
+  { t, percent } = english,
+) {
+  const units = percent(breakEven ?? 0);
+  if (saved !== undefined) {
+    if (breakEven === null) return t("This store earns no gross profit, so closing it loses none.");
+    if (saved === 0) return t("Closing saves nothing until you enter what the store costs to run.");
+    return breakEven <= -1
+      ? t("Closing pays off even if every one of its sales is lost.")
+      : t("Closing pays off unless more than {units} of its sales are lost.", { units });
+  }
   if (breakEven === null) {
     return cases.middle.profit > 0
-      ? "These sales earn nothing per unit today, so there is no profit to break even with."
-      : "Each unit would earn nothing, so no number of units keeps today's profit.";
+      ? t("These sales earn nothing per unit today, so there is no profit to break even with.")
+      : t("Each unit would earn nothing, so no number of units keeps today's profit.");
   }
-  if (Math.abs(breakEven) < 0.0005) return "Profit stays the same if units stay the same.";
+  if (Math.abs(breakEven) < 0.0005) return t("Profit stays the same if units stay the same.");
   return breakEven < 0
-    ? `Profit grows unless units fall by more than ${percent(breakEven)}.`
-    : `Units must grow by more than ${percent(breakEven)} for profit to grow.`;
+    ? t("Profit grows unless units fall by more than {units}.", { units })
+    : t("Units must grow by more than {units} for profit to grow.", { units });
 }
 
 export const caseLabels = {
@@ -108,7 +116,8 @@ export const caseNames = ["low", "middle", "high"] as const;
  * Every number behind a decision, written once: the page and the PDF show these, and the AI may
  * use no others.
  */
-export function decisionFacts({ baseline, changes, result }: Scenario) {
+export function decisionFacts({ query, baseline, changes, result }: Scenario, w = english) {
+  const { t, amount, money, percent } = w;
   const { current, previous, parts } = baseline;
   const partLabels = {
     price: "Price",
@@ -121,49 +130,64 @@ export function decisionFacts({ baseline, changes, result }: Scenario) {
   const causes = (Object.keys(partLabels) as (keyof typeof partLabels)[])
     .filter((part) => Math.round(parts[part]) !== 0)
     .map((part) => ({
-      label: partLabels[part],
+      label: t(partLabels[part]),
       value: signed(parts[part], money(Math.abs(parts[part]))),
     }));
   const comparable = previous.units !== 0 || previous.revenue !== 0;
   return {
     now: [
-      { label: "Gross profit", value: comparison(current.profit, previous.profit) },
-      { label: "Revenue", value: comparison(current.revenue, previous.revenue) },
-      { label: "Units", value: comparison(current.units, previous.units, amount) },
+      { label: t("Gross profit"), value: comparison(current.profit, previous.profit, w, money) },
+      { label: t("Revenue"), value: comparison(current.revenue, previous.revenue, w, money) },
+      { label: t("Units"), value: comparison(current.units, previous.units, w, amount) },
       {
-        label: "Margin",
-        value: current.revenue > 0 ? percent(current.profit / current.revenue) : "None",
+        label: t("Margin"),
+        value: current.revenue > 0 ? percent(current.profit / current.revenue) : t("None"),
       },
     ],
+    /** What the profit of each case is made of. */
+    profitLabel: profitLabel(result, w),
     /** Empty when there is nothing to compare with. */
     causes: comparable ? causes : [],
-    tested: [
-      ...(changes.price ? [{ label: "Price", value: percentChange(changes.price) }] : []),
-      ...(changes.cost ? [{ label: "Unit cost", value: percentChange(changes.cost) }] : []),
-      ...(changes.discount
-        ? [
-            {
-              label: "Average discount",
-              value: `${percent(baseline.discount)} to ${percent(result.discount)}`,
-            },
-          ]
-        : []),
-      {
-        label: "Customers",
-        value: `Buy ${percent(changes.sensitivity / 100)} less for each 1% they pay more`,
-      },
-    ],
+    tested: changes.closing
+      ? [
+          { label: t("Close store"), value: query.store ?? "" },
+          { label: t("Running costs saved"), value: money(changes.closing.costs) },
+          { label: t("Sales lost"), value: percent(changes.closing.lost / 100) },
+        ]
+      : [
+          ...(changes.price ? [{ label: t("Price"), value: percentChange(changes.price, w) }] : []),
+          ...(changes.cost
+            ? [{ label: t("Unit cost"), value: percentChange(changes.cost, w) }]
+            : []),
+          ...(changes.discount
+            ? [
+                {
+                  label: t("Average discount"),
+                  value: t("{from} to {to}", {
+                    from: percent(baseline.discount),
+                    to: percent(result.discount),
+                  }),
+                },
+              ]
+            : []),
+          {
+            label: t("Customers"),
+            value: t("Buy {share} less for each 1% they pay more", {
+              share: percent(changes.sensitivity / 100),
+            }),
+          },
+        ],
     cases: caseNames.map((name) => {
       const { units, revenue, profit } = result.cases[name];
       return {
         name,
-        label: caseLabels[name],
-        units: comparison(units, current.units, amount),
-        revenue: comparison(revenue, current.revenue),
-        profit: comparison(profit, current.profit),
+        label: t(caseLabels[name]),
+        units: comparison(units, current.units, w, amount),
+        revenue: comparison(revenue, current.revenue, w, money),
+        profit: comparison(profit, current.profit, w, money),
         gain: signed(profit - current.profit, money(Math.abs(profit - current.profit))),
       };
     }),
-    breakEven: breakEvenText(result),
+    breakEven: breakEvenText(result, w),
   };
 }

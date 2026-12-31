@@ -30,6 +30,21 @@ export const averageDiscount = ({ revenue, fullPrice }: Figures) =>
   share(Math.max(0, fullPrice - revenue), fullPrice);
 export const returnRate = ({ units, returned }: Figures) => share(returned, units + returned);
 
+/** The lowest margin the company accepts for a category, or for all sales when it is null. */
+export const MarginLimit = z.object({
+  category: z.string().min(1).max(1000).nullable(),
+  lowest: z
+    .number()
+    .min(0, "Choose a margin from 0% to 100%")
+    .max(1, "Choose a margin from 0% to 100%"),
+});
+export type MarginLimit = z.infer<typeof MarginLimit>;
+
+/** A limit next to the margin of the last 30 days. Null when nothing was sold. */
+export const MarginCheck = MarginLimit.extend({ margin: z.number().nullable() });
+export type MarginCheck = z.infer<typeof MarginCheck>;
+export const isBelowLimit = ({ margin, lowest }: MarginCheck) => margin !== null && margin < lowest;
+
 export const Overview = z.object({
   /** The last day with sales, which every period ends on. */
   lastDay: z.iso.date(),
