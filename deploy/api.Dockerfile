@@ -26,6 +26,8 @@ COPY apps/api/drizzle apps/api/drizzle
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=4100
+# Name lookups share 4 threads by default. A few that hang would keep the API from its own database.
+ENV UV_THREADPOOL_SIZE=32
 COPY --from=prod /src ./
 USER node
 EXPOSE 4100
