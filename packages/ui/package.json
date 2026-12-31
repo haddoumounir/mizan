@@ -48,6 +48,10 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
+    "./lib/language": {
+      "react-server": "./src/lib/language/server.ts",
+      "default": "./src/lib/language/client.ts"
+    },
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"

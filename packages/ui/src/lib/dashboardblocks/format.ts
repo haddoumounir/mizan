@@ -1,13 +1,14 @@
-const LOCALE = "en-US";
+import { currentLanguage, currentLocale } from "@workspace/ui/lib/language";
+
 const MINUS = "−";
 
 const cache = new Map<string, Intl.NumberFormat>();
 
 function numberFormat(options: Intl.NumberFormatOptions) {
-  const key = JSON.stringify(options);
+  const key = currentLocale() + JSON.stringify(options);
   let format = cache.get(key);
   if (!format) {
-    format = new Intl.NumberFormat(LOCALE, options);
+    format = new Intl.NumberFormat(currentLocale(), options);
     cache.set(key, format);
   }
   return format;
@@ -122,7 +123,7 @@ function formatCents(value: number, currency = "USD") {
   return `${minus}${size < 100 ? `${size}${sign}` : formatCurrency(size / 100, { currency, precision: "exact" })}`;
 }
 
-const ordinalRules = new Intl.PluralRules(LOCALE, { type: "ordinal" });
+const ordinalRules = new Intl.PluralRules("en-US", { type: "ordinal" });
 const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
   few: "rd",
   many: "th",
@@ -137,13 +138,13 @@ function formatOrdinal(value: number) {
   return `${formatNumber(value, { maximumFractionDigits: 0 })}${ordinalSuffixes[ordinalRules.select(value)]}`;
 }
 
-const listFormat = new Intl.ListFormat(LOCALE, { style: "long", type: "conjunction" });
-const orListFormat = new Intl.ListFormat(LOCALE, { style: "long", type: "disjunction" });
-
 /** `Ada`, `Ada and Lin`, `Ada, Lin, and Sam`. */
 /** Joins with "and", or with "or" for choices: `formatList(['Germany', 'France'], 'or')`. */
 function formatList(items: string[], joiner: "and" | "or" = "and") {
-  return (joiner === "or" ? orListFormat : listFormat).format(items);
+  return new Intl.ListFormat(currentLocale(), {
+    style: "long",
+    type: joiner === "or" ? "disjunction" : "conjunction",
+  }).format(items);
 }
 
 /** Takes a ratio: `0.125` is `12.5%`. */
@@ -183,10 +184,10 @@ function formatPoints(value: number, options: FormatOptions = {}) {
 const dateCache = new Map<string, Intl.DateTimeFormat>();
 
 function dateFormat(options: Intl.DateTimeFormatOptions) {
-  const key = JSON.stringify(options);
+  const key = currentLocale() + JSON.stringify(options);
   let format = dateCache.get(key);
   if (!format) {
-    format = new Intl.DateTimeFormat(LOCALE, options);
+    format = new Intl.DateTimeFormat(currentLocale(), options);
     dateCache.set(key, format);
   }
   return format;
@@ -438,6 +439,16 @@ function formatDateRange(
   { end, start }: { end: Date; start: Date },
   { joiner = " – ", timeZone = "UTC", year = false }: DateRangeOptions = {},
 ) {
+  if (currentLanguage() === "fr") {
+    // French puts the day before the month, so Intl has to join the two.
+    const style = year || start.getFullYear() !== end.getFullYear() ? "date" : "day";
+    return (
+      dateFormat({ ...DATE_STYLES[style], timeZone })
+        .formatRange(start, end)
+        // As above: the browser and the server do not agree on the spaces around the dash.
+        .replace(/\s*–\s*/, " – ")
+    );
+  }
   const from = zonedParts(start, timeZone);
   const to = zonedParts(end, timeZone);
   if (from.year !== to.year) {
@@ -469,10 +480,11 @@ const DAY = 24 * HOUR;
 const relativeCache = new Map<string, Intl.RelativeTimeFormat>();
 
 function relativeFormat(style: Intl.RelativeTimeFormatStyle) {
-  let format = relativeCache.get(style);
+  const key = currentLocale() + style;
+  let format = relativeCache.get(key);
   if (!format) {
-    format = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto", style });
-    relativeCache.set(style, format);
+    format = new Intl.RelativeTimeFormat(currentLocale(), { numeric: "auto", style });
+    relativeCache.set(key, format);
   }
   return format;
 }
