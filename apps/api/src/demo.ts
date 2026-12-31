@@ -6,7 +6,7 @@ import { SalesImports } from "./sales-imports.js";
 import { member, organization, user } from "./schema.js";
 
 /** Other companies get their id from Better Auth, which never puts a dash in it. */
-const demoId = "demo-";
+export const demoId = "demo-";
 export const isDemo = like(organization.id, `${demoId}%`);
 
 /** Each demo takes about 7 MB of a small database, so the oldest make room for new ones. */

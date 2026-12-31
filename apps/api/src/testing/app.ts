@@ -10,6 +10,7 @@ import { AUTH } from "../database.module.js";
 import { DRAFT_MODEL } from "../decisions.js";
 import type { Email } from "../email.js";
 import { env } from "../env.js";
+import { FORECASTER, type Forecaster } from "../forecasts.js";
 
 // biome-ignore lint/suspicious/noExplicitAny: tests check the fields they read.
 type Reply = { status: number; headers: Headers; body: any };
@@ -19,11 +20,13 @@ export async function startApp({
   loginServer,
   limitAttempts = false,
   draftModel,
+  forecaster,
 }: {
   loginServer?: string;
   limitAttempts?: boolean;
   /** Stands in for the AI. Tests never ask a real one. */
   draftModel?: LanguageModel;
+  forecaster?: Forecaster;
 } = {}) {
   const emails: Email[] = [];
   const database = new Database(env.DATABASE_URL);
@@ -50,6 +53,8 @@ export async function startApp({
     .useValue(auth)
     .overrideProvider(DRAFT_MODEL)
     .useValue(draftModel)
+    .overrideProvider(FORECASTER)
+    .useValue(forecaster)
     .compile();
   const app = module.createNestApplication({ logger: false, bodyParser: false });
   await app.listen(0, "127.0.0.1");

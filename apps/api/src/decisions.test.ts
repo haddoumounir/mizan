@@ -1,10 +1,10 @@
-import type { DecisionText } from "@workspace/contracts";
+import { type DecisionText, inventedNumbers } from "@workspace/contracts";
 import { generateText, Output } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { inventedNumbers, openRouterModel } from "./draft.js";
+import { openRouterModel } from "./draft.js";
 import { member, organization } from "./schema.js";
 import { type App, createCompany, startApp } from "./testing/app.js";
 

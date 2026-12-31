@@ -66,7 +66,7 @@ export class SalesImports {
   }
 
   /** Two years of made-up sales, loaded the same way as a file. */
-  addDemo(organizationId: string): Promise<SalesImport> {
+  addDemo(organizationId: string, lastDay = new Date()): Promise<SalesImport> {
     return this.companyData.run(organizationId, async (tx) => {
       await this.lock(tx);
       if (await tx.$count(sale)) throw new ConflictException("This company already has sales");
@@ -80,7 +80,7 @@ export class SalesImports {
         .returning({ id: salesImport.id });
       if (!created) throw new Error("The import was not created");
       const importId = created.id;
-      const rows = demoSales(new Date()).map((data, index) => ({
+      const rows = demoSales(lastDay).map((data, index) => ({
         organizationId,
         importId,
         row: index + 2,

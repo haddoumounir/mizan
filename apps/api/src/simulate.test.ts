@@ -70,3 +70,22 @@ test("there is no break-even point when a unit earns nothing", () => {
   expect(repaired.breakEven).toBeNull();
   expect(breakEvenText(repaired)).toContain("earn nothing per unit today");
 });
+
+test("closing a store pays off as long as few enough of its sales are lost", () => {
+  const { profit, units } = sales.current;
+  const costs = profit / 4;
+  const result = simulate(sales, { ...same, closing: { costs, lost: 20 } });
+  expect(result.breakEven).toBeCloseTo(-0.25, 10);
+  expect(result.cases.middle.units).toBeCloseTo(units * 0.8, 10);
+  expect(result.cases.middle.profit).toBeCloseTo(profit * 0.8 + costs, 10);
+  // Losing exactly the break-even share leaves everything as it was.
+  const even = simulate(sales, { ...same, closing: { costs, lost: 25 } });
+  expect(even.cases.middle.profit).toBeCloseTo(profit, 10);
+  expect(breakEvenText(result)).toBe(
+    "Closing pays off unless more than 25% of its sales are lost.",
+  );
+
+  const everything = simulate(sales, { ...same, closing: { costs: profit * 2, lost: 100 } });
+  expect(everything.cases.high.units).toBe(0);
+  expect(breakEvenText(everything)).toContain("even if every one");
+});
