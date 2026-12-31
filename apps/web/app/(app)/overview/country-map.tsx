@@ -10,6 +10,7 @@ import {
 import { TooltipContent } from "@workspace/ui/components/charts/tooltip";
 import { getKPIChange, KPIChange } from "@workspace/ui/components/dashboardblocks/kpi";
 import { formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import { useMemo, useState } from "react";
 import { ChartLegend } from "@/components/chart-legend";
@@ -105,14 +106,14 @@ export default function CountryMap({
                             {
                               color: colorOf(country),
                               // Short, for the box to fit beside the country.
-                              label: "Profit",
+                              label: t("Profit"),
                               value: formatMoney(country.current),
                             },
                             ...(previous
                               ? [
                                   {
                                     color: colorOf(country),
-                                    label: "Change",
+                                    label: t("Change"),
                                     value: formatSigned(
                                       country.current - country.previous,
                                       formatMoney,
@@ -121,19 +122,25 @@ export default function CountryMap({
                                 ]
                               : []),
                           ]
-                        : [{ color: noSales, label: "No sales", value: "" }]
+                        : [{ color: noSales, label: t("No sales"), value: "" }]
                     }
                   />
                 );
               }}
             />
           </ChoroplethChart>
-          {previous && <ChartLegend items={steps.filter(({ color }) => isUsed.has(color))} />}
+          {previous && (
+            <ChartLegend
+              items={steps
+                .filter(({ color }) => isUsed.has(color))
+                .map((step) => ({ ...step, label: tl(step.label) }))}
+            />
+          )}
         </div>
       )}
       <div className="flex min-w-0 flex-col gap-4">
         <ChartList
-          label="Gross profit by country"
+          label={t("Gross profit by country")}
           items={shown.map((country, index) => ({
             name: country.name,
             color: colorOf(country),
@@ -141,7 +148,7 @@ export default function CountryMap({
             detail: previous && (
               <KPIChange
                 className="flex justify-end"
-                comparison="the period before"
+                comparison={t("the period before")}
                 previous={country.previous}
                 value={country.current}
                 variant="short"
@@ -156,7 +163,9 @@ export default function CountryMap({
         />
         {countries.length > shown.length && (
           <p className="text-sm text-muted-foreground">
-            And {countries.length - shown.length} more. Filter by country to see one of them.
+            {t("And {count} more. Filter by country to see one of them.", {
+              count: countries.length - shown.length,
+            })}
           </p>
         )}
       </div>

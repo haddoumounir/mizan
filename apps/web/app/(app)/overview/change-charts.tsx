@@ -10,6 +10,7 @@ import { Grid } from "@workspace/ui/components/charts/grid";
 import { ChartTooltip } from "@workspace/ui/components/charts/tooltip";
 import { waterfallData } from "@workspace/ui/components/charts/waterfall";
 import { formatSigned } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
 import Link from "next/link";
 import { NothingBefore, QuestionCard } from "@/components/question-card";
@@ -31,17 +32,17 @@ export function CausesChart({
   return (
     <BarChart
       accessibility={{
-        label: "What changed profit",
+        label: t("What changed profit"),
         formatValue: formatMoney,
         table: "toggle",
       }}
       data={waterfallData(
         [
-          { label: "Before", value: previous.profit, total: true },
+          { label: t("Before"), value: previous.profit, total: true },
           ...causesOf
             .filter(([, value]) => Math.round(value) !== 0)
-            .map(([part, value]) => ({ label: causes[part].label, value, total: false })),
-          { label: "Now", value: current.profit, total: true },
+            .map(([part, value]) => ({ label: tl(causes[part].label), value, total: false })),
+          { label: t("Now"), value: current.profit, total: true },
         ],
         { colors },
       )}
@@ -62,12 +63,12 @@ export function CausesChart({
           row.waterfallKind === "total"
             ? {
                 color: colors.total,
-                label: "Gross profit",
+                label: t("Gross profit"),
                 value: formatMoney(Number(row.waterfallEnd)),
               }
             : {
                 color: String(row.waterfallColor),
-                label: "Change",
+                label: t("Change"),
                 value: formatSigned(Number(row.value), formatMoney),
               },
         ]}
@@ -83,11 +84,11 @@ export function ProfitCauses({
 }: Pick<Overview, "previous"> & { change: ProfitChange | null; href: string }) {
   return (
     <QuestionCard
-      title="What changed profit"
-      question="Is it prices, costs or volume?"
+      title={t("What changed profit")}
+      question={t("Is it prices, costs or volume?")}
       action={
         <Link href={href} className={buttonVariants({ variant: "outline", size: "sm" })}>
-          See the causes
+          {t("See the causes")}
         </Link>
       }
     >
@@ -99,10 +100,10 @@ export function ProfitCauses({
 export const MoversChart = ({ movers }: Pick<Overview, "movers">) => (
   <BarChart
     accessibility={{
-      label: "Change in gross profit by product",
-      names: { change: "Change" },
+      label: t("Change in gross profit by product"),
+      names: { change: t("Change") },
       formatValue: (value) => formatSigned(value, formatMoney),
-      rowLabel: "Product",
+      rowLabel: t("Product"),
       table: "toggle",
     }}
     data={withOwnNames(movers).map(({ name, current, previous }) => ({
@@ -125,11 +126,11 @@ export const MoversChart = ({ movers }: Pick<Overview, "movers">) => (
     <BarXAxis numTicks={3} formatValue={(value) => formatSigned(value, formatMoneyCompact)} />
     <ChartTooltip
       rows={(row) => [
-        { color: colors.total, label: "Before", value: formatMoney(Number(row.previous)) },
-        { color: colors.total, label: "Now", value: formatMoney(Number(row.current)) },
+        { color: colors.total, label: t("Before"), value: formatMoney(Number(row.previous)) },
+        { color: colors.total, label: t("Now"), value: formatMoney(Number(row.current)) },
         {
           color: String(row.color),
-          label: "Change",
+          label: t("Change"),
           value: formatSigned(Number(row.change), formatMoney),
         },
       ]}
@@ -140,8 +141,8 @@ export const MoversChart = ({ movers }: Pick<Overview, "movers">) => (
 export function ProductMovers({ movers, previous }: Overview) {
   return (
     <QuestionCard
-      title="Products that moved profit"
-      question="Which ones should you look at first?"
+      title={t("Products that moved profit")}
+      question={t("Which ones should you look at first?")}
     >
       {previous && movers.length > 0 ? <MoversChart movers={movers} /> : <NothingBefore />}
     </QuestionCard>

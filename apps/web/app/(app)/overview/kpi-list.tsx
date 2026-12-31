@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/componen
 import { AreaSparkline } from "@workspace/ui/components/charts/sparkline";
 import { KPIChange, KPIValue } from "@workspace/ui/components/dashboardblocks/kpi";
 import { formatCompact, formatDate, formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { t, tl } from "@workspace/ui/lib/language";
 import { formatMoneyCompact } from "@workspace/ui/lib/money";
 
 type Kpi = {
@@ -54,12 +55,13 @@ export function KpiList({ current, previous, overTime }: Overview) {
     <Card className="min-w-0">
       <CardHeader>
         <CardTitle>
-          <h2>Behind the profit</h2>
+          <h2>{t("Behind the profit")}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-1">
         <ul className="flex h-full flex-col justify-between divide-y">
-          {kpis.map(({ title, question, read, isShare, isMoney, goodDirection }) => {
+          {kpis.map(({ title: name, question, read, isShare, isMoney, goodDirection }) => {
+            const title = tl(name);
             const shown = (figures: Figures | null) => {
               const value = figures && read(figures);
               return value === null ? undefined : value * (isShare ? 100 : 1);
@@ -76,11 +78,11 @@ export function KpiList({ current, previous, overTime }: Overview) {
               >
                 <div className="flex min-w-0 flex-1 flex-col">
                   <h3 className="font-medium">{title}</h3>
-                  <p className="text-xs text-muted-foreground">{question}</p>
+                  <p className="text-xs text-muted-foreground">{tl(question)}</p>
                 </div>
                 <div className="w-16 shrink-0 2xl:w-28">
                   <AreaSparkline
-                    accessibility={{ label: `${title} over time`, rowKey: "from" }}
+                    accessibility={{ label: t("{title} over time", { title }), rowKey: "from" }}
                     data={overTime.map((point) => ({
                       from: formatDate(point.from, "day"),
                       value: shown(point.current) ?? 0,
@@ -99,7 +101,7 @@ export function KpiList({ current, previous, overTime }: Overview) {
                   <KPIChange
                     changeType={isShare ? "points" : "percent"}
                     className="text-xs"
-                    comparison="the period before"
+                    comparison={t("the period before")}
                     goodDirection={goodDirection}
                     previous={shown(previous)}
                     value={shown(current)}

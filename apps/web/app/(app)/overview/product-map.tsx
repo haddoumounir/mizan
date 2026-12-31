@@ -9,6 +9,7 @@ import {
   TreemapTooltip,
 } from "@workspace/ui/components/charts/treemap";
 import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { t } from "@workspace/ui/lib/language";
 import { formatMoney, moneyFormat } from "@workspace/ui/lib/money";
 import { ChartLegend } from "@/components/chart-legend";
 import { QuestionCard } from "@/components/question-card";
@@ -20,13 +21,15 @@ const shades = [1, 2, 3, 4, 5].map((step) => `var(--chart-${step})`);
 export const ProductMap = ({ products }: Overview) => (
   <QuestionCard
     className="flex-1"
-    title="Best sellers and their margin"
-    question="Where do you sell a lot but keep little? Look for large, light areas: size is revenue, darker is a higher margin."
+    title={t("Best sellers and their margin")}
+    question={t(
+      "Where do you sell a lot but keep little? Look for large, light areas: size is revenue, darker is a higher margin.",
+    )}
   >
     {products.length > 0 ? (
       <ProductTreemap products={products} />
     ) : (
-      <p className="text-sm text-muted-foreground">Nothing was sold in this period.</p>
+      <p className="text-sm text-muted-foreground">{t("Nothing was sold in this period.")}</p>
     )}
   </QuestionCard>
 );
@@ -57,11 +60,11 @@ export function ProductTreemap({ products }: Pick<Overview, "products">) {
         }))}
       />
       <TreemapChart
-        accessibility={{ label: "Revenue by product", table: "toggle" }}
+        accessibility={{ label: t("Revenue by product"), table: "toggle" }}
         aspectRatio="auto"
         className="h-80 md:h-chart xl:h-auto xl:min-h-chart xl:flex-1"
         data={{
-          name: "All products",
+          name: t("All products"),
           children: categories.map((category) => ({
             name: category,
             children: rows
@@ -85,14 +88,14 @@ export function ProductTreemap({ products }: Pick<Overview, "products">) {
               <TooltipContent
                 title={name}
                 rows={[
-                  { color, label: "Revenue", value: formattedValue },
-                  { color, label: "Share of these", value: formatPercent(shareOfTotal) },
+                  { color, label: t("Revenue"), value: formattedValue },
+                  { color, label: t("Share of these"), value: formatPercent(shareOfTotal) },
                   ...(product
                     ? [
-                        { color, label: "Margin", value: formatPercent(product.margin) },
+                        { color, label: t("Margin"), value: formatPercent(product.margin) },
                         {
                           color,
-                          label: "Gross profit",
+                          label: t("Gross profit"),
                           value: formatMoney(product.profit),
                         },
                       ]

@@ -7,6 +7,7 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@workspace/ui/components/item";
+import { t } from "@workspace/ui/lib/language";
 import Link from "next/link";
 
 /** The next step on the way to a first approved decision. One row, because the numbers matter more. */
@@ -22,34 +23,36 @@ export function FirstDecision({
   const step = waiting
     ? {
         done: 3,
-        title: "get the decision approved",
-        description: "An owner or admin reads the numbers, then approves or rejects it.",
-        action: "Open the decision",
+        title: t("get the decision approved"),
+        description: t("An owner or admin reads the numbers, then approves or rejects it."),
+        action: t("Open the decision"),
         href: `/decisions/${waiting.id}`,
       }
     : hasScenario
       ? {
           done: 2,
-          title: "write your first decision",
-          description: "Say what to do and why, then send it for approval.",
-          action: unfinished ? "Finish the decision" : "Choose a scenario",
+          title: t("write your first decision"),
+          description: t("Say what to do and why, then send it for approval."),
+          action: unfinished ? t("Finish the decision") : t("Choose a scenario"),
           href: unfinished ? `/decisions/${unfinished.id}` : "/scenarios",
         }
       : {
           done: 1,
-          title: "find a change worth testing",
-          description: "See what moved your profit, then choose “Test a change” there.",
-          action: "See why profit changed",
+          title: t("find a change worth testing"),
+          description: t("See what moved your profit, then choose “Test a change” there."),
+          action: t("See why profit changed"),
           href: "/profit",
         };
   return (
     <Item variant="muted" size="sm">
       <ItemContent>
-        <ItemTitle>Next: {step.title}</ItemTitle>
+        <ItemTitle>{t("Next: {title}", { title: step.title })}</ItemTitle>
         <ItemDescription>{step.description}</ItemDescription>
       </ItemContent>
       <ItemActions>
-        <span className="text-muted-foreground">{step.done} of 4 steps done.</span>
+        <span className="text-muted-foreground">
+          {t("{done} of 4 steps done.", { done: step.done })}
+        </span>
         <Link href={step.href} className={buttonVariants({ size: "sm" })}>
           {step.action}
         </Link>

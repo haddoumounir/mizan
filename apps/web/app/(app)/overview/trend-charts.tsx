@@ -8,7 +8,9 @@ import { XAxis } from "@workspace/ui/components/charts/x-axis";
 import { YAxis } from "@workspace/ui/components/charts/y-axis";
 import { KPIChange, KPIValue } from "@workspace/ui/components/dashboardblocks/kpi";
 import { formatPercent } from "@workspace/ui/lib/dashboardblocks/format";
+import { t } from "@workspace/ui/lib/language";
 import { formatMoney, formatMoneyCompact } from "@workspace/ui/lib/money";
+import type { ReactNode } from "react";
 import { ChartLegend } from "@/components/chart-legend";
 import { QuestionCard } from "@/components/question-card";
 
@@ -24,14 +26,14 @@ export function ProfitOverTime({ current, overTime, previous }: Overview) {
   return (
     <QuestionCard
       className="xl:col-span-2"
-      title="Gross profit"
-      question="Do you earn more than before, and when did it change?"
+      title={t("Gross profit")}
+      question={t("Do you earn more than before, and when did it change?")}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <KPIValue className="text-5xl" format={formatMoneyCompact} value={current.profit} />
           <KPIChange
-            comparison="the period before"
+            comparison={t("the period before")}
             previous={previous?.profit}
             value={current.profit}
           />
@@ -39,16 +41,16 @@ export function ProfitOverTime({ current, overTime, previous }: Overview) {
         {previous && (
           <ChartLegend
             items={[
-              { label: "This period", color: first },
-              { label: "The period before", color: muted },
+              { label: t("This period"), color: first },
+              { label: t("The period before"), color: muted },
             ]}
           />
         )}
       </div>
       <LineChart
         accessibility={{
-          label: "Gross profit over time",
-          names: { current: "Now", previous: "Before" },
+          label: t("Gross profit over time"),
+          names: { current: t("Now"), previous: t("Before") },
           formatValue: formatMoney,
           table: "toggle",
         }}
@@ -78,9 +80,9 @@ export function ProfitOverTime({ current, overTime, previous }: Overview) {
           // In the order of the lines, which the dots take their colours from.
           rows={(point) => [
             ...(previous
-              ? [{ color: muted, label: "Before", value: formatMoney(Number(point.previous)) }]
+              ? [{ color: muted, label: t("Before"), value: formatMoney(Number(point.previous)) }]
               : []),
-            { color: first, label: "Now", value: formatMoney(Number(point.current)) },
+            { color: first, label: t("Now"), value: formatMoney(Number(point.current)) },
           ]}
         />
       </LineChart>
@@ -91,7 +93,11 @@ export function ProfitOverTime({ current, overTime, previous }: Overview) {
 const percent = (value: unknown) =>
   typeof value === "number" ? formatPercent(value, { maximumFractionDigits: 1 }) : "–";
 
-export function MarginAndDiscount({ overTime, previous }: Overview) {
+export function MarginAndDiscount({
+  overTime,
+  previous,
+  action,
+}: Pick<Overview, "overTime" | "previous"> & { action?: ReactNode }) {
   const point = (date: string, figures: Figures) => ({
     date: day(date),
     margin: margin(figures),
@@ -99,23 +105,24 @@ export function MarginAndDiscount({ overTime, previous }: Overview) {
   });
   return (
     <QuestionCard
-      title="Margin and discount"
+      title={t("Margin and discount")}
+      action={action}
       question={
         previous
-          ? "Do discounts eat your margin? This period, after the one before it."
-          : "Do discounts eat your margin?"
+          ? t("Do discounts eat your margin? This period, after the one before it.")
+          : t("Do discounts eat your margin?")
       }
     >
       <ChartLegend
         items={[
-          { label: "Margin", color: first },
-          { label: "Average discount", color: second },
+          { label: t("Margin"), color: first },
+          { label: t("Average discount"), color: second },
         ]}
       />
       <LineChart
         accessibility={{
-          label: "Margin and average discount over time",
-          names: { margin: "Margin", discount: "Average discount" },
+          label: t("Margin and average discount over time"),
+          names: { margin: t("Margin"), discount: t("Average discount") },
           formatValue: percent,
           table: "toggle",
         }}
@@ -134,8 +141,8 @@ export function MarginAndDiscount({ overTime, previous }: Overview) {
         <YAxis formatValue={(value) => formatPercent(value)} />
         <ChartTooltip
           rows={(both) => [
-            { color: first, label: "Margin", value: percent(both.margin) },
-            { color: second, label: "Average discount", value: percent(both.discount) },
+            { color: first, label: t("Margin"), value: percent(both.margin) },
+            { color: second, label: t("Average discount"), value: percent(both.discount) },
           ]}
         />
       </LineChart>
