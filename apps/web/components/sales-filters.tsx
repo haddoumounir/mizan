@@ -8,11 +8,12 @@ import {
   FilterMenu,
 } from "@workspace/ui/components/dashboardblocks/dashboard-header";
 import { usePathname, useRouter } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
 import { toSearch } from "@/lib/sales-query";
 
 /** Chooses the days and the part of the sales that a page shows, and keeps both in its address. */
 export function SalesFilters({
-  query,
+  query: shown,
   choices,
   lastDay,
 }: {
@@ -22,8 +23,15 @@ export function SalesFilters({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [, startTransition] = useTransition();
+  // What was chosen, before the page shows it, so that a second choice adds to the first.
+  const [query, setQuery] = useOptimistic(shown);
   const change = (changes: Partial<OverviewQuery>) =>
-    router.push(`${pathname}?${toSearch({ ...query, ...changes })}`, { scroll: false });
+    startTransition(() => {
+      const next = { ...query, ...changes };
+      setQuery(next);
+      router.push(`${pathname}?${toSearch(next)}`, { scroll: false });
+    });
 
   const stores = choices.stores.map(({ code, name }) => ({
     code,
