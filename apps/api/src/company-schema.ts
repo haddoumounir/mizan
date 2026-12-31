@@ -2,6 +2,8 @@ import type {
   DecisionAction,
   DecisionStatus,
   DecisionText,
+  QueryRun,
+  Question,
   RawSalesRow,
   SalesFormat,
   SalesRow,
@@ -214,4 +216,59 @@ export const auditLog = pgTable(
     }),
     ownCompanyOnly(),
   ],
+);
+
+/** What people asked about the sales, and what they were told. */
+export const question = pgTable(
+  "question",
+  {
+    organizationId: organizationId(),
+    id: uuid().notNull().defaultRandom(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** The name is copied, and the account is not linked, so that both outlive the account. */
+    userId: text("user_id").notNull(),
+    userName: text("user_name").notNull(),
+    text: text().notNull(),
+    status: text().$type<Question["status"]>().notNull().default("asked"),
+    answer: text(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.id] }),
+    index("question_organization_at_idx").on(t.organizationId, t.at),
+    ownCompanyOnly(),
+  ],
+);
+
+type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
+
+/** Each query behind an answer, with its result, so that a number can always be traced back. */
+export const queryLog = pgTable(
+  "query_log",
+  {
+    organizationId: organizationId(),
+    id: uuid().notNull(),
+    questionId: uuid("question_id").notNull(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    run: jsonb().$type<WithoutId<QueryRun>>().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.id] }),
+    foreignKey({
+      columns: [t.organizationId, t.questionId],
+      foreignColumns: [question.organizationId, question.id],
+    }),
+    index("query_log_organization_question_idx").on(t.organizationId, t.questionId),
+    ownCompanyOnly(),
+  ],
+);
+
+/** The lowest margin the company accepts, as a share. An empty category stands for all sales. */
+export const marginLimit = pgTable(
+  "margin_limit",
+  {
+    organizationId: organizationId(),
+    category: text().notNull(),
+    lowest: numeric({ precision: 4, scale: 3, mode: "number" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.organizationId, t.category] }), ownCompanyOnly()],
 );

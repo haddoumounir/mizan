@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { CompanyData } from "./company-data.js";
 import { Database } from "./database.js";
 import { env } from "./env.js";
+import { answers, model, sales, says } from "./testing/ai.js";
 import { type App, createCompany, startApp } from "./testing/app.js";
 
 const companyTables = [
@@ -10,14 +11,17 @@ const companyTables = [
   "decision",
   "import_error",
   "import_row",
+  "margin_limit",
   "product",
+  "query_log",
+  "question",
   "sale",
   "sales_import",
   "scenario",
   "store",
 ];
 /** Not even the company itself can delete these. */
-const keptForever = ["audit_log", "decision"];
+const keptForever = ["audit_log", "decision", "query_log", "question"];
 const format = { date: "YYYY-MM-DD", decimal: "." };
 const row = {
   order: "1",
@@ -43,7 +47,7 @@ let victim: Person & {
 let attacker: Person & { company: string };
 
 beforeAll(async () => {
-  app = await startApp();
+  app = await startApp({ draftModel: model });
   database = new Database(env.DATABASE_URL);
   companyData = new CompanyData(database);
 
@@ -61,6 +65,12 @@ beforeAll(async () => {
   const changes = { price: 3, cost: 0, discount: 0, sensitivity: 1 };
   const scenario = await owner.post("/scenarios", { name: "Secret", query: {}, changes });
   const decision = await owner.post("/decisions", { scenarioId: scenario.body.id });
+  await owner.post("/margin-limits", { category: null, lowest: 0.5 });
+  answers.push(
+    sales({ metric: "profit", from: "2026-01-01", to: "2026-01-31" }),
+    says("You earned €6."),
+  );
+  await owner.post("/questions", { text: "What did we earn?" });
   victim = {
     ...owner,
     company: id,
@@ -166,6 +176,11 @@ test.each(companyTables)("%s: another company cannot read, change or add rows", 
           user_id: "nobody",
           user_name: "Nobody",
           action: "approved",
+          text: "Planted",
+          question_id: crypto.randomUUID(),
+          run: {},
+          category: "Planted",
+          lowest: 0,
         })}::jsonb)).*`),
   );
   await expect(planted).rejects.toMatchObject({
@@ -178,6 +193,9 @@ test("the history only grows, and a saved scenario never changes", async () => {
     sql`update audit_log set user_name = 'Someone else'`,
     sql`delete from audit_log`,
     sql`delete from decision`,
+    sql`update query_log set run = '{}'`,
+    sql`update question set text = 'Something else'`,
+    sql`delete from question`,
     sql`update scenario set result = '{}'`,
   ]) {
     await expect(companyData.run(victim.company, (tx) => tx.execute(change))).rejects.toMatchObject(
@@ -224,6 +242,10 @@ test("the API refuses another company's import", async () => {
   const choices = (await attacker.get("/filter-choices")).body;
   expect(choices).toEqual({ countries: [], stores: [], categories: [] });
   expect((await attacker.get("/profit-change")).body.profitChange).toBeNull();
+  expect((await attacker.get("/questions")).body.questions).toEqual([]);
+  expect((await attacker.get("/margin-limits")).body).toEqual([]);
+  const everything = "/metrics?metric=revenue&from=2026-01-01&to=2026-12-31";
+  expect((await attacker.get(everything)).body.total.value).toBe(0);
 
   const { scenario, decision } = victim;
   expect((await attacker.get("/scenarios")).body).toEqual([]);
