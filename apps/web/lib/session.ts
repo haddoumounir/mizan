@@ -14,6 +14,7 @@ import {
   MetricResult,
   Overview,
   type OverviewQuery,
+  PriceIdea,
   ProfitChange,
   type ProfitChangeQuery,
   Questions,
@@ -87,6 +88,10 @@ export const getFeatures = () => read("/features", Features);
 export const getQuestions = () => read("/questions", Questions);
 
 export const listMarginLimits = () => read("/margin-limits", z.array(MarginCheck));
+
+/** The products whose price is most worth testing, best first. */
+export const listPriceIdeas = (query: OverviewQuery) =>
+  read(`/price-ideas?${toSearch(query)}`, z.array(PriceIdea));
 
 export const getFilterChoices = () => read("/filter-choices", FilterChoices);
 

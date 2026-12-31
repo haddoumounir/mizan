@@ -295,3 +295,29 @@ test("columns and formats of a file are recognised", () => {
     decimal: ",",
   });
 });
+
+test("prices to test start with big sales at a thin margin, and each can be tested alone", async () => {
+  const { owner } = await company("Ideas");
+  expect((await owner.get("/price-ideas")).body).toEqual([]);
+  const product = (sku: string, name: string, price: string, cost: string, quantity: string) => ({
+    ...line,
+    ...{ line: sku, sku, product: name, price, cost, quantity },
+  });
+  await importFile(owner, [
+    product("A", "Mug", "10", "8", "100"),
+    product("B", "Bowl", "10", "8", "10"),
+    product("C", "Bowl", "10", "5", "100"),
+    // Nine tenths of its price is profit, so losing customers costs more than the price brings.
+    product("D", "Ring", "10", "1", "100"),
+    product("E", "Sold at a loss", "10", "12", "100"),
+  ]);
+  const ideas = (await owner.get("/price-ideas")).body;
+  // Two products are called Bowl, so those are told apart by their code.
+  expect(ideas.map((idea: Record<string, string>) => [idea.product, idea.name])).toEqual([
+    ["Mug", "Mug"],
+    ["C", "Bowl"],
+    ["B", "Bowl"],
+  ]);
+  const { body } = await owner.get(`/profit-change?${parameters({ product: "C" })}`);
+  expect(body.profitChange.current).toEqual({ units: 100, revenue: 1000, profit: 500 });
+});

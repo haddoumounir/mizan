@@ -48,6 +48,12 @@ export class SalesController {
     };
   }
 
+  @Get("price-ideas")
+  @MemberHasPermission({ permissions: { data: ["read"] } })
+  priceIdeas(@Session() { session }: Caller, @Query() query: unknown) {
+    return this.overviews.priceIdeas(session.activeOrganizationId, check(OverviewQuery, query));
+  }
+
   @Get("filter-choices")
   @MemberHasPermission({ permissions: { data: ["read"] } })
   choices(@Session() { session }: Caller) {

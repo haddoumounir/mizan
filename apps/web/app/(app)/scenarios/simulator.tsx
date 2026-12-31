@@ -5,6 +5,7 @@ import { api } from "@workspace/app/lib/api";
 import { onSubmit } from "@workspace/app/lib/on-submit";
 import { useSubmit } from "@workspace/app/lib/use-submit";
 import {
+  firstTest,
   type OverviewQuery,
   type ProfitChange,
   Scenario,
@@ -48,7 +49,8 @@ import { scenarioScope } from "@/lib/words";
 import { WriteDecisionButton } from "./write-decision-button";
 
 const oneDecimal = { maximumFractionDigits: 1 };
-const inPercent = (value: number) => `${formatSigned(value, String)}%`;
+const inPercent = (value: number) =>
+  formatSigned(value / 100, (share) => formatPercent(share, oneDecimal));
 
 export function Simulator({
   sales,
@@ -59,12 +61,7 @@ export function Simulator({
   query: OverviewQuery;
   canSave: boolean;
 }) {
-  const [changes, setChanges] = useState<ScenarioChanges>({
-    price: 3,
-    cost: 0,
-    discount: 0,
-    sensitivity: 1.5,
-  });
+  const [changes, setChanges] = useState<ScenarioChanges>(firstTest);
   const [typedName, setTypedName] = useState<string>();
   const [saved, setSaved] = useState<Pick<Scenario, "id" | "name">>();
   const { pending, error, submit } = useSubmit();
@@ -207,7 +204,7 @@ export function Simulator({
                         {t("Sales lost, not moved to other stores")}
                       </FieldTitle>
                       <output className="text-sm font-medium whitespace-nowrap tabular-nums">
-                        {plan.closing.lost}%
+                        {formatPercent(plan.closing.lost / 100)}
                       </output>
                     </div>
                     <Slider

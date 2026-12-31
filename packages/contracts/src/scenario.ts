@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Totals } from "./overview.js";
 import { OverviewQuery, ProfitChange } from "./profit-change.js";
 
 /** What a scenario changes. Prices and costs in percent, the average discount in points. */
@@ -46,6 +47,17 @@ export type ScenarioResult = z.infer<typeof ScenarioResult>;
 /** The sales a scenario starts from. Kept with it, so that later imports never change it. */
 export const ScenarioBaseline = ProfitChange.omit({ groups: true });
 export type ScenarioBaseline = z.infer<typeof ScenarioBaseline>;
+
+/** What the simulator starts with, and what the list of prices to test tries on every product. */
+export const firstTest = { price: 3, cost: 0, discount: 0, sensitivity: 1.5 };
+
+/** The products that would earn most from that test, best first. */
+export const PriceIdea = Totals.extend({
+  /** What to filter by to see this product alone. */
+  product: z.string(),
+  name: z.string(),
+});
+export type PriceIdea = z.infer<typeof PriceIdea>;
 
 /** Without sales and revenue there is no price per unit to change. */
 export const canSimulate = ({ current }: Pick<ScenarioBaseline, "current">) =>

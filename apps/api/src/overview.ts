@@ -1,12 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import {
+  canSimulate,
   type Figures,
   type FilterChoices,
+  firstTest,
   type Overview,
   type OverviewQuery,
   overviewRanges,
+  type PriceIdea,
   type ProfitChange,
   type ProfitChangeQuery,
+  simulate,
   type Totals,
 } from "@workspace/contracts";
 import { sql } from "drizzle-orm";
@@ -20,6 +24,7 @@ const noFigures: Figures = { ...nothing, fullPrice: 0, returned: 0 };
 /** What fits in a chart and can still be read. */
 const mostProducts = 30;
 const mostMovers = 10;
+const mostIdeas = 8;
 
 @Injectable()
 export class Overviews {
@@ -146,6 +151,29 @@ export class Overviews {
       const discount =
         fullPriceNow > 0 ? Math.max(0, 1 - totals.current.revenue / fullPriceNow) : 0;
       return { ...day, to: last, ...totals, discount, ...explainProfit([...groups.values()]) };
+    });
+  }
+
+  /** The products whose price is most worth testing, best first. */
+  priceIdeas(organizationId: string, query: OverviewQuery): Promise<PriceIdea[]> {
+    return this.companyData.run(organizationId, async (tx) => {
+      const found = await salesInPeriods(tx, query);
+      if (!found) return [];
+      // Names are easier to read than codes, but two products can share one.
+      const { rows } = await tx.execute<PriceIdea>(sql`
+        select case when count(*) over (partition by lower(${splits.product.name})) = 1
+            then ${splits.product.name} else p.sku end as product,
+          ${splits.product.name} as name, sum(${revenue})::float8 as revenue,
+          sum(${profit})::float8 as profit, sum(${units})::float8 as units
+        from ${found.sales} join product p using (organization_id, sku)
+        where s.period = 1
+        group by p.sku, p.name`);
+      const gain = (current: PriceIdea) =>
+        simulate({ current, discount: 0 }, firstTest).cases.middle.profit - current.profit;
+      return rows
+        .filter((idea) => canSimulate({ current: idea }) && idea.profit > 0 && gain(idea) > 0)
+        .sort((a, b) => gain(b) - gain(a))
+        .slice(0, mostIdeas);
     });
   }
 

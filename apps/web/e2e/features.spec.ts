@@ -77,6 +77,44 @@ test("a visitor explores, forecasts, sets a limit and closes a store, then reads
   expect(problems).toEqual([]);
 });
 
+test("a price worth testing becomes a decision, and its result is followed", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Try Mizan" }).click();
+  await expect(page.getByRole("heading", { name: "Demo Shop" })).toBeVisible({ timeout: 15_000 });
+
+  await page.getByRole("link", { name: "Scenarios" }).click();
+  const ideas = page.getByRole("table", { name: "Which price to test first?" });
+  await expect(ideas.locator("tbody tr")).toHaveCount(8);
+  const product = await ideas.locator("tbody tr").first().getByRole("cell").first().innerText();
+  await ideas.getByRole("link", { name: `Test the price of ${product}`, exact: true }).click();
+  await expect(page).toHaveURL(/product=/);
+  // The simulator is above the list, so the page has to go back up to it.
+  await expect(page.getByRole("heading", { name: "Scenarios", exact: true })).toBeInViewport();
+  await expect(page.getByRole("button", { name: `Product: ${product}` })).toBeVisible();
+  await expect(ideas).toBeHidden();
+
+  await page.getByRole("button", { name: "Save scenario" }).click();
+  await page.getByRole("button", { name: "Write decision" }).first().click();
+  await page.getByLabel("Title").fill(`Raise the price of ${product}`);
+  await page.getByLabel("Recommendation").fill("Raise it by 3%.");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Send for approval" }).click();
+  await expect(page.getByText("Did it work?")).toBeHidden();
+  await page.getByRole("button", { name: "Approve" }).click();
+
+  await expect(page.getByText("Did it work?")).toBeVisible();
+  await page.getByRole("button", { name: /^First day of the change/ }).click();
+  await page.getByRole("button", { name: "Go to the Previous Month" }).click();
+  await page.getByRole("gridcell").getByRole("button", { name: /15th/ }).click();
+  const outcome = page.getByRole("table", { name: "What was expected, and what happened" });
+  await expect(outcome.getByRole("row", { name: /^Gross profit/ })).toBeVisible();
+  await expect(page.getByText(/compared with no change\. You expected/)).toBeVisible();
+  await expect(page.getByText("entered the day it started")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test("the site speaks the language of the browser", async ({ browser }) => {
   const context = await browser.newContext({ locale: "fr-FR" });
   const page = await context.newPage();
