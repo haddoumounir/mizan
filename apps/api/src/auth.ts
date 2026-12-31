@@ -56,7 +56,13 @@ export function authOptions({ database, sendEmail, webUrl, adminUrl, secret }: O
     rateLimit: {
       storage: "database",
       // Each demo saves thousands of rows.
-      customRules: { "/sign-in/anonymous": { window: 60 * 60, max: 5 } },
+      customRules: {
+        "/sign-in/anonymous": { window: 60 * 60, max: 5 },
+        // Read for every page, also by a whole office behind one address. Nothing to guess here.
+        "/get-session": false,
+        "/organization/list": false,
+        "/organization/get-full-organization": false,
+      },
     },
     advanced: {
       // Set by the web app, see trustVisitorIp in app.module.ts.

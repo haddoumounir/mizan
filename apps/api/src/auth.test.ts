@@ -211,3 +211,16 @@ test("sign-in attempts are limited per visitor, and the address cannot be made u
     await limited.close();
   }
 });
+
+test("opening pages is not counted as an attempt, however many people share an address", async () => {
+  const limited = await startApp({ limitAttempts: true });
+  try {
+    // Better Auth allows 100 requests, and starts again only after ten quiet seconds.
+    for (let page = 0; page < 101; page++) {
+      const response = await fetch(`${limited.url}/api/auth/get-session`);
+      expect(response.status).toBe(200);
+    }
+  } finally {
+    await limited.close();
+  }
+});
