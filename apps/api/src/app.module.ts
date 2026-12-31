@@ -22,7 +22,8 @@ import { SiteController } from "./site.controller.js";
  */
 function trustVisitorIp(request: IncomingMessage, _response: unknown, next: () => void) {
   if (request.headers["x-proxy-secret"] !== env.PROXY_SECRET) delete request.headers["x-client-ip"];
-  next();
+  // Returned, because a failed sign-in request that nobody waits for would stop the whole API.
+  return next();
 }
 
 @Module({

@@ -4,6 +4,7 @@ import { Health } from "@workspace/contracts";
 import { afterEach, expect, test } from "vitest";
 import { AppModule } from "./app.module.js";
 import { Database } from "./database.js";
+import { AUTH } from "./database.module.js";
 
 let app: INestApplication;
 afterEach(() => app.close());
@@ -27,4 +28,19 @@ test("returns 503 when the database is unreachable", async () => {
     status: 503,
     body: { database: "down" },
   });
+});
+
+test("a sign-in request that fails gets an answer, and does not stop the API", async () => {
+  // Better Auth lets this error out when the database is lost while it counts attempts.
+  const handler = () => Promise.reject(new Error("Connection terminated unexpectedly"));
+  const module = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(AUTH)
+    .useValue({ options: {}, handler })
+    .compile();
+  app = module.createNestApplication({ logger: false, bodyParser: false });
+  await app.listen(0, "127.0.0.1");
+  const signal = AbortSignal.timeout(2000);
+  const response = await fetch(`${await app.getUrl()}/api/auth/ok`, { signal });
+  expect(response.status).toBe(500);
+  expect(await response.text()).not.toContain("terminated");
 });
