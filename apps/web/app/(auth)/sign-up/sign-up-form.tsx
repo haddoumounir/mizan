@@ -16,6 +16,7 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
+import { t, tr } from "@workspace/ui/lib/language";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -29,10 +30,10 @@ export function SignUpForm({ goTo }: { goTo: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <AuthHeader title={created ? "Confirm your email" : "Create your account"}>
+      <AuthHeader title={created ? t("Confirm your email") : t("Create your account")}>
         {created
-          ? `We sent a 6-digit code to ${email}.`
-          : "Enter your details below to get started"}
+          ? t("We sent a 6-digit code to {email}.", { email })
+          : t("Enter your details below to get started")}
       </AuthHeader>
       {created ? (
         <VerifyEmailForm email={email} goTo={goTo} />
@@ -48,16 +49,11 @@ export function SignUpForm({ goTo }: { goTo: string }) {
         >
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="name">Name</FieldLabel>
-              <Input
-                id="name"
-                autoComplete="name"
-                required
-                {...nameField}
-              />
+              <FieldLabel htmlFor="name">{t("Name")}</FieldLabel>
+              <Input id="name" autoComplete="name" required {...nameField} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="email">Work email</FieldLabel>
+              <FieldLabel htmlFor="email">{t("Work email")}</FieldLabel>
               <Input
                 id="email"
                 type="email"
@@ -67,14 +63,17 @@ export function SignUpForm({ goTo }: { goTo: string }) {
                 {...emailField}
               />
             </Field>
-            <PasswordField id="password" label="Password" isNew />
+            <PasswordField id="password" label={t("Password")} isNew />
             <FieldError>{error}</FieldError>
-            <SubmitButton pending={pending}>Create account</SubmitButton>
+            <SubmitButton pending={pending}>{t("Create account")}</SubmitButton>
             <FieldDescription className="text-center">
-              Already have an account?{" "}
-              <Link href={goTo === "/overview" ? "/sign-in" : `/sign-in?next=${goTo}`}>
-                Sign in
-              </Link>
+              {tr("Already have an account? <link>Sign in</link>", {
+                link: (text) => (
+                  <Link href={goTo === "/overview" ? "/sign-in" : `/sign-in?next=${goTo}`}>
+                    {text}
+                  </Link>
+                ),
+              })}
             </FieldDescription>
           </FieldGroup>
         </form>

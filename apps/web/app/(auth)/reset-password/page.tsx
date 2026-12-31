@@ -1,8 +1,9 @@
 import { ResetPasswordForm } from "@workspace/app/components/reset-password-form";
-import type { Metadata } from "next";
+import { loadLanguage, pageTitle } from "@workspace/app/lib/language";
 
-export const metadata: Metadata = { title: "Reset your password" };
+export const generateMetadata = pageTitle("Reset your password");
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  await loadLanguage();
   return <ResetPasswordForm />;
 }

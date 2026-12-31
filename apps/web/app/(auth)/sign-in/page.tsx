@@ -1,10 +1,11 @@
 import { SignInForm } from "@workspace/app/components/sign-in-form";
+import { loadLanguage, pageTitle } from "@workspace/app/lib/language";
 import { hasAccount } from "@workspace/app/lib/session";
-import type { Metadata } from "next";
+import { t, tl } from "@workspace/ui/lib/language";
 import { redirect } from "next/navigation";
 import { destination } from "@/lib/destination";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const generateMetadata = pageTitle("Sign in");
 
 /** Reasons the API gives when a work account is refused. */
 const workErrors: Record<string, string> = {
@@ -15,12 +16,13 @@ const workErrors: Record<string, string> = {
 };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
+  await loadLanguage();
   const { next, error } = await searchParams;
   const goTo = destination(next);
   if (await hasAccount()) redirect(goTo);
   const problem =
     typeof error === "string"
-      ? (workErrors[error] ?? "Your work account could not sign in. Try again.")
+      ? tl(workErrors[error] ?? "") || t("Your work account could not sign in. Try again.")
       : undefined;
   return (
     <SignInForm

@@ -1,5 +1,8 @@
 import { Brand } from "@workspace/app/components/brand";
+import { LanguageChoice } from "@workspace/app/components/language-choice";
 import { PageScroll } from "@workspace/app/components/page-scroll";
+import { loadLanguage } from "@workspace/app/lib/language";
+import { t, tl } from "@workspace/ui/lib/language";
 import { cn } from "@workspace/ui/lib/utils";
 
 /** An example of what Mizan explains: how last month's profit became this month's. */
@@ -12,13 +15,15 @@ const steps = [
   { label: "June", from: 0, to: 60, color: "bg-primary" },
 ];
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  await loadLanguage();
   return (
     <PageScroll className="md:h-svh print:h-auto">
       <div className="grid min-h-svh lg:grid-cols-2">
         <main className="flex flex-col gap-4 p-6 md:p-10">
-          <div className="self-center md:self-start">
+          <div className="flex items-center justify-between">
             <Brand />
+            <LanguageChoice />
           </div>
           <div className="flex flex-1 items-center justify-center">
             <div className="w-full max-w-xs">{children}</div>
@@ -34,12 +39,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     style={{ bottom: `${from}%`, height: `${to - from}%` }}
                   />
                 </div>
-                <span className="text-center text-xs text-muted-foreground">{label}</span>
+                <span className="text-center text-xs text-muted-foreground">{tl(label)}</span>
               </div>
             ))}
           </div>
           <p className="max-w-md text-2xl font-medium text-balance">
-            See why profit changed, and which decision is worth the most.
+            {t("See why profit changed, and which decision is worth the most.")}
           </p>
         </aside>
       </div>
