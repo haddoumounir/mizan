@@ -1,5 +1,6 @@
 import type { ProfitChange, Totals } from "@workspace/contracts";
 import { formatCompact } from "@workspace/ui/lib/dashboardblocks/format";
+import { tl } from "@workspace/ui/lib/language";
 import { formatMoneyCompact, formatUnitMoney } from "@workspace/ui/lib/money";
 
 // In the order of the corners, from the top: the longest names have room above and below.
@@ -41,7 +42,7 @@ export function compareWithBefore({
     measures
       .map(({ key, label, of, format }) => {
         const [before, now] = [of(previous), of(current)];
-        return { key, label, format, before, now, index: (now / before) * 100 };
+        return { key, label: tl(label), format, before, now, index: (now / before) * 100 };
       })
       // A share of nothing, or of a loss, says nothing.
       .filter(({ before }) => before > 0)

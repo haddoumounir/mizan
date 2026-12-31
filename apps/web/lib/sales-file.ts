@@ -23,7 +23,7 @@ export async function readSalesFile(file: File): Promise<SalesFile> {
     throw new Error("Two columns have the same heading. Rename one of them.");
   }
   if (lines.length > maxRowsPerFile) {
-    throw new Error(`A file can have ${maxRowsPerFile.toLocaleString("en")} rows. Split this one.`);
+    throw new Error("A file can have 100,000 rows. Split this one.");
   }
   return { name: file.name, headings, lines };
 }

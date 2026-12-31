@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 import { compareWithBefore } from "../lib/compare";
 import { profitFlow } from "../lib/profit-flow";
 
+// These functions read the visitor's language, and outside a page only a browser has one.
+Object.assign(globalThis, { window: globalThis });
+
 const totals = (profit: number) => ({ revenue: 1000, units: 10, profit });
 const parts = { price: -30, cost: -20, volume: 15, mix: 0, new: 0, dropped: 0 };
 

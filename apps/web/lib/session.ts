@@ -1,16 +1,24 @@
 import "server-only";
 import { ask, client, read, requireSession } from "@workspace/app/lib/session";
+import type { MetricQuery } from "@workspace/contracts";
 import {
   type CompanyRole,
   Decision,
   DecisionSummary,
   Directory,
+  Features,
   FilterChoices,
+  type ForecastQuery,
+  ForecastReply,
+  MarginCheck,
+  MetricResult,
   Overview,
   type OverviewQuery,
   ProfitChange,
   type ProfitChangeQuery,
+  Questions,
   roles,
+  SalesDays,
   SalesImport,
   Scenario,
 } from "@workspace/contracts";
@@ -64,6 +72,21 @@ export const getProfitChange = async (query: ProfitChangeQuery) =>
       z.object({ profitChange: ProfitChange.nullable() }),
     )
   ).profitChange;
+
+/** The first and last day with sales. Null when the open company has none yet. */
+export const getSalesDays = async () =>
+  (await read("/sales-days", z.object({ days: SalesDays }))).days;
+
+export const runMetric = (query: MetricQuery) => read(`/metrics?${toSearch(query)}`, MetricResult);
+
+export const getForecast = (query: ForecastQuery) =>
+  read(`/forecast?${toSearch(query)}`, ForecastReply);
+
+export const getFeatures = () => read("/features", Features);
+
+export const getQuestions = () => read("/questions", Questions);
+
+export const listMarginLimits = () => read("/margin-limits", z.array(MarginCheck));
 
 export const getFilterChoices = () => read("/filter-choices", FilterChoices);
 

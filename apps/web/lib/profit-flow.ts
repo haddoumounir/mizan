@@ -1,4 +1,5 @@
 import type { ProfitChange, ProfitParts } from "@workspace/contracts";
+import { t, tl } from "@workspace/ui/lib/language";
 import { causes } from "./causes";
 
 /**
@@ -18,10 +19,10 @@ export function profitFlow({
   if (left <= 0 || current.profit <= 0) return null;
   return {
     nodes: [
-      { name: "Before", category: "source" as const },
-      { name: "Now", category: "outcome" as const },
+      { name: t("Before"), category: "source" as const },
+      { name: t("Now"), category: "outcome" as const },
       ...moved.map(([part, value]) => ({
-        name: causes[part].label,
+        name: tl(causes[part].label),
         category: value < 0 ? ("outcome" as const) : ("source" as const),
       })),
     ],
