@@ -45,8 +45,8 @@ export function SignInForm({
   const [step, setStep] = useState<Step>("start");
   const [email, setEmail] = useState("");
   const emailInput = useRef<HTMLInputElement>(null);
-  const { pending, error, setError, submit } = useSubmit();
-  const enter = () => window.location.assign(goTo);
+  const { pending, error, setError, submit, leave } = useSubmit();
+  const enter = () => leave(goTo);
   const show = (next: Step) => {
     setError(undefined);
     setStep(next);

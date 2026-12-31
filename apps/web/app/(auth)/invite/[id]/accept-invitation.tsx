@@ -7,14 +7,14 @@ import { useSubmit } from "@workspace/app/lib/use-submit";
 import { FieldError } from "@workspace/ui/components/field";
 
 export function AcceptInvitation({ invitationId }: { invitationId: string }) {
-  const { pending, error, submit } = useSubmit();
+  const { pending, error, submit, leave } = useSubmit();
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={onSubmit(() =>
         submit(
           () => authClient.organization.acceptInvitation({ invitationId }),
-          () => window.location.assign("/overview"),
+          () => leave("/overview"),
         ),
       )}
     >

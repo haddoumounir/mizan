@@ -11,13 +11,13 @@ import { SubmitButton } from "./submit-button";
 
 /** Confirms a new account's email, which also signs the person in. */
 export function VerifyEmailForm({ email, goTo }: { email: string; goTo: string }) {
-  const { pending, error, submit } = useSubmit();
+  const { pending, error, submit, leave } = useSubmit();
   return (
     <form
       onSubmit={onSubmit((form) =>
         submit(
           () => authClient.emailOtp.verifyEmail({ email, otp: String(form.get("code")) }),
-          () => window.location.assign(goTo),
+          () => leave(goTo),
         ),
       )}
     >
