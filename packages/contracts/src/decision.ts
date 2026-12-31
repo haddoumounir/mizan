@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { english, signed, type Writer } from "./numbers.js";
+import { Totals } from "./overview.js";
 import { Scenario } from "./scenario.js";
 
 export const DecisionText = z.object({
@@ -19,14 +20,33 @@ export const DecisionAction = z.enum([
   "proposed",
   "approved",
   "rejected",
+  "started",
 ]);
 export type DecisionAction = z.infer<typeof DecisionAction>;
+
+/** What happened since an approved change started, next to an estimate of the same days without it. */
+export const DecisionOutcome = z.object({
+  /** The last day counted, and how many days that makes. */
+  to: z.iso.date(),
+  days: z.int(),
+  /** Whether the estimate follows the same days of last year, or only the weeks before the change. */
+  bySeason: z.boolean(),
+  without: Totals,
+  /** What the scenario said the change would do to those same days. */
+  expected: Totals,
+  actual: Totals,
+});
+export type DecisionOutcome = z.infer<typeof DecisionOutcome>;
 
 export const Decision = DecisionText.extend({
   id: z.uuid(),
   status: DecisionStatus,
   version: z.int(),
   scenario: Scenario,
+  /** The first day of the change, once someone entered it. */
+  startedOn: z.iso.date().nullable(),
+  /** Null without that day, or without sales before and after it. */
+  outcome: DecisionOutcome.nullable(),
   /** Oldest first. */
   history: z.array(
     z.object({
@@ -56,6 +76,8 @@ const seen = z.object({ version: z.int() });
 export const DecisionEdit = DecisionText.extend(seen.shape);
 export type DecisionEdit = z.infer<typeof DecisionEdit>;
 export const DecisionProposal = seen;
+export const DecisionStart = seen.extend({ startedOn: z.iso.date() });
+export type DecisionStart = z.infer<typeof DecisionStart>;
 export const DecisionAnswer = seen
   .extend({ approved: z.boolean(), comment: z.string().trim().max(1000) })
   .refine(({ approved, comment }) => approved || comment, "Say why you reject it");
@@ -72,8 +94,8 @@ function comparison(now: number, before: number, { percent }: Writer, write: Wri
 
 /** Which sales a scenario is about. */
 export function scenarioScope({ query }: Pick<Scenario, "query">, { t } = english) {
-  const { country, store, category, subcategory } = query;
-  const what = [category, subcategory].filter(Boolean).join(", ") || t("All sales");
+  const { country, store, category, subcategory, product } = query;
+  const what = [category, subcategory, product].filter(Boolean).join(", ") || t("All sales");
   return `${what}${country ? t(" in {country}", { country }) : ""}${store ? t(", store {store}", { store }) : ""}`;
 }
 
@@ -103,6 +125,30 @@ export function breakEvenText(
   return breakEven < 0
     ? t("Profit grows unless units fall by more than {units}.", { units })
     : t("Units must grow by more than {units} for profit to grow.", { units });
+}
+
+const enoughDays = 28;
+
+/** How a change turned out, in words. */
+export function outcomeText({ days, without, expected, actual }: DecisionOutcome, w = english) {
+  const { t, money } = w;
+  const gained = actual.profit - without.profit;
+  const hoped = expected.profit - without.profit;
+  const write = (value: number) => signed(Math.round(value), money(Math.abs(value)));
+  return {
+    title:
+      days < enoughDays
+        ? t("Too early to say")
+        : gained >= hoped
+          ? t("It did at least as well as expected")
+          : gained > 0
+            ? t("It helped, but less than expected")
+            : t("It has not paid off so far"),
+    text: t("Gross profit: {gained} compared with no change. You expected {hoped}.", {
+      gained: write(gained),
+      hoped: write(hoped),
+    }),
+  };
 }
 
 export const caseLabels = {

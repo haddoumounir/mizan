@@ -4,6 +4,7 @@ import type {
   DecisionAction,
   DecisionAnswer,
   DecisionEdit,
+  DecisionStart,
   DecisionStatus,
   DecisionSummary,
   DecisionText,
@@ -14,6 +15,7 @@ import { CompanyData } from "./company-data.js";
 import { auditLog, decision, scenario } from "./company-schema.js";
 import type { Transaction } from "./database.js";
 import { writeDraft } from "./draft.js";
+import { measureOutcome } from "./outcome.js";
 import { toScenario } from "./scenarios.js";
 
 /** The AI model that writes first drafts, or undefined without one. */
@@ -61,7 +63,8 @@ export class Decisions {
         .from(auditLog)
         .where(eq(auditLog.decisionId, id))
         .orderBy(asc(auditLog.id));
-      const { status, version, title, recommendation, assumptions } = found.decision;
+      const { status, version, title, recommendation, assumptions, startedOn } = found.decision;
+      const scenario = toScenario(found.scenario);
       return {
         id,
         status,
@@ -69,7 +72,9 @@ export class Decisions {
         title,
         recommendation,
         assumptions,
-        scenario: toScenario(found.scenario),
+        scenario,
+        startedOn,
+        outcome: startedOn ? await measureOutcome(tx, scenario, startedOn) : null,
         history: history.map(({ id, at, userName, action, comment, content }) => ({
           id,
           at: at.toISOString(),
@@ -130,6 +135,14 @@ export class Decisions {
     });
   }
 
+  /** Says when an approved change began, which can be corrected later. Its text stays as it was. */
+  start(organizationId: string, person: Person, id: string, { version, startedOn }: DecisionStart) {
+    return this.companyData.run(organizationId, async (tx) => {
+      await this.move(tx, id, version, ["approved"], { status: "approved", startedOn });
+      await this.log(tx, organizationId, id, person, "started", { comment: startedOn });
+    });
+  }
+
   /** Suggests a text and saves nothing: a person reads it, changes it and saves it. */
   async draft(organizationId: string, person: Person, id: string): Promise<DecisionText> {
     const { model } = this;
@@ -169,7 +182,7 @@ export class Decisions {
     id: string,
     version: number,
     from: DecisionStatus[],
-    changes: Partial<DecisionText> & { status: DecisionStatus },
+    changes: Partial<DecisionText> & { status: DecisionStatus; startedOn?: string },
   ) {
     const moved = await tx
       .update(decision)

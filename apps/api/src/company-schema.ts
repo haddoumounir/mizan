@@ -179,6 +179,8 @@ export const decision = pgTable(
     title: text().notNull(),
     recommendation: text().notNull().default(""),
     assumptions: text().notNull().default(""),
+    /** The first day of an approved change, entered by a person. */
+    startedOn: date("started_on"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

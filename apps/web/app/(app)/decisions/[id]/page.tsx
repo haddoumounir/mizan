@@ -21,11 +21,12 @@ import { formatDateRange } from "@workspace/ui/lib/dashboardblocks/format";
 import { t } from "@workspace/ui/lib/language";
 import Link from "next/link";
 import { ScenarioOutcome } from "@/components/scenario-outcome";
-import { getDecision, requireCompany } from "@/lib/session";
+import { getDecision, getSalesDays, requireCompany } from "@/lib/session";
 import { decisionFacts, scenarioScope } from "@/lib/words";
 import { DecisionAnswerForm } from "./decision-answer-form";
 import { DecisionEditor } from "./decision-editor";
 import { DecisionHistory } from "./decision-history";
+import { DecisionOutcome } from "./decision-outcome";
 import { DecisionStages } from "./decision-stages";
 
 export const generateMetadata = pageTitle("Decision");
@@ -37,9 +38,11 @@ export default async function DecisionPage({ params }: PageProps<"/decisions/[id
   const { id, title, status, version, recommendation, assumptions, scenario } = decision;
   const { baseline } = scenario;
   const facts = decisionFacts(scenario);
-  const canEdit =
-    can({ decision: ["write"] }).success && (status === "draft" || status === "rejected");
+  const canWrite = can({ decision: ["write"] }).success;
+  const canEdit = canWrite && (status === "draft" || status === "rejected");
   const canAnswer = can({ decision: ["approve"] }).success && status === "proposed";
+  // The sales of a closed store move to others, which a comparison would miss.
+  const days = status === "approved" && !scenario.changes.closing ? await getSalesDays() : null;
   const period = { start: new Date(baseline.from), end: new Date(baseline.to) };
 
   return (
@@ -105,6 +108,9 @@ export default async function DecisionPage({ params }: PageProps<"/decisions/[id
           </>
         }
       >
+        {days && (canWrite || decision.startedOn) && (
+          <DecisionOutcome decision={decision} days={days} canWrite={canWrite} />
+        )}
         {canAnswer && <DecisionAnswerForm id={id} version={version} />}
         {canEdit ? (
           <DecisionEditor key={version} decision={decision} />

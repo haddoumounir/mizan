@@ -1,6 +1,7 @@
 import {
   AddCircleIcon,
   AiMagicIcon,
+  Calendar03Icon,
   CancelCircleIcon,
   CheckmarkCircle02Icon,
   PencilEdit02Icon,
@@ -16,6 +17,7 @@ import {
   type ActivityTone,
 } from "@workspace/ui/components/dashboardblocks/activity-feed";
 import { RecordSection } from "@workspace/ui/components/dashboardblocks/record-detail";
+import { formatDate } from "@workspace/ui/lib/dashboardblocks/format";
 import { t, tl } from "@workspace/ui/lib/language";
 
 const actions: Record<
@@ -28,6 +30,7 @@ const actions: Record<
   proposed: { icon: SentIcon, tone: "info", words: "sent it for approval" },
   approved: { icon: CheckmarkCircle02Icon, tone: "success", words: "approved it" },
   rejected: { icon: CancelCircleIcon, tone: "danger", words: "rejected it" },
+  started: { icon: Calendar03Icon, tone: "neutral", words: "entered the day it started" },
 };
 
 export function DecisionHistory({ history }: Pick<Decision, "history">) {
@@ -50,7 +53,11 @@ export function DecisionHistory({ history }: Pick<Decision, "history">) {
                   <span className="text-muted-foreground">{tl(words)}</span>
                 </p>
                 <ActivityTime date={new Date(at)} now={now} />
-                {comment && <blockquote className="border-s-2 ps-3">{comment}</blockquote>}
+                {comment && (
+                  <blockquote className="border-s-2 ps-3">
+                    {action === "started" ? formatDate(comment, "date") : comment}
+                  </blockquote>
+                )}
                 {action === "edited" && content && (
                   <details>
                     <summary className="cursor-pointer text-xs text-muted-foreground">

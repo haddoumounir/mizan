@@ -13,6 +13,7 @@ import {
   DecisionAnswer,
   DecisionEdit,
   DecisionProposal,
+  DecisionStart,
   NewDecision,
   NewScenario,
 } from "@workspace/contracts";
@@ -111,5 +112,16 @@ export class DecisionsController {
       id,
       check(DecisionAnswer, body),
     );
+  }
+
+  @Post("decisions/:id/start")
+  @HttpCode(204)
+  @MemberHasPermission({ permissions: { decision: ["write"] } })
+  start(
+    @Session() { session, user }: Caller,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.decisions.start(session.activeOrganizationId, user, id, check(DecisionStart, body));
   }
 }

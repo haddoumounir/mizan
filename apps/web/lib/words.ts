@@ -19,6 +19,8 @@ export const profitLabel = (result: contracts.ScenarioResult) =>
   contracts.profitLabel(result, writer());
 export const breakEvenText = (result: contracts.ScenarioResult) =>
   contracts.breakEvenText(result, writer());
+export const outcomeText = (outcome: contracts.DecisionOutcome) =>
+  contracts.outcomeText(outcome, writer());
 export const decisionFacts = (scenario: contracts.Scenario) =>
   contracts.decisionFacts(scenario, writer());
 export const parseSalesRow = (raw: contracts.RawSalesRow, format: contracts.SalesFormat) =>

@@ -1,4 +1,4 @@
-import { type DecisionText, inventedNumbers } from "@workspace/contracts";
+import { type DecisionText, inventedNumbers, outcomeText } from "@workspace/contracts";
 import { generateText, Output } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
@@ -93,6 +93,106 @@ test("a scenario is worked out by the API, and later sales do not change it", as
   const nothing = { ...changes, price: 0 };
   expect((await save(owner, { changes: nothing })).status).toBe(400);
   expect((await save(owner, { changes: { ...changes, price: 500 } })).status).toBe(400);
+});
+
+const oneDay = 86_400_000;
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** One order a day, and an approved decision to raise prices by 3%. */
+async function approved(orders: { date: string; quantity: number; price: number }[]) {
+  const owner = await app.signedIn();
+  await createCompany(owner, "Measured");
+  const { body: file } = await owner.post("/imports", { fileName: "sales.csv", format });
+  const rows = orders.map(({ date, quantity, price }) => ({
+    order: date,
+    date,
+    sku: "P1",
+    store: "S1",
+    quantity: String(quantity),
+    price: String(price),
+    cost: "5",
+  }));
+  expect((await owner.post(`/imports/${file.id}/rows`, { firstRow: 2, rows })).status).toBe(204);
+  await owner.post(`/imports/${file.id}/publish`);
+  const { url } = await startDecision(owner);
+  await owner.post(`${url}/text`, { ...text, version: 1 });
+  await owner.post(`${url}/proposal`, { version: 2 });
+  await owner.post(`${url}/answer`, { version: 3, approved: true, comment: "" });
+  return { owner, url };
+}
+
+test("an approved change is compared with the same season, not with the weeks before it", async () => {
+  // Sales double in autumn every year, and this year there are 20% more of them.
+  const start = Date.parse("2026-10-01");
+  const soldOn = (daysBefore: number) => {
+    if (daysBefore <= 0) return 24;
+    if (daysBefore <= 200) return 12;
+    return daysBefore > 273 && daysBefore <= 364 ? 20 : 10;
+  };
+  const orders = Array.from({ length: 640 }, (_, index) => {
+    const time = Date.parse("2026-12-30") - index * oneDay;
+    const price = time >= start ? 10.3 : 10;
+    return { date: isoDay(time), quantity: soldOn((start - time) / oneDay), price };
+  });
+  const { owner, url } = await approved(orders);
+  expect((await owner.get(url)).body).toMatchObject({ startedOn: null, outcome: null });
+
+  expect((await owner.post(`${url}/start`, { version: 3, startedOn: "2026-10-01" })).status).toBe(
+    409,
+  );
+  const begun = await owner.post(`${url}/start`, { version: 4, startedOn: "2026-10-01" });
+  expect(begun.status).toBe(204);
+  const { body } = await owner.get(url);
+  expect(body).toMatchObject({ ...text, status: "approved", startedOn: "2026-10-01" });
+  expect(body.history.at(-1)).toMatchObject({ action: "started", comment: "2026-10-01" });
+
+  const { outcome } = body;
+  expect(outcome).toMatchObject({ to: "2026-12-30", days: 91, bySeason: true });
+  // 24 a day, although only 12 a day were sold in the weeks before.
+  expect(outcome.without.units).toBeCloseTo(24 * 91, 6);
+  expect(outcome.without.profit).toBeCloseTo(24 * 91 * 5, 6);
+  expect(outcome.expected.units).toBeCloseTo((24 * 91) / 1.03, 6);
+  expect(outcome.actual.profit).toBeCloseTo(24 * 91 * 5.3, 6);
+  expect(outcomeText(outcome)).toEqual({
+    title: "It did at least as well as expected",
+    text: "Gross profit: +€655 compared with no change. You expected +€318.",
+  });
+});
+
+test("without a year of sales, the weeks before the change are the comparison", async () => {
+  const orders = Array.from({ length: 40 }, (_, index) => ({
+    date: isoDay(Date.parse("2026-12-30") - index * oneDay),
+    quantity: index < 10 ? 8 : 10,
+    price: 10,
+  }));
+  const { owner, url } = await approved(orders);
+  await owner.post(`${url}/start`, { version: 4, startedOn: "2026-12-21" });
+  const { outcome } = (await owner.get(url)).body;
+  expect(outcome).toMatchObject({ days: 10, bySeason: false });
+  expect(outcome.without.units).toBeCloseTo(100, 6);
+  expect(outcome.actual).toEqual({ units: 80, revenue: 800, profit: 400 });
+  expect(outcomeText(outcome).title).toBe("Too early to say");
+
+  // Before the first sale, or after the last one, there is nothing to compare.
+  for (const [version, startedOn] of [
+    [5, "2026-11-01"],
+    [6, "2027-02-01"],
+  ]) {
+    expect((await owner.post(`${url}/start`, { version, startedOn })).status).toBe(204);
+    expect((await owner.get(url)).body).toMatchObject({ startedOn, outcome: null });
+  }
+});
+
+test("only an approved decision can start, by someone who may write", async () => {
+  const { owner, id } = await company();
+  const { url } = await startDecision(owner);
+  const start = { version: 1, startedOn: "2026-01-31" };
+  expect((await owner.post(`${url}/start`, start)).status).toBe(409);
+  expect((await owner.post(`${url}/start`, { ...start, startedOn: "soon" })).status).toBe(400);
+  expect((await (await join(id, "member")).post(`${url}/start`, start)).status).toBe(403);
+  const stranger = await app.signedIn();
+  await createCompany(stranger, "Other");
+  expect((await stranger.post(`${url}/start`, start)).status).toBe(404);
 });
 
 test("a decision goes from draft to approved, and the history says who did what", async () => {
