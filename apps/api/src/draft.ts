@@ -1,6 +1,12 @@
 import { BadGatewayException, Logger } from "@nestjs/common";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import { DecisionText, decisionFacts, type Scenario, scenarioScope } from "@workspace/contracts";
+import {
+  DecisionText,
+  decisionFacts,
+  inventedNumbers,
+  type Scenario,
+  scenarioScope,
+} from "@workspace/contracts";
 import { generateText, type LanguageModel, Output } from "ai";
 import { z } from "zod";
 
@@ -37,18 +43,6 @@ function factsForDraft(scenario: Scenario) {
       .join("\n")}`,
     `Break-even: ${facts.breakEven}`,
   ].join("\n\n");
-}
-
-/** Each number in a text, with its % sign, however it is written: "5,000" and "5000.0" match. */
-const numbersIn = (text: string) =>
-  [...text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s?(%?)/g)].map(
-    ([, digits = "", percent]) => `${Number(digits.replaceAll(",", ""))}${percent}`,
-  );
-
-/** The numbers in a text that the facts do not have. */
-export function inventedNumbers(text: string, facts: string) {
-  const known = new Set(numbersIn(facts));
-  return [...new Set(numbersIn(text))].filter((number) => !known.has(number));
 }
 
 /** Without the length limits, which not every model understands. They are checked afterwards. */
