@@ -61,3 +61,25 @@ test("a team gets started, and its owner turns on two-factor", async ({ page, br
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Acme Shops" })).toBeVisible();
 });
+
+test("what was typed before the page was ready is kept", async ({ page }) => {
+  // As on a slow phone: the form is there, its scripts are not.
+  let scriptsArrive = () => {};
+  const arrived = new Promise<void>((resolve) => {
+    scriptsArrive = resolve;
+  });
+  await page.route("**/*.js", async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  await page.goto("/sign-in", { waitUntil: "commit" });
+  await page.getByLabel("Email").fill("early@example.com");
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  scriptsArrive();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("Invalid email or password")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue("early@example.com");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue(password);
+});

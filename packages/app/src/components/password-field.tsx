@@ -12,6 +12,7 @@ import {
 } from "@workspace/ui/components/input-group";
 import { cn } from "@workspace/ui/lib/utils";
 import { useState } from "react";
+import { useTyped } from "../lib/use-typed";
 
 const strengths = [
   { text: "Enter a password", color: "bg-border" },
@@ -34,7 +35,8 @@ type Props = {
 };
 
 export function PasswordField({ id, label, isNew = false, hint }: Props) {
-  const [password, setPassword] = useState("");
+  const field = useTyped();
+  const password = field.value;
   const [visible, setVisible] = useState(false);
 
   return (
@@ -53,8 +55,7 @@ export function PasswordField({ id, label, isNew = false, hint }: Props) {
           title={isNew ? "Meet every requirement in the list" : undefined}
           aria-describedby={isNew ? `${id}-strength` : undefined}
           required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          {...field}
         />
         <InputGroupAddon align="inline-end">
           <InputGroupButton

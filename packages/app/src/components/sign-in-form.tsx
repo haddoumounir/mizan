@@ -12,10 +12,11 @@ import {
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { authClient } from "../lib/auth-client";
 import { onSubmit } from "../lib/on-submit";
 import { useSubmit } from "../lib/use-submit";
+import { useTyped } from "../lib/use-typed";
 import { AuthHeader } from "./auth-header";
 import { CodeField } from "./code-field";
 import { PasswordField } from "./password-field";
@@ -43,8 +44,8 @@ export function SignInForm({
   signUpHref?: string;
 }) {
   const [step, setStep] = useState<Step>("start");
-  const [email, setEmail] = useState("");
-  const emailInput = useRef<HTMLInputElement>(null);
+  const emailField = useTyped();
+  const email = emailField.value;
   const { pending, error, setError, submit, leave } = useSubmit();
   const enter = () => leave(goTo);
   const show = (next: Step) => {
@@ -81,7 +82,7 @@ export function SignInForm({
 
   /** These buttons need the email only, so the form's own checks do not run. */
   const withEmail = (action: () => void) => () => {
-    if (emailInput.current?.reportValidity()) action();
+    if (emailField.ref.current?.reportValidity()) action();
   };
 
   return (
@@ -98,14 +99,12 @@ export function SignInForm({
             <Field>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
-                ref={emailInput}
                 id="email"
                 type="email"
                 placeholder="name@company.com"
                 autoComplete="username"
                 required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                {...emailField}
               />
             </Field>
             <PasswordField

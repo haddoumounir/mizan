@@ -7,6 +7,7 @@ import { VerifyEmailForm } from "@workspace/app/components/verify-email-form";
 import { authClient } from "@workspace/app/lib/auth-client";
 import { onSubmit } from "@workspace/app/lib/on-submit";
 import { useSubmit } from "@workspace/app/lib/use-submit";
+import { useTyped } from "@workspace/app/lib/use-typed";
 import {
   Field,
   FieldDescription,
@@ -19,8 +20,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 export function SignUpForm({ goTo }: { goTo: string }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const nameField = useTyped();
+  const emailField = useTyped();
+  const name = nameField.value;
+  const email = emailField.value;
   const [created, setCreated] = useState(false);
   const { pending, error, submit } = useSubmit();
 
@@ -50,8 +53,7 @@ export function SignUpForm({ goTo }: { goTo: string }) {
                 id="name"
                 autoComplete="name"
                 required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
+                {...nameField}
               />
             </Field>
             <Field>
@@ -62,8 +64,7 @@ export function SignUpForm({ goTo }: { goTo: string }) {
                 placeholder="name@company.com"
                 autoComplete="username"
                 required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                {...emailField}
               />
             </Field>
             <PasswordField id="password" label="Password" isNew />

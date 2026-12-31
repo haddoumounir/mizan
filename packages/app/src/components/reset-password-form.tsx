@@ -15,6 +15,7 @@ import { useState } from "react";
 import { authClient } from "../lib/auth-client";
 import { onSubmit } from "../lib/on-submit";
 import { useSubmit } from "../lib/use-submit";
+import { useTyped } from "../lib/use-typed";
 import { AuthHeader } from "./auth-header";
 import { CodeField } from "./code-field";
 import { PasswordField } from "./password-field";
@@ -22,7 +23,8 @@ import { SubmitButton } from "./submit-button";
 
 export function ResetPasswordForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const emailField = useTyped();
+  const email = emailField.value;
   const [sent, setSent] = useState(false);
   const { pending, error, submit } = useSubmit();
 
@@ -75,8 +77,7 @@ export function ResetPasswordForm() {
                 placeholder="name@company.com"
                 autoComplete="username"
                 required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                {...emailField}
               />
             </Field>
             <FieldError>{error}</FieldError>
