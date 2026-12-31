@@ -42,11 +42,29 @@ services:
       BETTER_AUTH_SECRET: local-development-only-not-a-secret
       PROXY_SECRET: local-development-only-not-a-secret
       SMTP_URL: smtp://mail:1025
+      FORECAST_URL: http://forecast:4200
     depends_on:
+      forecast: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
       mail: { condition: service_started }
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/health"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  forecast:
+    build: { context: ., dockerfile: deploy/forecast.Dockerfile }
+    init: true
+    ports: ["127.0.0.1:${MIZAN_FORECAST_PORT:-4200}:4200"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "from urllib.request import urlopen; urlopen('http://127.0.0.1:4200/health')",
+        ]
       interval: 1s
       timeout: 5s
       retries: 30

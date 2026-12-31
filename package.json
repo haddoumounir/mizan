@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "docker compose up --detach --wait postgres mail && turbo dev",
+    "dev": "docker compose up --detach --wait postgres mail forecast && turbo dev",
     "build": "turbo build",
     "lint": "biome ci .",
     "format": "biome check --write .",
