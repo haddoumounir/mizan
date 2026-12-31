@@ -2,6 +2,7 @@
 
 import type { Decision, DecisionAction, DecisionStatus } from "@workspace/contracts";
 import { Button } from "@workspace/ui/components/button";
+import { useHydratedReducedMotion } from "@workspace/ui/components/charts/use-hydrated-reduced-motion";
 import { RecordSection } from "@workspace/ui/components/dashboardblocks/record-detail";
 import {
   Field,
@@ -13,7 +14,9 @@ import {
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { t, tl } from "@workspace/ui/lib/language";
-import { useRef, useState } from "react";
+import { cn } from "@workspace/ui/lib/utils";
+import { useInView } from "motion/react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DecisionHistory } from "@/app/(app)/decisions/[id]/decision-history";
 import { DecisionStages } from "@/app/(app)/decisions/[id]/decision-stages";
 
@@ -46,6 +49,49 @@ export const event = (id: number, action: DecisionAction, comment: string | null
   content: null,
 });
 
+/** How long all three texts take together, in any language. */
+const typingMs = 4500;
+
+/**
+ * Shows the text of a field as if someone types it. The field has the whole text all the time, so
+ * it can be sent and read aloud at any moment, and nothing on the page moves.
+ */
+function Typed({
+  text,
+  length,
+  children,
+}: {
+  text: string;
+  /** How much of it is typed. Below zero, its turn has not come. */
+  length: number;
+  children: ReactNode;
+}) {
+  const isTyping = length < text.length;
+  return (
+    <div
+      className={cn(
+        "relative",
+        // Not the text colour: fields fade that, so the text would blink at the end.
+        isTyping && "[&>[data-slot]]:[-webkit-text-fill-color:transparent]",
+      )}
+    >
+      {children}
+      {isTyping && (
+        <p
+          aria-hidden
+          data-typed
+          className="pointer-events-none absolute inset-0 overflow-hidden border border-transparent px-2.5 py-2 text-base break-words whitespace-pre-wrap md:text-sm [input+&]:py-[3px] md:[input+&]:py-[5px]"
+        >
+          {text.slice(0, Math.max(length, 0))}
+          {length >= 0 && <span className="-me-0.5 border-e-2 border-foreground" />}
+          {/* Takes its place already, so that no word jumps to the next line. */}
+          <span className="invisible">{text.slice(Math.max(length, 0))}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** A decision from the first word to the answer, as in the app. Nothing of it is sent or saved. */
 export function LiveDecision({
   step,
@@ -61,6 +107,19 @@ export function LiveDecision({
   const [error, setError] = useState<string>();
 
   const panel = useRef<HTMLDivElement>(null);
+  const isSeen = useInView(panel, { once: true, margin: "0px 0px -30% 0px" });
+  const reducedMotion = useHydratedReducedMotion();
+  const total = text.title.length + text.recommendation.length + text.assumptions.length;
+  const [count, setCount] = useState(0);
+  const typed = reducedMotion ? Number.POSITIVE_INFINITY : count;
+  const types = isSeen && step === 0 && typed < total;
+  useEffect(() => {
+    if (!types) return;
+    const timer = setInterval(() => setCount((count) => count + 1), typingMs / total);
+    return () => clearInterval(timer);
+  }, [types, total]);
+  const finishTyping = () => setCount(Number.POSITIVE_INFINITY);
+
   /** The button that was pressed is gone in the next step, so the keyboard goes to the step itself. */
   const goTo = (next: number) => {
     onStepChange(next);
@@ -90,6 +149,7 @@ export function LiveDecision({
     setText(translated());
     setStatus("draft");
     setHistory([event(1, "created")]);
+    setCount(0);
     goTo(0);
   };
   const canWrite = status === "draft" || status === "rejected";
@@ -99,33 +159,46 @@ export function LiveDecision({
       <DecisionStages status={status} />
       {step === 0 && canWrite && (
         <form
+          onFocus={finishTyping}
           onSubmit={(submitted) => {
             submitted.preventDefault();
+            finishTyping();
             send();
           }}
         >
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="landing-title">{t("Title")}</FieldLabel>
-              <Input
-                id="landing-title"
-                required
-                maxLength={150}
-                value={text.title}
-                onChange={({ target }) => setText({ ...text, title: target.value })}
-              />
+              <Typed text={text.title} length={typed}>
+                <Input
+                  id="landing-title"
+                  required
+                  maxLength={150}
+                  value={text.title}
+                  onChange={({ target }) => setText({ ...text, title: target.value })}
+                />
+              </Typed>
             </Field>
             {(["recommendation", "assumptions"] as const).map((key) => (
               <Field key={key}>
                 <FieldLabel htmlFor={`landing-${key}`}>{tl(labels[key])}</FieldLabel>
-                <Textarea
-                  id={`landing-${key}`}
-                  rows={3}
-                  required={key === "recommendation"}
-                  maxLength={1000}
-                  value={text[key]}
-                  onChange={({ target }) => setText({ ...text, [key]: target.value })}
-                />
+                <Typed
+                  text={text[key]}
+                  length={
+                    typed -
+                    text.title.length -
+                    (key === "assumptions" ? text.recommendation.length : 0)
+                  }
+                >
+                  <Textarea
+                    id={`landing-${key}`}
+                    rows={3}
+                    required={key === "recommendation"}
+                    maxLength={1000}
+                    value={text[key]}
+                    onChange={({ target }) => setText({ ...text, [key]: target.value })}
+                  />
+                </Typed>
               </Field>
             ))}
             <Button type="submit" className="w-fit">

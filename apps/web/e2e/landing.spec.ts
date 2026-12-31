@@ -37,6 +37,37 @@ test("a visitor tries a price and a decision on the home page", async ({ page })
   await expect(decisions.getByText("approved it")).toBeVisible();
 });
 
+test("the example decision types itself, and can be used at any moment", async ({ page }) => {
+  await page.goto("/");
+  const decisions = page.locator("#decisions");
+  const typing = decisions.locator("[data-typed]");
+  const title = decisions.getByLabel("Title");
+  await expect(typing).toHaveCount(3);
+  await title.scrollIntoViewIfNeeded();
+  await expect(typing).toHaveCount(3);
+  await expect(title).toHaveValue("Raise prices by 3%");
+  await expect(typing).toHaveCount(0, { timeout: 15_000 });
+
+  await decisions.getByRole("button", { name: "Send for approval" }).click();
+  await decisions.getByRole("button", { name: "Approve" }).click();
+  await decisions.getByRole("button", { name: "Start again" }).click();
+  await expect(typing).toHaveCount(3);
+  await title.focus();
+  await expect(typing).toHaveCount(0);
+});
+
+test("nothing types itself for a visitor who wants less motion", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const decisions = page.locator("#decisions");
+  await decisions.getByLabel("Title").scrollIntoViewIfNeeded();
+  await expect(decisions.locator("[data-typed]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Play the tour" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test("the window on the first screen plays, until a visitor uses it", async ({ page }) => {
   await page.goto("/");
   const app = page.getByRole("region", { name: "Mizan, with an example shop" });
