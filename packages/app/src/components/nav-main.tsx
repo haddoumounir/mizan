@@ -3,6 +3,7 @@
 import {
   SidebarGroup,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -14,7 +15,13 @@ import { usePathname } from "next/navigation";
 export function NavMain({
   items,
 }: {
-  items: { title: string; href: string; icon: React.ReactNode }[];
+  items: {
+    title: string;
+    href: string;
+    icon: React.ReactNode;
+    /** How many things wait there, and those words for a screen reader. */
+    waiting?: { count: number; label: string } | undefined;
+  }[];
 }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
@@ -22,7 +29,7 @@ export function NavMain({
     <nav aria-label={t("Main")}>
       <SidebarGroup>
         <SidebarMenu>
-          {items.map(({ title, href, icon }) => {
+          {items.map(({ title, href, icon, waiting }) => {
             const current = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <SidebarMenuItem key={href}>
@@ -41,6 +48,12 @@ export function NavMain({
                   {icon}
                   <span>{title}</span>
                 </SidebarMenuButton>
+                {waiting && (
+                  <SidebarMenuBadge>
+                    <span aria-hidden>{waiting.count}</span>
+                    <span className="sr-only">{waiting.label}</span>
+                  </SidebarMenuBadge>
+                )}
               </SidebarMenuItem>
             );
           })}

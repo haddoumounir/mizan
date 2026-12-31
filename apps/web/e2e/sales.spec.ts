@@ -111,10 +111,12 @@ test("a company imports its sales, sees its profit, and cannot open site admin",
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: "Send for approval" }).click();
   await expect(page.getByText("Step 2 of 3: Waiting for approval")).toBeVisible();
+  await expect(page.getByText("1 waiting for approval")).toBeAttached();
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Sana Sales approved it")).toBeVisible();
   await expect(page.getByLabel("Recommendation")).toBeHidden();
   await expect(page.getByText("Step 3 of 3: Approved")).toBeVisible();
+  await expect(page.getByText("1 waiting for approval")).toBeHidden();
 
   const printed = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PDF" }).click();

@@ -100,7 +100,8 @@ export const listImports = () => read("/imports", z.array(SalesImport));
 /** The last 20, newest first. */
 export const listScenarios = () => read("/scenarios", z.array(Scenario));
 
-export const listDecisions = () => read("/decisions", z.array(DecisionSummary));
+/** The last 100, newest first. The menu counts them on every page. */
+export const listDecisions = cache(() => read("/decisions", z.array(DecisionSummary)));
 
 export const getDecision = (id: string) =>
   z.uuid().safeParse(id).success ? read(`/decisions/${id}`, Decision) : notFound();

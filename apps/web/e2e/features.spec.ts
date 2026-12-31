@@ -112,6 +112,18 @@ test("a price worth testing becomes a decision, and its result is followed", asy
   await expect(outcome.getByRole("row", { name: /^Gross profit/ })).toBeVisible();
   await expect(page.getByText(/compared with no change\. You expected/)).toBeVisible();
   await expect(page.getByText("entered the day it started")).toBeVisible();
+
+  // The next one waits for an answer, and the overview says so.
+  await page.getByRole("link", { name: "Scenarios" }).click();
+  await page.getByRole("button", { name: "Write decision" }).first().click();
+  await page.getByLabel("Title").fill("A second rise");
+  await page.getByLabel("Recommendation").fill("Raise it again.");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Send for approval" }).click();
+  await page.getByRole("link", { name: "Overview" }).click();
+  await expect(page.getByText("A decision is waiting for your answer")).toBeVisible();
+  await page.getByRole("link", { name: "Open the decision" }).click();
+  await expect(page.getByRole("button", { name: "Approve" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
