@@ -555,7 +555,7 @@ export const french = {
     "Voyez ce qui a fait bouger votre marge, puis choisissez « Tester un changement ».",
   "See why profit changed": "Voir pourquoi la marge a changé",
   "Next: {title}": "Ensuite : {title}",
-  "{done} of 4 steps done.": "{done} étapes sur 4 faites.",
+  "{done} of 4 steps done.": "Étapes faites : {done} sur 4.",
   "Set a limit": "Fixer une limite",
   "Margin limits": "Limites de marge",
   "The overview warns everyone when the margin of the last 30 days falls below a limit.":
@@ -1069,4 +1069,44 @@ export const french = {
   "{share} less": "{share} de moins",
   "If {email} has an account, a 6-digit code is on its way. Accounts with two-factor sign in with their password instead.":
     "Si {email} a un compte, un code à 6 chiffres vient de partir. Les comptes avec la connexion en deux étapes utilisent leur mot de passe.",
+
+  // Following a decision, and prices to test
+  "Choose a day": "Choisir un jour",
+  "Did it work?": "Est-ce que cela a marché ?",
+  "There is nothing to compare yet. Mizan needs sales from before and after this day.":
+    "Il n’y a encore rien à comparer. Mizan a besoin de ventes d’avant et d’après ce jour.",
+  "Enter the first day of the change, and Mizan compares it with what you expected.":
+    "Indiquez le premier jour du changement, et Mizan compare avec ce que vous attendiez.",
+  "First day of the change": "Premier jour du changement",
+  "What was expected, and what happened": "Ce qui était attendu, et ce qui s’est passé",
+  "Without the change": "Sans le changement",
+  "What happened": "Ce qui s’est passé",
+  "Average price per unit": "Prix moyen par unité",
+  "“Without the change” is an estimate: the same days last year, with the growth, prices and costs of the 13 weeks before the change.":
+    "« Sans le changement » est une estimation : les mêmes jours l’an dernier, avec la croissance, les prix et les coûts des 13 semaines avant le changement.",
+  "“Without the change” is an estimate from the weeks before the change. It knows no seasons, because there is no full year of sales before it.":
+    "« Sans le changement » est une estimation à partir des semaines avant le changement. Elle ignore les saisons, faute d’une année complète de ventes avant lui.",
+  "Other things change profit too, so this is a sign and not proof.":
+    "D’autres choses changent aussi la marge : c’est donc un signe, pas une preuve.",
+  "entered the day it started": "a indiqué le jour où il a commencé",
+  "Too early to say": "Trop tôt pour le dire",
+  "It did at least as well as expected": "Le résultat est au moins aussi bon que prévu",
+  "It helped, but less than expected": "Cela a aidé, mais moins que prévu",
+  "It has not paid off so far": "Pour l’instant, cela n’a pas payé",
+  "Gross profit: {gained} compared with no change. You expected {hoped}.":
+    "Marge brute : {gained} par rapport à aucun changement. Vous attendiez {hoped}.",
+  "Which price to test first?": "Quel prix tester en premier ?",
+  "The products that would earn most from a price {price} higher, if customers buy {share} less for each 1% they pay more. That share is a guess, the sales you can lose are not.":
+    "Les produits qui gagneraient le plus avec un prix {price} plus haut, si les clients achètent {share} de moins pour chaque 1 % payé en plus. Cette part est une supposition, pas les ventes que vous pouvez perdre.",
+  "Sales you can lose": "Ventes que vous pouvez perdre",
+  "Extra gross profit": "Marge brute en plus",
+  "Test the price of {name}": "Tester le prix de {name}",
+  "Test it": "Tester",
+  "just now": "à l’instant",
+  "{count} waiting for approval": "{count} en attente d’approbation",
+  "A decision is waiting for your answer": "Une décision attend votre réponse",
+  "{count} decisions are waiting for your answer": "{count} décisions attendent votre réponse",
+  "Approve or reject each one.": "Approuvez ou rejetez chacune.",
+  "Open decisions": "Ouvrir les décisions",
+  "Example file": "Fichier d’exemple",
 } as const satisfies Record<string, string>;

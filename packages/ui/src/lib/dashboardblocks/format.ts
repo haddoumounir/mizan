@@ -1,4 +1,4 @@
-import { currentLanguage, currentLocale } from "@workspace/ui/lib/language";
+import { currentLanguage, currentLocale, t } from "@workspace/ui/lib/language";
 
 const MINUS = "−";
 
@@ -553,7 +553,7 @@ function formatRelativeTime(
   const format = relativeFormat(style);
   if (seconds && difference <= 0 && elapsed >= 5000 && elapsed < MINUTE)
     return format.format(-Math.floor(elapsed / 1000), "second");
-  if (elapsed < MINUTE) return difference <= 0 ? "just now" : format.format(1, "minute");
+  if (elapsed < MINUTE) return difference <= 0 ? t("just now") : format.format(1, "minute");
   if (elapsed < HOUR) return format.format(sign * Math.floor(elapsed / MINUTE), "minute");
   if (elapsed < 12 * HOUR) return format.format(sign * Math.floor(elapsed / HOUR), "hour");
   const days = daysBetween(now, instant, timeZone);
