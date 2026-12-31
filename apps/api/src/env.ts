@@ -19,6 +19,10 @@ const Env = z.object({
     .string()
     .regex(/^openrouter\/free$|:free$/, "Only free OpenRouter models are allowed")
     .default("z-ai/glm-5.3:free"),
+  /** The Python service in services/forecast. Without it, there are no forecasts. */
+  FORECAST_URL: z.url({ protocol: /^https?$/ }).optional(),
+  /** The same as in the service. Only needed where others can reach it too. */
+  FORECAST_SECRET: z.string().min(32).optional(),
   EMAIL_FROM: z.string().default("Mizan <mizan@localhost>"),
 });
 
