@@ -24,7 +24,7 @@ export function SalesFilters({
   lastDay,
 }: {
   /** Without a range, the days cannot be chosen. */
-  query: Filters & { range?: OverviewRange };
+  query: Filters & Partial<Pick<OverviewQuery, "range" | "product">>;
   choices: FilterChoices;
   lastDay?: string;
 }) {
@@ -76,6 +76,18 @@ export function SalesFilters({
             options: category?.subcategories ?? [],
             value: query.subcategory,
             choose: (subcategory?: string) => change({ subcategory }),
+          },
+        ]
+      : []),
+    // Too many to choose from here: it comes with a link, and can be cleared.
+    ...(query.product
+      ? [
+          {
+            label: t("Product"),
+            allLabel: t("All products"),
+            options: [query.product],
+            value: query.product,
+            choose: (product?: string) => change({ product }),
           },
         ]
       : []),

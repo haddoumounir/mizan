@@ -1,5 +1,5 @@
 import {
-  type OverviewRange,
+  type OverviewQuery,
   overviewRanges,
   type SalesFilters,
   type SplitBy,
@@ -66,10 +66,7 @@ export const joinInBulk = (tx: Transaction) =>
  * The company's sales in the chosen days and the same number of days before them, as `s`:
  * `period` is 1 or 0, and `day` counts from the start of its period. Null without any sales.
  */
-export async function salesInPeriods(
-  tx: Transaction,
-  { range, ...filters }: SalesFilters & { range: OverviewRange },
-) {
+export async function salesInPeriods(tx: Transaction, { range, ...filters }: OverviewQuery) {
   await joinInBulk(tx);
   // Every filter ends on the same day, so that their numbers can be compared.
   const { rows } = await tx.execute<{ last: string | null }>(

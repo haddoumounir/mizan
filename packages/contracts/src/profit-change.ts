@@ -12,7 +12,11 @@ export const SalesFilters = z.object({
 });
 export type SalesFilters = z.infer<typeof SalesFilters>;
 
-export const OverviewQuery = SalesFilters.extend({ range: OverviewRange.default("12m") });
+export const OverviewQuery = SalesFilters.extend({
+  /** The name or the code of one product. */
+  product: z.string().trim().min(1).max(200).optional(),
+  range: OverviewRange.default("12m"),
+});
 export type OverviewQuery = z.infer<typeof OverviewQuery>;
 
 /** What the breakdown can compare. The answer depends on it, see the README. */
